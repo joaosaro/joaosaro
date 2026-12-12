@@ -9,7 +9,13 @@ this folder holds the assets, tokens and generators the Astro site will use.
 - **Hero: done** — Penpot page **Home**, board **Home — Desktop** (1440 × 900).
   Preview: `concepts/home-desktop-hero.png`.
 - **Logo: done** — Penpot page **Logo**, board **Logo — final**. Header now uses the new wordmark.
-- Not started: Projects section, CV page, Contact, mobile (390), Astro build.
+- **Inner pages: concept drafted** — "The line carries on" (see below). Penpot page **Home**, boards
+  `Projects — Desktop`, `Experience — Desktop`, `Contact — Desktop` and `Note — click transition`.
+  Previews: `concepts/projects-desktop.png`, `experience-desktop.png`, `contact-desktop.png`, `transition-note.png`.
+  Waiting for João's review and real content.
+- **Hero on phone and iPad: drafted** — boards `Home — Mobile` (390 × 844) and `Home — iPad portrait`
+  (820 × 1180). Previews: `concepts/home-mobile-hero.png`, `home-ipad-portrait-hero.png`.
+- Not started: phone/iPad versions of the inner pages and dialog, Astro build.
 
 ## Brief
 
@@ -49,6 +55,89 @@ Layout (1440 × 900, one screen):
     thin, ~5 px at its widest, through the middle of the x-height so the words stay readable)
   - **Just a maker with a twist of *lemon*.** — Fraunces 46 (h1), "lemon." in italic
 - Content edges ≈120 px both sides; art scaled 0.83 so the whole beard and ear fit.
+
+## Hero across screen sizes (Dec 2026)
+
+**Two compositions, switched by width and shape, not three.**
+
+| Width | Device | Composition |
+|---|---|---|
+| ≥ 1024 and landscape | desktop, iPad landscape (1024–1366) | **Desktop**: options in a right-aligned column, long lines into the face, statement bottom-left. Scales fluidly (gutter, type and art with `clamp()`); at 1180 × 820 it is the 1440 design at ≈ 82 %. No separate design. |
+| < 1024, or portrait | phone (390), iPad portrait (768–834) | **Word on its line**: face on the right; each option word sits on its own pen line, which starts at a lemon dot on the left edge, underlines the word and runs into its stroke (hair, eyelid, lip corner). Statement below the face. |
+
+Why not lines running *down* to a list under the face: the strokes are ordered hair → eye → mouth from the
+top; lines leaving the left of the face and dropping to a list would either cross or reverse the order
+(Contact first). Keeping each line horizontal, at its stroke's height, keeps the order and never crosses —
+the same "underline" move as the Contact page.
+
+Sizes:
+- Phone: art × 0.44, face right edge ≈ 362; words Fraunces 26, **no numbers or descriptions** (eye and
+  mouth are only ~80 px apart); h1 Fraunces 38 on two lines; Email me pill stays in the header.
+- iPad portrait: art × 0.82; words Fraunces 40 with mono numbers and short descriptions (they fit);
+  h1 Fraunces 52. Projects description shortened to "Design systems, product UI" to clear the hair.
+- iPad landscape was tried as a scaled copy of the desktop board and dropped: Penpot breaks text in
+  auto-layout groups when a group is scaled, and the rule above covers it.
+
+## Inner pages — "The line carries on" (concept, Dec 2026)
+
+**Decision:** Projects, Experience and Contact are **three real pages** (`/projects`, `/experience`,
+`/contact`), joined to the home by **one view transition** (Astro View Transitions), not panels or
+overlays on the home.
+
+Why real pages: each gets its own URL to share (a CV link for recruiters, a projects link), the back
+button works, each is indexed, and the hero stays one clean screen. The transition keeps the
+"one drawing" feeling, so it doesn't read as a plain page change.
+
+The transition (≈900 ms, once per click; reduced motion = instant swap):
+1. Click: the other options and the statement fade out (150 ms); the clicked dot fills.
+2. The portrait slides right, off screen; only the clicked stroke stays, pinned at its dot.
+3. That stroke keeps drawing into the new page.
+4. Back (wordmark or browser back): the line pulls back and the face redraws right → left.
+
+What the line becomes on each page:
+
+| Page | Line | Layout |
+|---|---|---|
+| Projects (2 screens) | enters top-left, underlines the heading, runs down the grid gutter with a lemon dot per row | 2 × 2 project cards (UI mock on sand/sage/lemon-soft, title, one line, mono tags) |
+| Experience (2 screens) | turns into the vertical **timeline**; each role is a lemon dot | year · role (Fraunces) · company · one line; right column: Download the CV (PDF), tools, languages, based in |
+| Contact (1 screen) | becomes the **underline of the email address**, ending in a lemon dot + "Copy address" | big email, then GitHub · LinkedIn · 2017 site |
+
+**Project dialog** (boards `Projects — <name> dialog` for all four cards; previews
+`concepts/project-dialog-*.png`):
+clicking a project card opens a dialog over the dimmed grid; it has its own URL (`/projects/kintrae`)
+so it can be shared, and Esc, the × button and browser back all close it.
+- Left: a 32 px mark tile beside the meta line (project number, type, year), the name below it
+  (Fraunces 44, wraps inside the left column, so long names take two lines), then a one-line lead, a UI
+  picture in the project's own colours, **Visit the website ↗** as the main action (Kintrae:
+  kintrae.org) and **Code on GitHub ↗** as the secondary one (João: website first).
+- Right, "How it's built": the pen line runs down the stack with a lemon dot per tool; each tool gets
+  its **category** (mono label), its name (Fraunces) and **one short, general line** on its job, then
+  an "Also:" mono line for the smaller tools. In the build, each tool gets its real icon.
+- One layout for every project, tested at its edges: 3 to 5 tools (the stack line ends at the last
+  dot, the "Also" line moves up), one or two buttons (no code → website button only), one- or
+  two-line names (the lead and picture flow down; the picture shrinks to stay above the buttons).
+- The Cobalt, JiTT.travel and Provérbios dialogs use **stand-in content** (general stacks, letter
+  marks, the card's picture) until João picks the final projects.
+- Kintrae: Framework — React Router 7 · Database, auth, storage — Supabase · Testing — Playwright ·
+  Monitoring — Sentry · Hosting, deploys — Vercel. Also: TypeScript, vanilla-extract, MapLibre,
+  i18next, Storybook.
+
+Each page ends on its line's last dot with **Next → (the following page)**. Shared header: wordmark,
+nav with a lemon dot under the active item, Email me.
+
+Penpot review (Dec 12): Staro Webkit removed (João doesn't use it; Kintrae took its card), the
+GitHub line names no specific project, "Based in" removed from Contact.
+
+**Copy tone (João, Dec 12):** keep things abstract with a few examples; don't detail everything.
+So: no guessed figures, no bracketed placeholders; timeline labels are phases (Now, Before, Earlier,
+Since 2005, Studies) instead of exact years; tool lines are one short sentence.
+
+Content still to confirm: handles (`github.com/joaosaro`, `linkedin.com/in/joaosaro`), the email, project descriptions and
+the card mocks (to be replaced by real screenshots).
+
+Rejected: **in-page panels/overlays** on the home (no URLs to share, back button breaks, the CV
+can't be linked); **all on one long scroll** (the hero is built as one complete screen; a scroll
+would make the lines point at nothing).
 
 ## Decision log (why it looks like this)
 
@@ -115,18 +204,20 @@ Rejected variants were deleted from this folder; their boards remain in Penpot (
 
 ## Next steps
 
-1. Projects section (Home, screen 2) — needs João's real projects.
-2. CV page (secondary, linked from Experience).
-3. Contact (email, GitHub, LinkedIn).
-4. Mobile 390 version of the hero (lines need a new arrangement, e.g. running down).
-5. Build in Astro (this repo), using `tokens.css` and the SVGs in `brand/`; then run the
+1. Review the inner-pages concept; fill in real projects, roles, years, handles and email.
+2. Pick the final projects (candidates: AtlasGuess, A Bunch of Dados, PD Table Tennis, Ilha das
+   Cores), then swap their content into the dialog layout.
+3. Phone and iPad portrait versions of the inner pages and the project dialog (dialog → full-screen
+   sheet on phone).
+4. Build in Astro (this repo), using `tokens.css` and the SVGs in `brand/`; then run the
    design-taste gate on the built page.
 
 ## Penpot map (file "New File 3")
 
 Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-8008-e679dcc4d95d&file-id=683138aa-fa3f-805e-8009-1632e1b4e591
 
-- **Home** → `Home — Desktop` (final hero).
+- **Home** → `Home — Desktop` (final hero); `Home — Mobile`, `Home — iPad portrait` (hero at other sizes); `Projects — Desktop`, `Experience — Desktop`,
+  `Contact — Desktop` (inner pages concept); `Projects — <name> dialog` ×4; `Note — click transition`.
 - **Logo** → `Logo — final`: wordmark (paper and ink), monogram, seal at 160/64/32/16.
 - **Sketch concept** → drafts A, B, C, D, D2, D3, E (D3 is also a component "Hero D3",
   only used to copy it to Home — safe to delete from assets).
@@ -148,6 +239,8 @@ Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-800
 | `tokens.css` | Colors, type, layout values |
 | `tools/unfinished.py` | Regenerates the final art: `python3 tools/unfinished.py brand/portrait-ink.svg brand/portrait-unfinished.svg [penpot-dir]`. Edit `ALWAYS` / `FREE` / `NEVER` strokes, the `frontier` (where the pen stopped, dry-pen teeth), `LIP_BAND`, and `LINES` (stroke tip each option line grows from) |
 | `concepts/home-desktop-hero.png` | Preview of the current hero |
+| `concepts/home-mobile-hero.png`, `home-ipad-portrait-hero.png` | The hero on phone and iPad portrait |
+| `concepts/projects-desktop.png`, `experience-desktop.png`, `contact-desktop.png`, `project-dialog-{kintrae,cobalt,jitt,proverbios}.png`, `transition-note.png` | Previews of the inner-pages concept |
 
 ## Logo (final spec)
 
