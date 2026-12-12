@@ -89,6 +89,13 @@ Rejected variants were deleted from this folder; their boards remain in Penpot (
 - Hover an option: its line thickens slightly, its dot fills; button steps on hover, presses on click.
 - No scroll-triggered fades; reduced motion shows the final state.
 
+## How to work on it
+
+- Use the **`design-taste-frontend`** skill for every design step (new sections, reviews,
+  the Astro build). The hero was refined with it: one screen, equal edges, h1 leads, one
+  main action. On the built page, run its gate before shipping.
+- Design in Penpot (Penpot MCP), then export a preview into `concepts/` and update this file.
+
 ## Next steps
 
 1. Projects section (Home, screen 2) — needs João's real projects.

@@ -17,6 +17,15 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 - Design rationale, current status and next steps live in `design/README.md`. Read it
   before working on the design or the site, and keep it up to date.
 
+## Design work
+
+- Use the **`design-taste-frontend`** skill for any design or page work: designing new
+  sections in Penpot, reviewing a layout, and building or restyling pages in Astro. On a
+  built page, run its checks and finish gate (`gate.mjs`) before calling the work done.
+- Designs are made in **Penpot** through the Penpot MCP (project **joaosaro**, file
+  "New File 3"). Read the Penpot high-level overview before using its tools; the Penpot
+  quirks we found are listed in `design/README.md`.
+
 ## Documentation
 
 Full documentation: https://docs.astro.build
