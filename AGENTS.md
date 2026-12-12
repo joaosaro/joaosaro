@@ -8,6 +8,15 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
+## Housekeeping
+
+- Always remove unused work. Once a direction is chosen, delete the rejected variants,
+  their generators, previews and temp files, and update any doc that pointed to them.
+  Keep only what the current design or the build uses; record why options were dropped
+  in `design/README.md` (decision log), not as leftover files.
+- Design rationale, current status and next steps live in `design/README.md`. Read it
+  before working on the design or the site, and keep it up to date.
+
 ## Documentation
 
 Full documentation: https://docs.astro.build
