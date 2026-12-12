@@ -15,7 +15,13 @@ this folder holds the assets, tokens and generators the Astro site will use.
   Waiting for João's review and real content.
 - **Hero on phone and iPad: drafted** — boards `Home — Mobile` (390 × 844) and `Home — iPad portrait`
   (820 × 1180). Previews: `concepts/home-mobile-hero.png`, `home-ipad-portrait-hero.png`.
-- Not started: phone/iPad versions of the inner pages and dialog, Astro build.
+- **Inner pages on phone: drafted** — boards `Projects — Mobile`, `Experience — Mobile`, `Contact — Mobile`,
+  `Projects — Kintrae sheet (mobile)`. Previews: `concepts/projects-mobile.png`, `experience-mobile.png`,
+  `contact-mobile.png`, `project-sheet-mobile.png`.
+- **Interaction states and phone menu: drafted** — boards `States — interactions` and `Menu — Mobile`
+  (row 4 on the Home page). Previews: `concepts/states-interactions.png` (before three small fixes:
+  wider card note, roomier focus ring, larger button arrows), `concepts/menu-mobile.png`.
+- iPad portrait inner pages: rules below, not drawn. Not started: Astro build.
 
 ## Brief
 
@@ -74,9 +80,52 @@ Sizes:
 - Phone: art × 0.44, face right edge ≈ 362; words Fraunces 26, **no numbers or descriptions** (eye and
   mouth are only ~80 px apart); h1 Fraunces 38 on two lines; Email me pill stays in the header.
 - iPad portrait: art × 0.82; words Fraunces 40 with mono numbers and short descriptions (they fit);
-  h1 Fraunces 52. Projects description shortened to "Design systems, product UI" to clear the hair.
+  h1 Fraunces 52 broken "Just a maker with / a twist of *lemon.*". Projects description shortened to
+  "Design systems, product UI" to clear the hair.
+- **Anchoring (all sizes in this composition):** words on the left gutter, the face's ear on the right
+  gutter; the lines stretch to fill the gap. Equal edges, and at 768 the face still clears "Experience".
 - iPad landscape was tried as a scaled copy of the desktop board and dropped: Penpot breaks text in
   auto-layout groups when a group is scaled, and the rule above covers it.
+
+## Inner pages across screen sizes (Dec 2026)
+
+Phone (390), drawn:
+- Header: wordmark + **Menu** pill (opens a full-screen menu with the three options); section label
+  under it.
+- **Projects**: one column. The pen line comes in from the left, passes the lead and runs down the
+  **left margin (x 24)** with a lemon dot at the top of every card; cards indent to x 48 (picture
+  318 wide, title Fraunces 24, one line, tags). Ends on "Next → Experience".
+- **Experience**: the timeline line at x 32 with a dot per role; phase label, role, company, one line.
+  The right column of desktop (Download the CV, works with, speaks, based in) stacks below; the CV
+  button goes full width.
+- **Contact**: email Fraunces 32 with the line underlining it into a dot; Copy address full width;
+  GitHub / LinkedIn / 2017 site as rows split by rules. Fits one screen.
+- **Project dialog → full-screen sheet**: sticky top bar (mark, meta, close), then name, lead, picture,
+  the two buttons stacked full width (website first), then "How it's built" with the line and dots.
+
+iPad portrait (768–834), rules (not drawn):
+- Projects: the desktop **2 × 2 grid** fits (two 344 px columns, line down the gutter).
+- Experience: phone layout (timeline, side info stacked below) at the wider measure.
+- Contact: desktop layout with the email at ~64 px.
+- Project dialog: centred, **one column** (~640 wide, scrolls): left-column content first, then the stack.
+
+iPad landscape and up: the desktop designs.
+
+## Interaction states and phone menu (Dec 2026)
+
+`States — interactions`:
+- **Project card** — hover: lifts 2 px (soft ink shadow), picture zooms 3 % inside its frame, title
+  gets a pen underline and "→". Click opens the dialog.
+- **Hero option** — hover: line thickens 1.6 → 2.6 px, the dot fills with ink (12 → 14 px). Nothing else moves.
+- **Nav link** — default muted; hover: ink underline draws left → right; current page: lemon dot under it.
+- **Focus** — 2 px ink ring, 3 px offset, on every control. Never lemon (too faint on paper).
+- **Buttons** — hover: up 1 px with a soft shadow, arrow slides 3 px; pressed: down 1 px, a shade darker
+  (primary `#22343F`, secondary fills sand).
+
+`Menu — Mobile` (opened by the Menu pill): full screen on **ink**; wordmark and Close pill in paper; the
+three options in Fraunces 46 (paper) with mono numbers, each on its own paper pen line from a lemon dot,
+short description in `#9FB0BC` (≈ 4.6:1 on ink); GitHub · LinkedIn need 44 px tap areas in the build; **Email me** as a full-width lemon button (the one place
+lemon is a fill, so the main action stands out); GitHub · LinkedIn links; italic sign-off.
 
 ## Inner pages — "The line carries on" (concept, Dec 2026)
 
@@ -141,7 +190,8 @@ would make the lines point at nothing).
 
 ## Decision log (why it looks like this)
 
-Rejected variants were deleted from this folder; their boards remain in Penpot ("Sketch concept") until cleaned up.
+Rejected variants were deleted from this folder. Their boards are **kept on purpose** in Penpot
+("Sketch concept" page) as a record of the exploration (João, Dec 12) — don't clean them up.
 
 1. **v1 (Penpot page "Page 1")**: lemon identity refreshed — big Fraunces tagline, project
    grid, "Beyond code", dark contact footer. Liked the style, but wanted João's own sketch.
@@ -207,8 +257,7 @@ Rejected variants were deleted from this folder; their boards remain in Penpot (
 1. Review the inner-pages concept; fill in real projects, roles, years, handles and email.
 2. Pick the final projects (candidates: AtlasGuess, A Bunch of Dados, PD Table Tennis, Ilha das
    Cores), then swap their content into the dialog layout.
-3. Phone and iPad portrait versions of the inner pages and the project dialog (dialog → full-screen
-   sheet on phone).
+3. Draw the iPad-portrait inner pages if the rules above need checking.
 4. Build in Astro (this repo), using `tokens.css` and the SVGs in `brand/`; then run the
    design-taste gate on the built page.
 
@@ -216,11 +265,12 @@ Rejected variants were deleted from this folder; their boards remain in Penpot (
 
 Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-8008-e679dcc4d95d&file-id=683138aa-fa3f-805e-8009-1632e1b4e591
 
-- **Home** → `Home — Desktop` (final hero); `Home — Mobile`, `Home — iPad portrait` (hero at other sizes); `Projects — Desktop`, `Experience — Desktop`,
+- **Home** (rows: desktop pages · project dialogs · phone and iPad · states and menu) → `Home — Desktop` (final hero); `Home — Mobile`, `Home — iPad portrait` (hero at other sizes); `Projects — Mobile`, `Experience — Mobile`,
+  `Contact — Mobile`, `Projects — Kintrae sheet (mobile)`; `States — interactions`, `Menu — Mobile`; `Projects — Desktop`, `Experience — Desktop`,
   `Contact — Desktop` (inner pages concept); `Projects — <name> dialog` ×4; `Note — click transition`.
 - **Logo** → `Logo — final`: wordmark (paper and ink), monogram, seal at 160/64/32/16.
-- **Sketch concept** → drafts A, B, C, D, D2, D3, E (D3 is also a component "Hero D3",
-  only used to copy it to Home — safe to delete from assets).
+- **Sketch concept** → drafts A, B, C, D, D2, D3, E and the source portrait — **kept on purpose**, don't
+  delete (D3 is also a component "Hero D3", kept with them).
 - **Page 1** → v1 home (lemon refresh) — reference only.
 - Library colors under "Brand"; component "Lemon mark" (2017 logo, retired; still used by old drafts in Sketch concept).
 - Penpot quirks learned: per-word text styling doesn't stick (use separate text layers);
@@ -240,6 +290,8 @@ Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-800
 | `tools/unfinished.py` | Regenerates the final art: `python3 tools/unfinished.py brand/portrait-ink.svg brand/portrait-unfinished.svg [penpot-dir]`. Edit `ALWAYS` / `FREE` / `NEVER` strokes, the `frontier` (where the pen stopped, dry-pen teeth), `LIP_BAND`, and `LINES` (stroke tip each option line grows from) |
 | `concepts/home-desktop-hero.png` | Preview of the current hero |
 | `concepts/home-mobile-hero.png`, `home-ipad-portrait-hero.png` | The hero on phone and iPad portrait |
+| `concepts/projects-mobile.png`, `experience-mobile.png`, `contact-mobile.png`, `project-sheet-mobile.png` | Inner pages and the project sheet on phone |
+| `concepts/states-interactions.png`, `menu-mobile.png` | Hover/focus/press states and the phone menu |
 | `concepts/projects-desktop.png`, `experience-desktop.png`, `contact-desktop.png`, `project-dialog-{kintrae,cobalt,jitt,proverbios}.png`, `transition-note.png` | Previews of the inner-pages concept |
 
 ## Logo (final spec)
