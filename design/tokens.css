@@ -5,7 +5,7 @@
   --color-paper: #FBFAF5;      /* page background */
   --color-lemon: #F5D547;      /* accent, CTAs, logo dot */
   --color-lemon-soft: #FBEFB0;
-  --color-muted: #6B7C88;      /* secondary text */
+  --color-muted: #5E6E7A;      /* secondary text (5.0:1 on paper; was #6B7C88 at 4.1:1) */
   --color-line: #E4E1D6;       /* rules, borders */
   --color-sand: #EFE9DA;
   --color-sage: #DCE5DF;

@@ -158,7 +158,7 @@ so it can be shared, and Esc, the × button and browser back all close it.
 - Left: a 32 px mark tile beside the meta line (project number, type, year), the name below it
   (Fraunces 44, wraps inside the left column, so long names take two lines), then a one-line lead, a UI
   picture in the project's own colours, **Visit the website ↗** as the main action (Kintrae:
-  kintrae.org) and **Code on GitHub ↗** as the secondary one (João: website first).
+  kintrae.org) and **See the code ↗** as the secondary one (João: website first).
 - Right, "How it's built": the pen line runs down the stack with a lemon dot per tool; each tool gets
   its **category** (mono label), its name (Fraunces) and **one short, general line** on its job, then
   an "Also:" mono line for the smaller tools. In the build, each tool gets its real icon.
@@ -187,6 +187,26 @@ the card mocks (to be replaced by real screenshots).
 Rejected: **in-page panels/overlays** on the home (no URLs to share, back button breaks, the CV
 can't be linked); **all on one long scroll** (the hero is built as one complete screen; a scroll
 would make the lines point at nothing).
+
+## Design-taste review (Dec 12) — what changed
+
+1. **Muted text `#6B7C88` → `#5E6E7A`** (4.1:1 → 5.0:1 on paper) in every board, the Penpot library
+   colour "muted" and `tokens.css`.
+2. **Hero fact line** under the statement on desktop, iPad and phone: "I build interfaces and design
+   systems for product teams, from Portugal." (Says what João does without repeating the job titles
+   the strikes cross out.)
+3. **Real-icon slots** beside every tool in the dialogs and the phone sheet (28 px, letter stand-in);
+   the build fills them with each tool's real full-colour icon.
+4. **Experience (desktop)**: roles 180 px apart (was 220), page 1640 tall; in the build the right
+   column (CV, works with, speaks, based in) is **sticky** so it doesn't leave the lower half empty.
+5. **Projects (desktop)**: grid moved down 40 px so the first screen ends on whole pictures (fold at
+   900, pictures end at 892).
+6. **Projects (phone)**: cards on both 24 px gutters, the pen line in the margin at x 12.
+7. **"Code on GitHub" → "See the code ↗"** (buttons are a verb and an object).
+
+Still open: real screenshots for every project picture (the mocks are stand-ins); a dealt moment per
+page (picked with the skill's `moments.mjs` at build); the email as a `.example` stand-in until the
+real address is known; automated checks and the gate run on the Astro build.
 
 ## Decision log (why it looks like this)
 
