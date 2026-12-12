@@ -3,7 +3,7 @@
   /* Color */
   --color-ink: #2C4251;        /* text, lines, portrait */
   --color-paper: #FBFAF5;      /* page background */
-  --color-lemon: #F5D547;      /* accent, CTAs, lemon mark */
+  --color-lemon: #F5D547;      /* accent, CTAs, logo dot */
   --color-lemon-soft: #FBEFB0;
   --color-muted: #6B7C88;      /* secondary text */
   --color-line: #E4E1D6;       /* rules, borders */
@@ -12,19 +12,21 @@
 
   /* Type */
   --font-display: "Fraunces", Georgia, serif;
-  --font-body: "DM Sans", system-ui, sans-serif;
+  --font-body: "Fraunces", Georgia, serif;   /* two families only: Fraunces + JetBrains Mono */
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   /* Home hero (final) */
   --text-h1: 46px;       /* Fraunces 400, tracking -1.4px — "Just a maker with a twist of lemon." */
-  --text-option: 44px;   /* Fraunces 400, tracking -1.2px — Projects / Experience / Contact */
+  --text-option: 34px;   /* Fraunces 400, tracking -0.8px — Projects / Experience / Contact */
   --text-struck: 17px;   /* JetBrains Mono 500, ink — old titles, crossed by hand-drawn pen strikes */
-  --text-label: 13px;    /* JetBrains Mono 500, uppercase, tracking 1.2px, muted */
-  --text-desc: 15px;     /* DM Sans 400, muted — option descriptions */
+  --text-label: 13px;    /* JetBrains Mono 500, sentence case, muted */
+  --text-wordmark: 26px; /* Fraunces 400, tracking -0.26px, lemon period 0.24em */
+  --text-button: 14px;   /* JetBrains Mono 500; arrow is a drawn lemon line */
+  --text-desc: 15px;     /* Fraunces 400, muted — option descriptions */
 
   /* Other sections (from v1, to revisit) */
   --text-h2: 48px;     /* Fraunces 400, tracking -1px */
-  --text-lead: 20px;   /* DM Sans 400, line-height 1.55 */
+  --text-lead: 20px;   /* Fraunces 400, line-height 1.55 */
   --text-body: 16px;
 
   /* Layout */
