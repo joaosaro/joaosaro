@@ -1,0 +1,37 @@
+---
+/** The arrow is drawn with the pen (a stroked line), never a font glyph: glyphs are too small in mono. */
+interface Props {
+	direction?: 'right' | 'down' | 'external';
+	class?: string;
+}
+const { direction = 'right', class: className } = Astro.props;
+const paths = {
+	right: 'M1.5 6h12.5M9.5 1.5 14 6l-4.5 4.5',
+	down: 'M6 1.5V14M1.5 9.5 6 14l4.5-4.5',
+	external: 'M2 12 12 2M5 2h7v7',
+};
+const box =
+	direction === 'down' ? '0 0 12 16' : direction === 'external' ? '0 0 14 14' : '0 0 16 12';
+---
+
+<svg
+	class:list={['arrow', `arrow--${direction}`, className]}
+	viewBox={box}
+	aria-hidden="true"
+	focusable="false"
+>
+	<path d={paths[direction]} />
+</svg>
+
+<style>
+	.arrow {
+		inline-size: auto;
+		block-size: 0.85em;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		flex: none;
+	}
+</style>

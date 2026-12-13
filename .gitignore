@@ -22,3 +22,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# design-taste skill: Chrome profiles and run state are local; keep only the waiver log
+.taste-skill/*
+!.taste-skill/waivers.json

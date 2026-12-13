@@ -250,10 +250,19 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     1.2 → 0.2 px, since wide tracking is for capitals), matching the hero.
 13. **Component workbench (Dec 12): a hidden `/lab` page, not Storybook.** About 12–15 components;
     Storybook's support for `.astro` components is limited and would push them into React plus a
-    second build. Instead: `tokens.css` + the Utopia scale as the system, plain Astro components,
+    second build. Instead: `src/styles/tokens.css` + the Utopia scale as the system, plain Astro components,
     and `/lab` (noindex, not linked) rendering every component and edge case (dialog with 3–5 tools,
     1–2 buttons, 1–2 line names; the pen line per page). Playwright screenshots it for visual checks.
     Later it can become a public design-system page.
+14. **Foundations in code (Dec 13)**: measured every board in Penpot before writing tokens. The type
+    used across all pages (13, 16, 18, 22–24, 26–30, 32–34, 40, 44–56) fits **steps of 1.2 from 16 px**
+    far better than the 1.333 / 15 px scale in decision 12, which left the inner-page sizes between steps
+    and pushed labels under 13 px. New scale: **390 / 16 px / 1.17 → 1440 / 16 px / 1.2**; space 16 → 20 px
+    base. Roles: one **h1 for every page** (35 → 48; hero 46 and inner pages 52–56 converge on 48, iPad
+    portrait ≈ 40, so the 41 px set in decision 12 still holds), h2 30 → 33, option 26 → 33, h3 26 → 28,
+    h4 22 → 23, body 16, labels 13 (12 px tags move up to the 13 px floor), display 34 → 96 (contact email).
+    Gutter 24 → 120. Penpot boards keep their exact numbers; the code follows the scale.
+
 
 ## Copy (current)
 
@@ -265,10 +274,11 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
 
 ## Visual system
 
-- **Color**: ink `#2C4251`, paper `#FBFAF5`, lemon `#F5D547` (only accent: dots, arrow, the logo's lemon dot). See `tokens.css`.
+- **Color**: ink `#2C4251`, paper `#FBFAF5`, lemon `#F5D547` (only accent: dots, arrow, the logo's lemon dot). See `src/styles/tokens.css`.
 - **Type**: two families. **Fraunces** speaks (wordmark, h1, options, descriptions, body); **JetBrains Mono**
-  remembers (labels, numbers, struck titles, buttons). On the site use variable Fraunces with `opsz` auto
-  and `SOFT` ≈ 50 (rounder, closer to the pen); `WONK` off. Scale: each level ≥ 1.3× the next.
+  remembers (labels, numbers, struck titles, buttons). On the site: variable Fraunces with `opsz` auto, self-hosted
+  (`@fontsource-variable`, opsz + weight file); no `SOFT`/`WONK` (the designs were judged without them, and
+  the full-axis file is twice the weight). Scale: steps of 1.2; headings used together skip a step (h1 48 vs h2 33).
 - **Line**: everything drawn is the same pen — portrait, option lines, strikes.
 
 ## Motion plan (for the build)
@@ -284,6 +294,8 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
   the Astro build). The hero was refined with it: one screen, equal edges, h1 leads, one
   main action. On the built page, run its gate before shipping.
 - Design in Penpot (Penpot MCP), then export a preview into `concepts/` and update this file.
+- Code style: `npm run format` (Stylelint fix, then Prettier) and `npm run lint` (check only). CSS rules:
+  one property per line, a blank line between rules, kebab/BEM class names (`stylelint.config.mjs`).
 
 ## Next steps
 
@@ -291,8 +303,9 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
 2. Pick the final projects (candidates: AtlasGuess, A Bunch of Dados, PD Table Tennis, Ilha das
    Cores), then swap their content into the dialog layout.
 3. Draw the iPad-portrait inner pages if the rules above need checking.
-4. Build in Astro (this repo), using `tokens.css` and the SVGs in `brand/`; then run the
-   design-taste gate on the built page.
+4. Build in Astro (this repo). **Foundations done** (decision 14): tokens, base styles, layout, Wordmark,
+   Button, Arrow, Dot, `/lab`. Next: header/nav, hero, inner pages, dialog; then run the design-taste gate
+   on each built page.
 
 ## Penpot map (file "New File 3")
 
@@ -319,7 +332,10 @@ Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-800
 | `brand/portrait-unfinished.svg` | **Final hero art (D3)** |
 | `brand/logo-monogram.svg` | Monogram: pen-drawn "j" with a lemon dot |
 | `brand/logo-seal.svg` | Seal: ink "j" on a lemon disc (avatar, social). `public/favicon.svg` / `.ico` are the same seal with a heavier stroke for 16–32 px |
-| `tokens.css` | Colors, type, layout values |
+| `../src/styles/tokens.css` | **The one token source**: colour, fluid type and space, shape, pen, motion (moved from `design/`) |
+| `../src/styles/global.css` | Reset, base elements, type role classes (`.t-h1`, `.t-label` …), `.wrap`, focus, reduced motion |
+| `../src/layouts/Base.astro`, `../src/components/` | Base layout (fonts, head, skip link); Wordmark, Button, Arrow, Dot |
+| `../src/pages/lab.astro` | `/lab` workbench (noindex): every foundation and component |
 | `tools/unfinished.py` | Regenerates the final art: `python3 tools/unfinished.py brand/portrait-ink.svg brand/portrait-unfinished.svg [penpot-dir]`. Edit `ALWAYS` / `FREE` / `NEVER` strokes, the `frontier` (where the pen stopped, dry-pen teeth), `LIP_BAND`, and `LINES` (stroke tip each option line grows from) |
 | `concepts/home-desktop-hero.png` | Preview of the current hero |
 | `concepts/home-mobile-hero.png`, `home-ipad-portrait-hero.png` | The hero on phone and iPad portrait |

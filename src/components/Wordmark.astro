@@ -1,0 +1,45 @@
+---
+/** "João Saro." — live Fraunces text; the full stop is a lemon dot sitting on the baseline. */
+interface Props {
+	href?: string | null;
+	/** On an ink ground the letters turn paper; the dot stays lemon. */
+	onInk?: boolean;
+	class?: string;
+}
+const { href = '/', onInk = false, class: className } = Astro.props;
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag
+	class:list={['wordmark', { 'wordmark--on-ink': onInk }, className]}
+	href={href ?? undefined}
+	aria-label={href ? 'João Saro, home' : undefined}
+>
+	João Saro<span class="wordmark__dot" aria-hidden="true"></span>
+</Tag>
+
+<style>
+	.wordmark {
+		display: inline-flex;
+		align-items: baseline;
+		font-family: var(--font-serif);
+		font-size: var(--text-wordmark);
+		line-height: 1.2;
+		letter-spacing: var(--tracking-wordmark);
+		color: var(--color-ink);
+		white-space: nowrap;
+	}
+
+	.wordmark--on-ink {
+		color: var(--color-paper);
+	}
+
+	.wordmark__dot {
+		inline-size: 0.24em;
+		block-size: 0.24em;
+		margin-inline-start: 0.06em;
+		border-radius: 50%;
+		background: var(--color-lemon);
+		flex: none;
+	}
+</style>

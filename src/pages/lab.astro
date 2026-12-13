@@ -1,0 +1,512 @@
+---
+/**
+ * /lab — the component workbench (design/README.md, decision 13).
+ * Not linked, not indexed. Shows every foundation and component, with its edge cases.
+ * Resize the window: every size here is fluid between 390 and 1440 px.
+ */
+import Base from '../layouts/Base.astro';
+import Wordmark from '../components/Wordmark.astro';
+import Button from '../components/Button.astro';
+import Dot from '../components/Dot.astro';
+
+const colours = [
+	{ name: 'ink', token: '--color-ink', hex: '#2C4251', note: 'Text, lines, solid buttons' },
+	{
+		name: 'ink pressed',
+		token: '--color-ink-pressed',
+		hex: '#22343F',
+		note: 'Solid button, pressed',
+	},
+	{ name: 'paper', token: '--color-paper', hex: '#FBFAF5', note: 'Page ground' },
+	{ name: 'surface', token: '--color-surface', hex: '#FFFFFF', note: 'Dialog, mock windows' },
+	{ name: 'lemon', token: '--color-lemon', hex: '#F5D547', note: 'The only accent. Never text.' },
+	{ name: 'lemon soft', token: '--color-lemon-soft', hex: '#FBEFB0', note: 'Card ground' },
+	{ name: 'muted', token: '--color-muted', hex: '#5E6E7A', note: '5.0:1 on paper' },
+	{ name: 'muted on ink', token: '--color-muted-on-ink', hex: '#9FB0BC', note: '4.7:1 on ink' },
+	{ name: 'line', token: '--color-line', hex: '#E4E1D6', note: 'Rules, borders' },
+	{ name: 'line strong', token: '--color-line-strong', hex: '#D9D4C7', note: 'Outlines on tints' },
+	{ name: 'sand', token: '--color-sand', hex: '#EFE9DA', note: 'Card ground' },
+	{ name: 'sage', token: '--color-sage', hex: '#DCE5DF', note: 'Card ground' },
+	{ name: 'rose', token: '--color-rose', hex: '#FDECE8', note: 'Card ground' },
+];
+
+const type = [
+	{
+		cls: 't-display',
+		token: '--text-display',
+		range: '34 → 96',
+		sample: 'hello@joaosaro.com',
+		use: 'Contact email',
+	},
+	{
+		cls: 't-h1',
+		token: '--text-h1',
+		range: '35 → 48',
+		sample: 'Just a maker with a twist of <em>lemon.</em>',
+		use: 'Every page h1, dialog title',
+	},
+	{
+		cls: 't-h2',
+		token: '--text-h2',
+		range: '30 → 33',
+		sample: 'Product engineer',
+		use: 'Role titles, Next link',
+	},
+	{
+		cls: 't-option',
+		token: '--text-option',
+		range: '26 → 33',
+		sample: 'Projects',
+		use: 'Hero options',
+	},
+	{
+		cls: 't-h3',
+		token: '--text-h3',
+		range: '26 → 28',
+		sample: 'Cobalt Design System',
+		use: 'Card titles, contact links',
+	},
+	{
+		cls: 't-h4',
+		token: '--text-h4',
+		range: '22 → 23',
+		sample: 'React Router 7',
+		use: 'Tool names',
+	},
+	{
+		cls: 't-lead',
+		token: '--text-lead',
+		range: '19',
+		sample: 'A few examples: a design system, product interfaces and side projects built for fun.',
+		use: 'Intro paragraphs',
+	},
+	{
+		cls: 't-body',
+		token: '--text-body',
+		range: '16',
+		sample:
+			'The component library behind Talkdesk’s product UI: tokens, React components and the docs site.',
+		use: 'Body, descriptions',
+	},
+	{
+		cls: 't-sub',
+		token: '--text-body · 500',
+		range: '16',
+		sample: 'Talkdesk',
+		use: 'Company, sub-titles',
+	},
+	{
+		cls: 't-small t-muted',
+		token: '--text-small',
+		range: '15',
+		sample: 'Design systems, product UI, side projects',
+		use: 'Option descriptions',
+	},
+	{
+		cls: 't-struck',
+		token: '--text-struck',
+		range: '17 mono',
+		sample: 'Front-end engineer',
+		use: 'Struck old titles',
+	},
+	{ cls: 't-button', token: '--text-button', range: '14 mono', sample: 'Email me', use: 'Buttons' },
+	{
+		cls: 't-label',
+		token: '--text-label',
+		range: '13 mono',
+		sample: '01 — Projects · Design system · React',
+		use: 'Labels, tags, numbers',
+	},
+];
+
+const space = ['3xs', '2xs', 'xs', 's', 'm', 'l', 'xl', '2xl', '3xl'];
+const spaceRange: Record<string, string> = {
+	'3xs': '4 → 5',
+	'2xs': '8 → 10',
+	xs: '12 → 15',
+	s: '16 → 20',
+	m: '24 → 30',
+	l: '32 → 40',
+	xl: '48 → 60',
+	'2xl': '64 → 80',
+	'3xl': '96 → 120',
+};
+---
+
+<Base title="Lab — João Saro" noindex>
+	<header class="lab-header wrap">
+		<Wordmark />
+		<p class="t-label">Lab · foundations and components · not linked, not indexed</p>
+	</header>
+
+	<main id="main" class="wrap lab">
+		<section class="lab-section" aria-labelledby="colour">
+			<h2 id="colour" class="t-h2">
+				Colour
+			</h2>
+			<p class="t-body t-muted">Ink on paper, lemon as the only accent. Tints are card grounds.</p>
+			<ul class="swatches" role="list">
+				{colours.map((c) => (
+					<li class="swatch">
+						<span class="swatch__chip" style={`background: var(${c.token})`} />
+						<span class="t-sub">{c.name}</span>
+						<span class="t-label">
+							{c.hex} · {c.token}
+						</span>
+						<span class="t-small t-muted">{c.note}</span>
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<section class="lab-section" aria-labelledby="type">
+			<h2 id="type" class="t-h2">
+				Type
+			</h2>
+			<p class="t-body t-muted">
+				Fraunces speaks, JetBrains Mono remembers. Sizes in px at 390 → 1440.
+			</p>
+			<div class="type-rows">
+				{type.map((t) => (
+					<div class="type-row">
+						<div class="type-row__meta">
+							<span class="t-label">{t.token}</span>
+							<span class="t-label">{t.range}</span>
+							<span class="t-small t-muted">{t.use}</span>
+						</div>
+						<p class={t.cls} set:html={t.sample} />
+					</div>
+				))}
+			</div>
+			<div class="struck-demo">
+				<span class="t-label">Hello, I’m João</span>
+				<p class="t-struck">
+					<s>Front-end engineer</s> <s>Full-stack</s> <s>Product engineer</s>
+				</p>
+				<p class="t-label">
+					Plain CSS strike here. On the hero each title gets its own drawn pen strike (an SVG).
+				</p>
+			</div>
+		</section>
+
+		<section class="lab-section" aria-labelledby="space">
+			<h2 id="space" class="t-h2">
+				Space
+			</h2>
+			<p class="t-body t-muted">
+				Fluid from 390 to 1440. Page edges use <code class="t-label">--gutter</code> (24 → 120),
+				equal on both sides.
+			</p>
+			<ul class="space-rows" role="list">
+				{space.map((s) => (
+					<li class="space-row">
+						<span class="t-label">--space-{s}</span>
+						<span class="space-row__bar" style={`inline-size: var(--space-${s})`} />
+						<span class="t-label">{spaceRange[s]}</span>
+					</li>
+				))}
+				<li class="space-row">
+					<span class="t-label">--gutter</span>
+					<span class="space-row__bar space-row__bar--lemon" style="inline-size: var(--gutter)" />
+					<span class="t-label">24 → 120</span>
+				</li>
+				<li class="space-row">
+					<span class="t-label">--section-space</span>
+					<span
+						class="space-row__bar space-row__bar--lemon"
+						style="inline-size: var(--section-space)"
+					/>
+					<span class="t-label">48 → 120</span>
+				</li>
+			</ul>
+		</section>
+
+		<section class="lab-section" aria-labelledby="shape">
+			<h2 id="shape" class="t-h2">
+				Shape and the pen
+			</h2>
+			<p class="t-body t-muted">Everything drawn is one pen: lines, underlines, dots, arrows.</p>
+			<div class="shape-grid">
+				<div class="shape" style="border-radius: var(--radius-card)">
+					<span class="t-label">card · 20</span>
+				</div>
+				<div class="shape" style="border-radius: var(--radius-md)">
+					<span class="t-label">md · 10</span>
+				</div>
+				<div class="shape" style="border-radius: var(--radius-sm)">
+					<span class="t-label">sm · 8</span>
+				</div>
+				<div class="shape shape--pill">
+					<span class="t-label">pill</span>
+				</div>
+			</div>
+			<div class="pen-demo">
+				<div class="pen-option">
+					<span class="t-option">Projects</span>
+					<Dot />
+					<svg class="pen-line" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true">
+						<path d="M2 16 C70 12 130 6 198 2" />
+					</svg>
+				</div>
+				<div class="pen-option pen-option--hover">
+					<span class="t-option">Projects</span>
+					<Dot filled />
+					<svg class="pen-line" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true">
+						<path d="M2 16 C70 12 130 6 198 2" />
+					</svg>
+				</div>
+				<p class="t-label">Hero option: default · hover (line thickens, dot fills ink)</p>
+				<p class="t-h3">
+					<a class="link-draw" href="#shape">
+						Hover me: the underline draws
+					</a>
+				</p>
+			</div>
+		</section>
+
+		<section class="lab-section" aria-labelledby="components">
+			<h2 id="components" class="t-h2">
+				Components
+			</h2>
+
+			<h3 class="t-h4">Wordmark</h3>
+			<div class="demo-row">
+				<Wordmark href={null} />
+				<div class="ink-tile">
+					<Wordmark href={null} onInk />
+				</div>
+				<Wordmark href={null} class="wordmark-large" />
+			</div>
+
+			<h3 class="t-h4">Buttons</h3>
+			<p class="t-small t-muted">
+				Hover: up 1 px, arrow slides 3 px. Pressed: back down, a shade darker. Tab: ink ring, 3 px
+				away.
+			</p>
+			<div class="demo-row">
+				<Button size="compact" href="#components">
+					Email me
+				</Button>
+				<Button variant="outline">Copy address</Button>
+				<Button variant="outline" arrow="down">
+					Download the CV
+				</Button>
+				<Button href="https://kintrae.org" arrow="external">
+					Visit kintrae.org
+				</Button>
+				<Button variant="outline" href="https://github.com/" arrow="external">
+					See the code
+				</Button>
+				<Button arrow={null}>No arrow</Button>
+			</div>
+			<div class="demo-row demo-row--narrow">
+				<Button class="full">Full width on phone</Button>
+			</div>
+
+			<h3 class="t-h4">Dots</h3>
+			<div class="demo-row">
+				<Dot />
+				<Dot filled />
+				<Dot size="0.375rem" />
+				<span class="t-label">default · filled · nav (6)</span>
+			</div>
+		</section>
+	</main>
+</Base>
+
+<style>
+	.lab-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--space-xs);
+		padding-block: var(--space-m);
+	}
+
+	.lab {
+		padding-block-end: var(--section-space);
+	}
+
+	.lab-section {
+		padding-block: var(--section-space) 0;
+		display: grid;
+		gap: var(--space-s);
+	}
+
+	.lab-section > p {
+		max-inline-size: 60ch;
+	}
+
+	.lab-section h3 {
+		margin-block-start: var(--space-m);
+	}
+
+	.swatches {
+		list-style: none;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+		gap: var(--space-m) var(--space-s);
+	}
+
+	.swatch {
+		display: grid;
+		gap: var(--space-3xs);
+	}
+
+	.swatch__chip {
+		block-size: 4.5rem;
+		border-radius: var(--radius-md);
+		box-shadow: inset 0 0 0 1px var(--color-line);
+		margin-block-end: var(--space-2xs);
+	}
+
+	.type-rows {
+		display: grid;
+	}
+
+	.type-row {
+		display: grid;
+		grid-template-columns: minmax(10rem, 14rem) 1fr;
+		gap: var(--space-s) var(--space-m);
+		align-items: baseline;
+		padding-block: var(--space-s);
+		border-block-start: 1px solid var(--color-line);
+	}
+
+	.type-row__meta {
+		display: grid;
+		gap: var(--space-3xs);
+	}
+
+	.type-row > p {
+		overflow-wrap: anywhere;
+		max-inline-size: 34ch;
+	}
+
+	.type-row > .t-display {
+		max-inline-size: none;
+	}
+
+	.type-row em {
+		font-style: italic;
+	}
+
+	.struck-demo {
+		display: grid;
+		gap: var(--space-2xs);
+		padding-block-start: var(--space-s);
+		border-block-start: 1px solid var(--color-line);
+	}
+
+	.struck-demo s {
+		text-decoration-thickness: 1.5px;
+	}
+
+	@media (width < 48rem) {
+		.type-row {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.space-rows {
+		list-style: none;
+		padding: 0;
+		display: grid;
+		gap: var(--space-2xs);
+	}
+
+	.space-row {
+		display: grid;
+		grid-template-columns: 8.5rem auto 1fr;
+		align-items: center;
+		gap: var(--space-s);
+	}
+
+	.space-row__bar {
+		block-size: 0.75rem;
+		background: var(--color-ink);
+		border-radius: 2px;
+	}
+
+	.space-row__bar--lemon {
+		background: var(--color-lemon);
+		box-shadow: inset 0 0 0 1px var(--color-ink);
+	}
+
+	.shape-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+		gap: var(--space-s);
+	}
+
+	.shape {
+		block-size: 6rem;
+		display: grid;
+		place-items: center;
+		background: var(--color-sand);
+	}
+
+	.shape--pill {
+		block-size: var(--control-height);
+		border-radius: var(--radius-pill);
+		align-self: center;
+	}
+
+	.pen-demo {
+		display: grid;
+		gap: var(--space-s);
+		margin-block-start: var(--space-m);
+	}
+
+	.pen-option {
+		display: flex;
+		align-items: center;
+		gap: var(--space-s);
+	}
+
+	.pen-line {
+		inline-size: min(12rem, 40vw);
+		block-size: 1.25rem;
+		overflow: visible;
+	}
+
+	.pen-line path {
+		fill: none;
+		stroke: var(--color-ink);
+		stroke-width: var(--pen-line);
+		stroke-linecap: round;
+		vector-effect: non-scaling-stroke;
+	}
+
+	.pen-option--hover .pen-line path {
+		stroke-width: var(--pen-line-hover);
+	}
+
+	.demo-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-s);
+	}
+
+	.demo-row--narrow {
+		max-inline-size: 21.375rem;
+	}
+
+	.demo-row :global(.full) {
+		inline-size: 100%;
+	}
+
+	.ink-tile {
+		background: var(--color-ink);
+		padding: var(--space-s) var(--space-m);
+		border-radius: var(--radius-md);
+	}
+
+	.demo-row :global(.wordmark-large) {
+		font-size: var(--text-display);
+		letter-spacing: -0.025em;
+	}
+</style>
