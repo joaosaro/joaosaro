@@ -1,16 +1,749 @@
 ---
+import Base from '../layouts/Base.astro';
+import Wordmark from '../components/Wordmark.astro';
+import Button from '../components/Button.astro';
+import strokes from '../assets/option-strokes.json';
+
+/*
+ * Hero, from Penpot board "Home — Desktop" (+ "Home — iPad portrait", "Home — Mobile").
+ * The art box is 784.84 × 854.93 units; at a 1200 px content width one unit is one CSS pixel.
+ * dotY is where each option's lemon dot sits on the art's height (hair, eyelid, lip corner).
+ */
+const options = [
+	{
+		key: 'projects',
+		num: '01',
+		title: 'Projects',
+		desc: "Products I've helped build, and side projects",
+		href: '/projects',
+		dotY: 242.62,
+		faceX: 0.86, // portrait and short landscape: where the line leaves the face's outline
+		faceY: 0.2,
+	},
+	{
+		key: 'experience',
+		num: '02',
+		title: 'Experience',
+		desc: 'From business school to software · full CV',
+		href: '/experience',
+		dotY: 399.74,
+		faceX: 0.957,
+		faceY: 0.528,
+	},
+	{
+		key: 'contact',
+		num: '03',
+		title: 'Contact',
+		desc: 'Email, GitHub, LinkedIn',
+		href: '/contact',
+		dotY: 557.63,
+		faceX: 0.864,
+		faceY: 0.745,
+	},
+] as const;
+
+/* Hand-drawn pen strikes (Penpot "Pen strike / …"), each in its own box; top is a share of the text height. */
+const struck = [
+	{
+		label: 'Front-end engineer',
+		w: 202,
+		h: 7.6,
+		top: 0.41,
+		d: 'M0,7.3L4.2,6.3L8.4,5.9L12.6,5.6L16.8,5.5L21,5.4L25.3,5.3L29.5,5.3L33.7,5.2L37.9,5.1L42.1,5L46.3,4.7L50.5,4.5L54.7,4.2L58.9,3.8L63.1,3.4L67.3,3L71.5,2.6L75.8,2.2L80,1.7L84.2,1.3L88.4,1L92.6,0.6L96.8,0.4L101,0.2L105.2,0.1L109.4,0L113.6,0L117.8,0.1L122,0.3L126.3,0.5L130.5,0.8L134.7,1L138.9,1.2L143.1,1.5L147.3,1.7L151.5,1.8L155.7,1.8L159.9,1.7L164.1,1.6L168.3,1.4L172.5,1.2L176.8,1.1L181,0.9L185.2,0.9L189.4,0.9L193.6,1.1L197.8,1.3L202,1.9L197.8,2.3L193.6,2.3L189.4,2.3L185.2,2.3L181,2.4L176.8,2.5L172.5,2.6L168.3,2.8L164.1,3L159.9,3.2L155.7,3.4L151.5,3.5L147.3,3.6L143.1,3.6L138.9,3.5L134.7,3.5L130.5,3.3L126.3,3L122,2.8L117.8,2.5L113.6,2.3L109.4,2.2L105.2,2.1L101,2.1L96.8,2.3L92.6,2.5L88.4,3L84.2,3.5L80,4L75.8,4.6L71.5,5.1L67.3,5.6L63.1,6.1L58.9,6.4L54.7,6.7L50.5,6.9L46.3,6.9L42.1,7L37.9,6.9L33.7,6.9L29.5,6.9L25.3,6.9L21,7L16.8,7.1L12.6,7.2L8.4,7.4L4.2,7.6L0,7.3Z',
+	},
+	{
+		label: 'Full-stack',
+		w: 120,
+		h: 8.5,
+		top: 0.35,
+		d: 'M0,0.7L2.5,0.1L5,0L7.5,0L10,0.1L12.5,0.2L15,0.6L17.5,0.9L20,1.3L22.5,1.9L25,2.4L27.5,3L30,3.4L32.5,3.9L35,4.3L37.5,4.5L40,4.7L42.5,4.7L45,4.7L47.5,4.5L50,4.4L52.5,4.3L55,4.2L57.5,4.1L60,4.2L62.5,4.4L65,4.5L67.5,4.9L70,5.1L72.5,5.5L75,5.8L77.5,6.1L80,6.3L82.5,6.5L85,6.6L87.5,6.5L90,6.4L92.5,6.3L95,6L97.5,5.7L100,5.5L102.5,5.2L105,4.9L107.5,4.7L110,4.4L112.5,4.3L115,4.1L117.5,4.2L120,4.5L117.5,4.9L115,5L112.5,5.3L110,5.7L107.5,6.1L105,6.5L102.5,7L100,7.5L97.5,7.8L95,8.1L92.5,8.4L90,8.5L87.5,8.5L85,8.5L82.5,8.3L80,8.1L77.5,7.8L75,7.6L72.5,7.4L70,7.2L67.5,7.1L65,6.9L62.5,6.9L60,6.9L57.5,6.8L55,6.9L52.5,6.9L50,6.8L47.5,6.8L45,6.8L42.5,6.7L40,6.6L37.5,6.4L35,6.2L32.5,5.9L30,5.5L27.5,5.2L25,4.8L22.5,4.3L20,3.7L17.5,3.3L15,2.7L12.5,2.2L10,1.9L7.5,1.6L5,1.3L2.5,1.1L0,0.7Z',
+	},
+	{
+		label: 'Product engineer',
+		w: 182,
+		h: 7.3,
+		top: 0.4,
+		d: 'M0,7L3.8,6L7.6,5.6L11.4,5.2L15.2,5L19,4.8L22.8,4.8L26.5,4.7L30.3,4.7L34.1,4.6L37.9,4.6L41.7,4.5L45.5,4.4L49.3,4.2L53.1,4.1L56.9,3.8L60.7,3.5L64.5,3.2L68.3,2.9L72,2.5L75.8,2.1L79.6,1.7L83.4,1.3L87.2,1L91,0.7L94.8,0.4L98.6,0.2L102.4,0.1L106.2,0L110,0.1L113.8,0.2L117.5,0.5L121.3,0.7L125.1,1.1L128.9,1.5L132.7,1.7L136.5,2L140.3,2.1L144.1,2.3L147.9,2.3L151.7,2.2L155.5,2.1L159.3,2L163,1.9L166.8,1.8L170.6,1.6L174.4,1.7L178.2,1.9L182,2.5L178.2,2.9L174.4,2.9L170.6,3L166.8,3.2L163,3.3L159.3,3.4L155.5,3.5L151.7,3.6L147.9,3.7L144.1,3.8L140.3,3.8L136.5,3.8L132.7,3.7L128.9,3.6L125.1,3.4L121.3,3.2L117.5,3L113.8,2.7L110,2.5L106.2,2.3L102.4,2.2L98.6,2.2L94.8,2.4L91,2.6L87.2,2.9L83.4,3.3L79.6,3.8L75.8,4.3L72,4.8L68.3,5.4L64.5,5.9L60.7,6.2L56.9,6.5L53.1,6.7L49.3,6.7L45.5,6.7L41.7,6.6L37.9,6.5L34.1,6.4L30.3,6.3L26.5,6.3L22.8,6.4L19,6.5L15.2,6.6L11.4,6.9L7.6,7.2L3.8,7.3L0,7Z',
+	},
+];
+
+/*
+ * Phone and iPad portrait: each option line is drawn as an ink pen stroke, like the portrait and the
+ * strikes: fine at the dot, at the stroke's weight where it joins the face, with a slight wobble.
+ * Drawn in a 100 × 8 box (stretched only sideways, so the thickness stays in px); each line has its
+ * own wobble so the three don't look copied.
+ */
+function penLine(seed: number) {
+	const rand = (n: number) => {
+		const x = Math.sin(seed * 12.9898 + n * 78.233) * 43758.5453;
+		return x - Math.floor(x);
+	};
+	const n = 48;
+	const top: string[] = [];
+	const bottom: string[] = [];
+	const dip = 2.2 + rand(1) * 0.8; // the boards' line: a dip, then a rise into the stroke
+	const rise = 1.4 + rand(2) * 0.8;
+	for (let i = 0; i <= n; i++) {
+		const t = i / n;
+		const u = 1 - t;
+		// Cubic centre line M0,0 C31,dip 64,-rise 100,0 (y only; x is linear enough at this scale).
+		const y =
+			3 * u * u * t * dip - 3 * u * t * t * rise + 0.25 * Math.sin(t * 9 + seed) * t * u * 4;
+		// Width: 0.7 px at the dot, easing up to 2.6 px at the face, with a small uneven pressure.
+		const w = 0.7 + 1.9 * t ** 1.6 + 0.35 * Math.sin(t * 7.3 + seed * 2) * Math.sin(Math.PI * t);
+		const x = (t * 100).toFixed(2);
+		top.push(`${x},${(y - w / 2).toFixed(2)}`);
+		bottom.unshift(`${x},${(y + w / 2).toFixed(2)}`);
+	}
+	return `M${top.join('L')}L${bottom.join('L')}Z`;
+}
+
+const email = 'hello@joaosaro.com'; // placeholder until the real address is known (design/README.md)
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base title="João Saro — Just a maker with a twist of lemon">
+	<header class="nav">
+		<div class="nav__inner wrap">
+			<Wordmark />
+			<div class="nav__cta">
+				<Button href={`mailto:${email}`} size="compact">
+					Email me
+				</Button>
+			</div>
+		</div>
+	</header>
+
+	<main id="main">
+		<section class="hero wrap" aria-labelledby="intro-title" data-enter>
+			<div class="intro">
+				<p class="t-label">Hello, I'm João</p>
+				<ul class="struck" aria-label="Titles I no longer go by">
+					{struck.map((s) => (
+						<li class="struck__item" style={`--strike-top: ${s.top}`}>
+							<s class="t-struck">{s.label}</s>
+							<svg
+								class="struck__pen"
+								viewBox={`0 0 ${s.w} ${s.h}`}
+								preserveAspectRatio="none"
+								aria-hidden="true"
+							>
+								<path d={s.d} />
+							</svg>
+						</li>
+					))}
+				</ul>
+				<h1 id="intro-title" class="intro__title t-h1">
+					Just a maker with a twist of <em>lemon.</em>
+				</h1>
+				<p class="intro__fact t-muted">I help product teams build things people like to use.</p>
+			</div>
+
+			<div class="hero__stage">
+				<nav class="options" aria-label="Sections">
+					{options.map((o, i) => (
+						<a
+							class="option"
+							data-option={o.key}
+							href={o.href}
+							style={`--dot-y: ${o.dotY}; --face-x: ${o.faceX}; --face-y: ${o.faceY}`}
+						>
+							<span class="option__head">
+								<span class="option__num t-label">{o.num}</span>
+								<span class="option__title t-option">{o.title}</span>
+							</span>
+							<span class="option__line" aria-hidden="true">
+								<svg viewBox="0 -4 100 8" preserveAspectRatio="none">
+									<path d={penLine(i + 1)} />
+								</svg>
+							</span>
+							<span class="option__desc t-small t-muted">{o.desc}</span>
+						</a>
+					))}
+				</nav>
+
+				<div class="art">
+					<img
+						class="art__portrait"
+						src="/portrait.svg"
+						alt="A pen portrait of João, left unfinished on the left"
+						width="631"
+						height="855"
+					/>
+					<svg class="art__lines" viewBox="0 0 784.84 854.93" aria-hidden="true">
+						{options.map((o) => (
+							<path class="art__stroke" data-option={o.key} d={strokes[o.key]} />
+						))}
+					</svg>
+				</div>
+			</div>
+
+			<!-- Phone only: the one action leaves the header for the thumb's reach, full width, after the menu. -->
+			<div class="hero__cta">
+				<Button href={`mailto:${email}`}>Email me</Button>
+			</div>
+		</section>
+	</main>
+</Base>
+
+<style>
+	/* ---------- Shared ---------- */
+
+	/* The header lies over the hero, so the hero keeps the board's coordinates from the top of the page. */
+	.nav {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline: 0;
+		z-index: 3;
+	}
+
+	.nav__inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-block-start: var(--space-m);
+	}
+
+	/* The phone's face is cut by the screen's left edge: clip, without a scroll container. */
+	main {
+		overflow-x: clip;
+	}
+
+	.hero {
+		container-type: inline-size;
+		position: relative;
+	}
+
+	.option {
+		display: grid;
+		gap: var(--space-3xs);
+	}
+
+	.option__head {
+		display: grid;
+		gap: var(--space-3xs);
+	}
+
+	.art__portrait {
+		height: auto;
+	}
+
+	.intro {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		gap: var(--space-xs);
+		justify-items: start;
+	}
+
+	.struck {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2xs) var(--space-m);
+		padding: 0;
+		list-style: none;
+	}
+
+	.struck__item {
+		position: relative;
+	}
+
+	.struck__item s {
+		display: block;
+		text-decoration: none;
+	}
+
+	/* The pen strike overshoots the word by 9 px on each side, through the middle of the x-height. */
+	.struck__pen {
+		position: absolute;
+		inset-inline-start: -9px;
+		inset-block-start: calc(var(--strike-top) * 100%);
+		inline-size: calc(100% + 18px);
+		block-size: 0.45em;
+		max-width: none;
+		fill: var(--color-ink);
+		font-size: var(--text-struck);
+	}
+
+	.intro__title em {
+		font-style: italic;
+	}
+
+	.hero__cta {
+		display: none;
+	}
+
+	.intro__fact {
+		font-size: var(--text-lead);
+		line-height: var(--leading-heading);
+	}
+
+	/*
+	 * Hero option hover and focus: the line thickens and the dot fills with ink. Nothing else moves.
+	 * Focus always shows it; hover only where the device really hovers, so a tap doesn't leave it on.
+	 */
+	.art__stroke {
+		fill: var(--color-ink);
+		stroke: var(--color-ink);
+		stroke-width: 0;
+		transition: stroke-width var(--duration-fast) var(--ease-out);
+	}
+
+	.hero:has(.option[data-option='projects']:focus-visible) .art__stroke[data-option='projects'],
+	.hero:has(.option[data-option='experience']:focus-visible) .art__stroke[data-option='experience'],
+	.hero:has(.option[data-option='contact']:focus-visible) .art__stroke[data-option='contact'] {
+		stroke-width: 1;
+	}
+
+	@media (hover: hover) {
+		.hero:has(.option[data-option='projects']:hover) .art__stroke[data-option='projects'],
+		.hero:has(.option[data-option='experience']:hover) .art__stroke[data-option='experience'],
+		.hero:has(.option[data-option='contact']:hover) .art__stroke[data-option='contact'] {
+			stroke-width: 1;
+		}
+	}
+
+	/*
+	 * The hero enters once on load: the art, then the options, then the statement. Only without
+	 * reduced motion: with it, nothing waits on a delay and everything is there at once.
+	 */
+	@media (prefers-reduced-motion: no-preference) {
+		@keyframes enter {
+			from {
+				opacity: 0;
+				translate: 0 8px;
+			}
+		}
+
+		@keyframes fade {
+			from {
+				opacity: 0;
+			}
+		}
+
+		[data-enter] .art,
+		[data-enter] .options,
+		[data-enter] .intro {
+			animation: enter var(--duration-draw) var(--ease-out) both;
+		}
+
+		/* Opacity only: a transform here would become the containing block of the positioned options. */
+		[data-enter] .options {
+			animation-name: fade;
+			animation-delay: 150ms;
+		}
+
+		[data-enter] .intro {
+			animation-delay: 300ms;
+		}
+	}
+
+	/*
+	 * Three compositions, by orientation and room (design/README.md, "Hero across screen sizes"):
+	 *   desktop      landscape, ≥ 1024 wide and ≥ 700 tall     options column, long lines into the face
+	 *   portrait     any portrait screen, phone or tablet       lead, face cut by the left edge, menu
+	 *   landscape    landscape, < 1024 wide or < 700 tall       lead left | face and menu right
+	 */
+
+	/* ---------- Desktop: options column, lines into the face ---------- */
+	@media (orientation: landscape) and (width >= 1024px) and (height >= 700px) {
+		/*
+		 * The 1440 × 900 board: art box at x 439, y 24 of the 1200 content. The board lets the ear run
+		 * 24 px past the right gutter; here the art ends on the gutter (97 %, 63.4cqw at full width).
+		 *
+		 * The whole hero fits one screen on any laptop or larger: the art takes the smallest of
+		 *   - the width:   63.4cqw
+		 *   - the height:  art (855 units) between 24 px from the top and 24 px from the bottom
+		 *   - the lead:    the Contact option (dot at 557.6 units, block ≈ 45 px below it) ends 48 px
+		 *                  above the lead (≈ 160 px tall, 47 px from the bottom): (100svh − 323px) / 557.6
+		 * The lead stays in flow at the bottom of the screen. cqw on the hero itself would resolve
+		 * against the viewport (an element cannot query itself), so its height uses the width.
+		 */
+		.hero {
+			--art-w: min(63.4cqw, (100svh - 48px) * 784.84 / 854.93, (100svh - 323px) * 784.84 / 557.6);
+
+			display: flex;
+			flex-direction: column;
+			justify-content: flex-end;
+			min-height: max(
+				36rem,
+				min(100svh, 71px + 0.6906 * min(100vw - 2 * var(--gutter), var(--content-max)))
+			);
+			padding-block-end: 47px;
+		}
+
+		.hero__stage {
+			display: contents;
+		}
+
+		.art {
+			/*
+			 * Anchored by its left edge where the full-size art starts (36.6 % in), so when the height
+			 * limits it, it shrinks towards the options, not into the header's Email me at top right.
+			 * At full size its right edge lands on the gutter.
+			 */
+			position: absolute;
+			inset-block-start: 24px;
+			inset-inline-start: calc(100cqw - 63.4cqw);
+			inline-size: var(--art-w);
+			aspect-ratio: 784.84 / 854.93;
+			pointer-events: none;
+		}
+
+		.art__portrait {
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline-start: 19.63%;
+			inline-size: 80.37%;
+		}
+
+		.art__lines {
+			position: absolute;
+			inset: 0;
+			inline-size: 100%;
+			block-size: 100%;
+			overflow: visible;
+		}
+
+		/* The title's middle sits on its dot. */
+		.option {
+			position: absolute;
+			z-index: 2;
+			inset-block-start: calc(
+				24px + var(--dot-y) * var(--art-w) / 784.84 -
+					(var(--text-label) * var(--leading-label) + var(--space-3xs) + var(--text-option) * 0.6)
+			);
+
+			/* Right edge 8 px left of the art box, so the text sits just before its dot at any size. */
+			inset-inline-end: calc(63.4cqw + 8px);
+			justify-items: end;
+			text-align: end;
+		}
+
+		/*
+		 * The lemon dot: a fixed 12 px, not scaled with the art (the SVG dot would shrink to ~3 px on
+		 * small laptops). Its centre sits on the art's dot: 21.57 units in from the art's left edge,
+		 * level with the title's middle.
+		 */
+		.option::after {
+			--dot: 0.75rem;
+
+			content: '';
+			position: absolute;
+			inset-block-start: calc(
+				var(--text-label) * var(--leading-label) + var(--space-3xs) + var(--text-option) * 0.6
+			);
+			inset-inline-end: calc(-8px - 21.57 * var(--art-w) / 784.84);
+			inline-size: var(--dot);
+			block-size: var(--dot);
+			border-radius: 50%;
+			background: var(--color-lemon);
+			box-shadow: inset 0 0 0 var(--pen-dot-stroke) var(--color-ink);
+			translate: 50% -50%;
+			transition:
+				background-color var(--duration-fast) var(--ease-out),
+				inline-size var(--duration-fast) var(--ease-out),
+				block-size var(--duration-fast) var(--ease-out);
+		}
+
+		.option:focus-visible::after {
+			--dot: 0.875rem;
+
+			background: var(--color-ink);
+		}
+
+		@media (hover: hover) {
+			.option:hover::after {
+				--dot: 0.875rem;
+
+				background: var(--color-ink);
+			}
+		}
+
+		.option__line {
+			display: none;
+		}
+	}
+
+	/*
+	 * ---------- Portrait and short landscape: the face points to the menu ----------
+	 * Each line leaves the face's drawn right-hand outline (back of the hair, the ear, the jaw) and runs
+	 * to a lemon dot in front of its word. The stage is a size container: 100cqh is the portrait's height.
+	 * Per layout: --edge and --crop (how far the face runs off the screen's left edge), --dot-gap and
+	 * --dot-min (where the dot column sits).
+	 */
+	@media (orientation: portrait),
+		(orientation: landscape) and (width < 1024px),
+		(orientation: landscape) and (height < 700px) {
+		.hero {
+			--gap: min(var(--space-2xl), 7svh);
+
+			/* Width of the longest menu word, "Experience", in em of its own size (Fraunces). Update it if the copy or font changes. */
+			--word-max-em: 5.2;
+		}
+
+		.hero__stage {
+			container-type: size;
+			position: relative;
+		}
+
+		.art {
+			display: flex;
+			justify-content: flex-start;
+			block-size: 100%;
+		}
+
+		.art__portrait {
+			inline-size: auto;
+			block-size: 100%;
+			margin-inline-start: calc(-1 * var(--edge) - var(--crop) * 100cqh * 630.8 / 854.93);
+		}
+
+		.art__lines {
+			display: none;
+		}
+
+		.options {
+			--pw: calc(100cqh * 630.8 / 854.93);
+			--face-left: calc(-1 * var(--edge) - var(--crop) * var(--pw));
+
+			/* Right of the ear by --dot-gap, at least at --dot-min, pulled in when the longest word would not fit. */
+			--dot-x: min(
+				max(calc(var(--face-left) + 0.957 * var(--pw) + var(--dot-gap)), var(--dot-min)),
+				calc(100cqw - var(--word, var(--text-option)) * var(--word-max-em) - 12px)
+			);
+
+			position: absolute;
+			inset: 0;
+			z-index: 2;
+			pointer-events: none;
+		}
+
+		.option {
+			--anchor-x: calc(var(--face-left) + var(--face-x) * var(--pw) - 1px);
+
+			position: absolute;
+			display: flex;
+			align-items: center;
+			gap: 0;
+			inset-block-start: calc(var(--face-y) * 100%);
+			inset-inline-start: var(--anchor-x);
+			translate: 0 -50%;
+			pointer-events: auto;
+		}
+
+		.option__line {
+			position: relative;
+			display: block;
+			flex: none;
+			inline-size: calc(var(--dot-x) - var(--anchor-x));
+			block-size: 8px;
+		}
+
+		/* An ink pen stroke: heavier at the face, fine at the dot, with a slight wobble. */
+		.option__line svg {
+			display: block;
+			inline-size: 100%;
+			block-size: 100%;
+			max-width: none;
+			overflow: visible;
+			scale: -1 1;
+		}
+
+		/* A filled ink shape; hover adds an even outline in the same ink to thicken it. */
+		.option__line path {
+			fill: var(--color-ink);
+			stroke: var(--color-ink);
+			stroke-width: 0;
+			stroke-linejoin: round;
+			vector-effect: non-scaling-stroke;
+			transition: stroke-width var(--duration-fast) var(--ease-out);
+		}
+
+		.option__line::after {
+			--dot: var(--pen-dot);
+
+			content: '';
+			position: absolute;
+			inset-inline-end: calc(var(--dot) / -2);
+			inset-block-start: 50%;
+			inline-size: var(--dot);
+			block-size: var(--dot);
+			border-radius: 50%;
+			background: var(--color-lemon);
+			box-shadow: inset 0 0 0 var(--pen-dot-stroke) var(--color-ink);
+			transform: translateY(-50%);
+			transition:
+				background-color var(--duration-fast) var(--ease-out),
+				inline-size var(--duration-fast) var(--ease-out),
+				block-size var(--duration-fast) var(--ease-out);
+		}
+
+		.option:focus-visible .option__line path {
+			stroke-width: 1px;
+		}
+
+		.option:focus-visible .option__line::after {
+			--dot: 0.75rem;
+
+			background: var(--color-ink);
+		}
+
+		@media (hover: hover) {
+			.option:hover .option__line path {
+				stroke-width: 1px;
+			}
+
+			.option:hover .option__line::after {
+				--dot: 0.75rem;
+
+				background: var(--color-ink);
+			}
+		}
+
+		/* Line first, then the word (the markup puts the word first for the desktop column). */
+		.option__head {
+			order: 1;
+			margin-inline-start: 12px;
+		}
+
+		.option__num,
+		.option__desc {
+			display: none;
+		}
+	}
+
+	/*
+	 * ---------- Portrait (Penpot "Home — Mobile"): lead, then the face cut through its left eye ----------
+	 * The stage takes the height the header, the lead and the gaps leave, up to the portrait at
+	 * --portrait-share of the content width, down to a floor where the words would collide.
+	 */
+	@media (orientation: portrait) {
+		.hero {
+			--portrait-share: 0.9;
+			--stage-min: 12.5rem;
+			--edge: var(--gutter);
+			--crop: 0.33; /* share of the portrait off screen: the left eye spans 0.225–0.432 */
+			--dot-gap: 41px;
+			--dot-min: 52cqw; /* on tablets the menu moves out so the lines don't stay stubs */
+
+			display: flex;
+			flex-direction: column;
+			min-height: 100svh;
+			padding-block: calc(var(--space-m) + var(--control-height-compact)) var(--space-l);
+		}
+
+		.intro {
+			margin-block-start: var(--space-s);
+		}
+
+		.intro__title {
+			max-inline-size: 11em;
+		}
+
+		.hero__stage {
+			flex: 1 1 0;
+			min-height: var(--stage-min);
+			max-height: calc(var(--portrait-share) * 100cqw * 854.93 / 630.8);
+			margin-block-start: var(--gap);
+		}
+	}
+
+	/* Phone held upright: Email me leaves the header for a full-width button after the menu. */
+	@media (orientation: portrait) and (width < 600px) {
+		.hero {
+			--portrait-share: 0.81;
+
+			padding-block-end: var(--space-s);
+		}
+
+		.intro__title {
+			max-inline-size: none;
+		}
+
+		.intro__fact {
+			font-size: var(--text-small);
+			line-height: 1.45;
+		}
+
+		.nav__cta {
+			display: none;
+		}
+
+		.nav__inner {
+			min-block-size: var(--control-height-compact);
+		}
+
+		.hero__cta {
+			display: block;
+			margin-block-start: var(--gap);
+		}
+
+		.hero__cta :global(.button) {
+			inline-size: 100%;
+		}
+	}
+
+	/*
+	 * ---------- Short landscape (Penpot "Home — Phone landscape"): lead left | face and menu right ----------
+	 * A phone on its side, or any landscape screen too short or narrow for the desktop column. The
+	 * whole face shows (no edge to cut it against), as tall as the screen allows.
+	 */
+	@media (orientation: landscape) and (width < 1024px),
+		(orientation: landscape) and (height < 700px) {
+		/*
+		 * Type follows the height here: the h1 and the menu words shrink on short screens. The face is
+		 * as tall as the screen allows, but never so wide that the lead column drops under 300 px.
+		 */
+		.hero {
+			--edge: 0px;
+			--crop: 0;
+			--dot-gap: 24px;
+			--dot-min: 0px;
+			--word: min(var(--text-option), 6svh);
+			--face-h: max(
+				10rem,
+				min(
+					100svh - var(--space-m) - var(--control-height-compact) - var(--space-s) - 16px,
+					(100cqw - 300px - var(--space-l) - 36px - var(--word) * var(--word-max-em)) * 854.93 /
+						630.8 / 0.957
+				)
+			);
+
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-items: center;
+			column-gap: var(--space-l);
+			min-height: 100svh;
+			padding-block: calc(var(--space-m) + var(--control-height-compact)) var(--space-s);
+		}
+
+		.intro {
+			gap: var(--space-2xs);
+		}
+
+		.intro .struck__item s {
+			font-size: 0.9375rem;
+		}
+
+		.intro__title {
+			max-inline-size: 11em;
+			font-size: clamp(1.75rem, 8svh, var(--text-h1));
+		}
+
+		.intro__fact {
+			font-size: var(--text-small);
+			line-height: 1.45;
+		}
+
+		.option__title {
+			font-size: var(--word);
+		}
+
+		.hero__stage {
+			block-size: var(--face-h);
+			inline-size: calc(
+				var(--face-h) * 630.8 / 854.93 * 0.957 + 36px + var(--word) * var(--word-max-em)
+			);
+		}
+	}
+</style>

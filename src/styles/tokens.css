@@ -129,3 +129,15 @@
 	--duration-hover: 220ms; /* lifts, arrow slide, underline draw */
 	--duration-draw: 900ms; /* the page transition, the line carrying on */
 }
+
+/*
+ * Short landscape (a phone on its side, or a window under 1024 wide or 700 tall): tighter page edges
+ * than the fluid gutter, since there is width to spare but not height. Matches the hero's
+ * "landscape" composition in src/pages/index.astro.
+ */
+@media (orientation: landscape) and (width < 1024px),
+	(orientation: landscape) and (height < 700px) {
+	:root {
+		--gutter: clamp(1.5rem, 5vw, 3rem);
+	}
+}
