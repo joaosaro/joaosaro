@@ -1,43 +1,29 @@
-# Astro Starter Kit: Minimal
+<p align="center">
+  <img src=".github/profile/banner.svg" width="100%" alt="Hello, I'm João. Three old titles, Front-end engineer, Full-stack and Product engineer, are struck through by a pen. Below them: Just a maker with a twist of lemon. I help product teams build things people like to use. On the right, a pen portrait of João, left unfinished on its left side.">
+</p>
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Three titles, crossed out by hand. I've gone by each of them, and none of them was ever the whole job.
+So I stopped picking a label and started showing the work.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+`01` **Projects** · Products I've helped build, and side projects such as [Kintrae](https://kintrae.org).<br>
+`02` **Experience** · From business school to software. The full CV comes with the new site.<br>
+`03` **Contact** · You've found GitHub. Email and LinkedIn come with the new site.
 
-## 🚀 Project Structure
+## This repository is the new site, still being drawn
 
-Inside of your Astro project, you'll see the following folders and files:
+- **The portrait is drawn right to left and left unfinished, on purpose.** Three of its loose strokes
+  carry on as pen lines to the menu. A hair strand leads to Projects, because projects are what you think
+  up. An eyelid leads to Experience, because experience is what you've seen. The corner of the lips leads
+  to Contact, because contact is how you talk.
+- **Drawn in Penpot first, then built in Astro:** plain HTML and CSS, with no framework shipped to the
+  browser, served by Cloudflare.
+- **Every choice is written down:** what was decided, what was dropped and why, in the
+  [design notes](design/README.md). To run the site locally, see [DEVELOPMENT.md](DEVELOPMENT.md).
+- **It carries on from [the 2017 site](https://joaosaro.netlify.app):** ink, yellow and a twist of
+  lemon, made a little calmer.
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+<p align="center">
+  <img src="design/brand/logo-seal.svg" width="40" alt="João's mark: a pen-drawn j on a lemon disc">
+  <br>
+  <sub>Unfinished on purpose.</sub>
+</p>

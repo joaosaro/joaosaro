@@ -1,0 +1,67 @@
+# Working on the site
+
+The source of João Saro's personal site. The page is designed in Penpot and built with Astro as plain
+static HTML and CSS, then served by Cloudflare Workers.
+
+- **What it should look like, and why:** [`design/README.md`](design/README.md). It holds the design
+  rationale, decision log, current status and next steps. Read it before changing the design or the site.
+- **How to build it:** this file.
+
+## Requirements
+
+- Node 22.23.4 or later (`engines` in `package.json`).
+- `npm install` also installs the pre-commit hook.
+
+## Commands
+
+| Command              | What it does                                                       |
+| :------------------- | :----------------------------------------------------------------- |
+| `npm run dev:bg`     | Starts the dev server in the background at `localhost:4321`        |
+| `npm run dev:status` | Shows whether the background server is running                     |
+| `npm run dev:logs`   | Prints its logs                                                    |
+| `npm run dev:stop`   | Stops it                                                           |
+| `npm run dev`        | Starts the dev server in the foreground                            |
+| `npm run build`      | Builds the site to `dist/`                                         |
+| `npm run preview`    | Serves the build locally                                           |
+| `npm run lint`       | Checks only: Prettier, Stylelint, ESLint and `astro check` (types) |
+| `npm run format`     | Fixes what it can: Stylelint, then ESLint, then Prettier           |
+
+## Where things are
+
+```text
+src/
+├── pages/          index.astro (the home page) · lab.astro (/lab, the component workbench)
+├── layouts/        Base.astro: the head, fonts and global styles every page shares
+├── components/     Arrow, Button, Dot, Wordmark
+├── assets/
+│   ├── icons/      fixed SVGs (pen mark, chevrons), imported as components
+│   └── option-strokes.json   the hero's pen lines, exported from Penpot
+└── styles/         tokens.css (colour, type, space) · global.css (base and type roles)
+public/             files served as they are: favicon, portrait.svg
+design/             concepts, brand assets and the generators behind them (see its README)
+.github/profile/    the banner of the GitHub profile README
+```
+
+## Code style
+
+The tools enforce it, and the pre-commit hook fixes staged files before every commit.
+
+- **CSS** (`stylelint.config.mjs`): one property per line, a blank line between rules, kebab-case and BEM
+  class names (`.button--solid`, `.wordmark__dot`). Use tokens from `tokens.css`, never raw values.
+- **Code** (`eslint.config.mjs`): strict, type-checked TypeScript and strict accessibility rules. A blank
+  line goes around types, functions, `if`s, loops and multi-line statements, and after a group of `const`s.
+  `npm run format` adds the blank lines for you.
+- **SVGs:** fixed ones go in `src/assets/icons/` and are imported as components. They stay inline only
+  when code or data draws them, or when CSS styles each shape (decision 16 in `design/README.md`).
+
+## Deploying
+
+Cloudflare Workers serves `dist/` as static assets (`wrangler.jsonc`). Workers Builds deploys the main
+branch to production and gives other branches a preview (`npx wrangler preview`) with the same settings.
+
+## The profile banner
+
+`README.md` is João's GitHub profile page. Its banner, `.github/profile/banner.svg`, redraws the home
+page hero: the same portrait, pen strikes and fonts, cut down to the letters it uses and embedded in the
+file. It plays once, then rests, and holds still under reduced motion. If the hero copy or the portrait
+changes, redraw it with `design/tools/profile-banner.py` (usage at the top of the file).

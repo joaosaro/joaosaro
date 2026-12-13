@@ -379,6 +379,7 @@ Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-800
 | `../src/styles/global.css` | Reset, base elements, type role classes (`.t-h1`, `.t-label` …), `.wrap`, focus, reduced motion |
 | `../src/layouts/Base.astro`, `../src/components/` | Base layout (fonts, head, skip link); Wordmark, Button, Arrow, Dot |
 | `../src/pages/lab.astro` | `/lab` workbench (noindex): every foundation and component |
+| `tools/profile-banner.py` | Writes `../.github/profile/banner.svg`, the GitHub profile banner: the hero (portrait drawn right to left, struck titles, line) with fonts embedded, played once (`python3 design/tools/profile-banner.py . .github/profile/banner.svg`, needs `pip install fonttools brotli`). Rerun when the hero copy or portrait changes |
 | `tools/pen-mark.mjs` | Prints the button pen mark's path (`node design/tools/pen-mark.mjs`); paste it into `src/assets/icons/pen-mark.svg` |
 | `tools/unfinished.py` | Regenerates the final art: `python3 tools/unfinished.py brand/portrait-ink.svg brand/portrait-unfinished.svg [penpot-dir]`. Edit `ALWAYS` / `FREE` / `NEVER` strokes, the `frontier` (where the pen stopped, dry-pen teeth), `LIP_BAND`, and `LINES` (stroke tip each option line grows from) |
 | `concepts/home-desktop-hero.png` | Preview of the current hero |
