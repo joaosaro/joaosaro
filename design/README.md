@@ -340,7 +340,9 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     are imported as components, so a component's code isn't buried under paths. SVGs stay inline when
     their paths come from code or data (the struck-out pens, option lines and hero strokes in
     `index.astro`) or when CSS styles each shape (the pen lines in `lab.astro`): scoped styles can't reach
-    inside an imported SVG without `:global()`.
+    inside an imported SVG without `:global()`. Exception (Dec 13, PR review): the page-wide pen line on
+    /projects and /experience is `src/assets/icons/pen-path.svg` (an empty path and end dot; each page's
+    script sets the viewBox, the path and the dot), styled from the page with `:global(.pen-path …)`.
 17. **Project dialog as static pages (Dec 13)**: each `/projects/<slug>` is built as the projects page
     with its dialog open, and a small script turns card clicks into a modal plus `pushState`. Shareable, indexed,
     back works, and nothing breaks without JavaScript. Not chosen: separate detail pages (drops the

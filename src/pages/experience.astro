@@ -15,6 +15,7 @@ import Button from '../components/Button.astro';
 import Dot from '../components/Dot.astro';
 import Arrow from '../components/Arrow.astro';
 import { cv, facts, steps } from '../data/experience';
+import PenPath from '../assets/icons/pen-path.svg'; // the script below sets its viewBox, path and end dot
 ---
 
 <Base
@@ -25,10 +26,7 @@ import { cv, facts, steps } from '../data/experience';
 	<SiteHeader current="experience" />
 
 	<main id="main" class="experience">
-		<svg class="pen-path" aria-hidden="true">
-			<path></path>
-			<circle r="6"></circle>
-		</svg>
+		<PenPath class="pen-path" aria-hidden="true" focusable="false" />
 
 		<section class="intro wrap" aria-labelledby="experience-title" data-enter>
 			<p class="t-label">02 — Experience</p>
@@ -195,7 +193,7 @@ import { cv, facts, steps } from '../data/experience';
 	}
 
 	/* ---------- The pen line ---------- */
-	.pen-path {
+	.experience :global(.pen-path) {
 		position: absolute;
 		inset: 0;
 		inline-size: 100%;
@@ -205,20 +203,20 @@ import { cv, facts, steps } from '../data/experience';
 		pointer-events: none;
 	}
 
-	.pen-path path {
+	.experience :global(.pen-path path) {
 		fill: none;
 		stroke: var(--color-ink);
 		stroke-width: var(--pen-line);
 		stroke-linecap: round;
 	}
 
-	.pen-path circle {
+	.experience :global(.pen-path circle) {
 		fill: var(--color-lemon);
 		stroke: var(--color-ink);
 		stroke-width: var(--pen-dot-stroke);
 	}
 
-	.experience:not(:global(.has-line)) .pen-path circle {
+	.experience:not(:global(.has-line)) :global(.pen-path circle) {
 		display: none;
 	}
 
