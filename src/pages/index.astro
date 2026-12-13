@@ -18,7 +18,7 @@ const options = [
 		shortDesc: 'Design systems, product UI', // clears the hair on iPad portrait
 		href: '/projects',
 		dotY: 242.62,
-		lineLength: 0.47, // share of the content width in the "word on its line" composition
+		strokeTip: 0.28, // where the stroke starts, as a share of the portrait's width (phone and iPad portrait)
 	},
 	{
 		key: 'experience',
@@ -28,7 +28,7 @@ const options = [
 		shortDesc: 'Business grad to front-end · full CV',
 		href: '/experience',
 		dotY: 399.74,
-		lineLength: 0.456,
+		strokeTip: 0.256,
 	},
 	{
 		key: 'contact',
@@ -38,7 +38,7 @@ const options = [
 		shortDesc: 'Email, GitHub, LinkedIn',
 		href: '/contact',
 		dotY: 557.63,
-		lineLength: 0.555,
+		strokeTip: 0.392,
 	},
 ] as const;
 
@@ -89,7 +89,7 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 							class="option"
 							data-option={o.key}
 							href={o.href}
-							style={`--dot-y: ${o.dotY}; --line-length: ${o.lineLength}`}
+							style={`--dot-y: ${o.dotY}; --stroke-tip: ${o.strokeTip}`}
 						>
 							<span class="option__head">
 								<span class="option__num t-label">{o.num}</span>
@@ -143,9 +143,7 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 				<h1 id="intro-title" class="intro__title t-h1">
 					Just a maker with a twist of <em>lemon.</em>
 				</h1>
-				<p class="intro__fact t-muted">
-					I build interfaces and design systems for product teams, from Portugal.
-				</p>
+				<p class="intro__fact t-muted">I build interfaces and design systems for product teams.</p>
 			</div>
 		</section>
 	</main>
@@ -305,17 +303,26 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 	@media (width >= 1024px) and (orientation: landscape) {
 		/*
 		 * The 1440 × 900 board: art box at x 439, y 24 of the 1200 content. The board lets the ear run
-		 * 24 px past the right gutter; here the art is scaled to 97 % (63.4cqw) so it ends on the gutter.
-		 * The statement stays in flow, at the bottom. cqw would resolve against the viewport on the
-		 * hero itself (an element cannot query itself), so its height uses the width.
+		 * 24 px past the right gutter; here the art ends on the gutter (97 %, 63.4cqw at full width).
+		 *
+		 * The whole hero fits one screen on any laptop or larger: the art takes the smallest of
+		 *   - the width:   63.4cqw
+		 *   - the height:  art (855 units) between 24 px from the top and 24 px from the bottom
+		 *   - the lead:    the Contact option (dot at 557.6 units, block ≈ 45 px below it) ends 48 px
+		 *                  above the lead (≈ 160 px tall, 47 px from the bottom): (100svh − 323px) / 557.6
+		 * The lead stays in flow at the bottom of the screen. cqw on the hero itself would resolve
+		 * against the viewport (an element cannot query itself), so its height uses the width.
 		 */
 		.hero {
-			--art-w: 63.4cqw;
+			--art-w: min(63.4cqw, (100svh - 48px) * 784.84 / 854.93, (100svh - 323px) * 784.84 / 557.6);
 
 			display: flex;
 			flex-direction: column;
 			justify-content: flex-end;
-			min-height: calc(71px + 0.6906 * min(100vw - 2 * var(--gutter), var(--content-max)));
+			min-height: max(
+				36rem,
+				min(100svh, 71px + 0.6906 * min(100vw - 2 * var(--gutter), var(--content-max)))
+			);
 			padding-block-end: 47px;
 		}
 
@@ -326,7 +333,7 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 		.art {
 			position: absolute;
 			inset-block-start: 24px;
-			inset-inline-start: 36.58cqw;
+			inset-inline-end: 0;
 			inline-size: var(--art-w);
 			aspect-ratio: 784.84 / 854.93;
 			pointer-events: none;
@@ -355,7 +362,9 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 				24px + var(--dot-y) * var(--art-w) / 784.84 -
 					(var(--text-label) * var(--leading-label) + var(--space-3xs) + var(--text-option) * 0.6)
 			);
-			inset-inline-end: 64.08cqw;
+
+			/* Right edge 8 px left of the art box, so the text sits just before its dot at any size. */
+			inset-inline-end: calc(var(--art-w) + 8px);
 			justify-items: end;
 			text-align: end;
 		}
@@ -367,23 +376,43 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 
 	/* ---------- Phone and iPad portrait: each word on its own pen line into the face ---------- */
 	@media (width < 1024px), (orientation: portrait) {
+		/*
+		 * The hero fits one screen: the stage (the portrait's height) takes what the header, the gaps and
+		 * the lead leave, up to the portrait at full width (73 % of the content) and down to a floor where
+		 * the options would collide. Below the floor the page scrolls (only on very small phones).
+		 */
 		.hero {
+			--portrait-share: 0.73;
+			--portrait-shift: 0px;
+			--stage-min: 28rem;
+			--gap: min(var(--space-2xl), 7svh);
+
+			display: flex;
+			flex-direction: column;
 			min-height: 100svh;
 			padding-block: calc(var(--space-m) + var(--control-height-compact)) var(--space-l);
 		}
 
+		/* A size container: 100cqh is the portrait's height, 100cqw the content width. */
 		.hero__stage {
+			container-type: size;
 			position: relative;
-			margin-block-start: var(--space-2xl);
+			flex: 1 1 0;
+			min-height: var(--stage-min);
+			max-height: calc(var(--portrait-share) * 100cqw * 854.93 / 630.8);
+			margin-block-start: var(--gap);
 		}
 
 		.art {
 			display: flex;
 			justify-content: flex-end;
+			block-size: 100%;
 		}
 
 		.art__portrait {
-			inline-size: 73%;
+			inline-size: auto;
+			block-size: 100%;
+			margin-inline-end: calc(-1 * var(--portrait-shift));
 		}
 
 		.art__lines {
@@ -416,7 +445,11 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 		.option__line {
 			position: relative;
 			display: block;
-			inline-size: calc(var(--line-length) * 100cqw);
+
+			/* From the dot on the left gutter to the stroke's tip on the face, at any portrait size. */
+			inline-size: calc(
+				100cqw + var(--portrait-shift) - 100cqh * 630.8 / 854.93 * (1 - var(--stroke-tip))
+			);
 			block-size: var(--pen-line);
 			background: var(--color-ink);
 			transition: block-size var(--duration-fast) var(--ease-out);
@@ -464,7 +497,7 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 		}
 
 		.intro {
-			margin-block-start: var(--space-2xl);
+			margin-block-start: var(--gap);
 		}
 
 		.intro__title {
@@ -474,9 +507,10 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 
 	/* Phone: no numbers or descriptions (eye and mouth are only ~80 px apart). */
 	@media (width < 600px) {
-		.art__portrait {
-			inline-size: 81%;
-			margin-inline-end: -8px;
+		.hero {
+			--portrait-share: 0.81;
+			--portrait-shift: 8px;
+			--stage-min: 12.5rem;
 		}
 
 		.option__num,
