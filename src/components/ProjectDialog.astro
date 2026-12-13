@@ -9,6 +9,7 @@
  *   tablet             one centred column, ~640 wide, scrolls
  *   phone (< 600)      a full-screen sheet with a sticky bar (mark, meta, close)
  */
+import CloseIcon from '../assets/icons/close.svg';
 import Button from './Button.astro';
 import Dot from './Dot.astro';
 import ToolIcon from './ToolIcon.astro';
@@ -42,9 +43,7 @@ const num = String(number).padStart(2, '0');
 		</div>
 
 		<a class="pd__close" href="/projects" data-close aria-label={`Close ${project.name}`}>
-			<svg viewBox="0 0 14 14" aria-hidden="true">
-				<path d="M2 2l10 10M12 2 2 12"></path>
-			</svg>
+			<CloseIcon class="pd__close-icon" aria-hidden="true" focusable="false" />
 		</a>
 
 		<div class="pd__main">
@@ -181,7 +180,7 @@ const num = String(number).padStart(2, '0');
 			translate var(--duration-hover) var(--ease-out);
 	}
 
-	.pd__close svg {
+	.pd__close-icon {
 		inline-size: 0.875rem;
 		fill: none;
 		stroke: currentcolor;
