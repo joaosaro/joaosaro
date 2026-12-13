@@ -1,0 +1,26 @@
+---
+/** /projects/<slug>: the projects page with that project's dialog open, so each one can be shared. */
+import Base from '../../layouts/Base.astro';
+import MomentsHead from '../../components/MomentsHead.astro';
+import ProjectsView from '../../components/ProjectsView.astro';
+import { projects, type Project } from '../../data/projects';
+
+export function getStaticPaths() {
+	return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+interface Props {
+	project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<Base
+	title={`${project.name} — Projects — João Saro`}
+	description={project.lead}
+	pageType="service"
+>
+	<MomentsHead slot="head" moment="photo-chapters" />
+	<ProjectsView open={project.slug} />
+</Base>

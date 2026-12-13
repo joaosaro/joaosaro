@@ -1,0 +1,21 @@
+---
+/**
+ * <head> lines for the design-taste kit's moments (public/assets/moments, copied from the kit as
+ * plain files): the classes the moment's CSS reads, and the loader, its lib and one moment, preloaded.
+ * The loader finds every [data-moment] on the page, links its CSS and starts it.
+ */
+interface Props {
+	moment: string;
+}
+
+const { moment } = Astro.props;
+---
+
+<script is:inline>
+	document.documentElement.classList.add('mo-js');
+	setTimeout(() => document.documentElement.classList.add('mo-safe'), 2500);
+</script>
+<link rel="modulepreload" href="/assets/moments/moments.js" />
+<link rel="modulepreload" href="/assets/moments/lib.js" />
+<link rel="modulepreload" href={`/assets/moments/${moment}/moment.js`} />
+<script is:inline type="module" src="/assets/moments/moments.js"></script>

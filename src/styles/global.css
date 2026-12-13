@@ -225,6 +225,13 @@ p {
 	transform: none;
 }
 
+/* In-page links (See the projects) glide to their target; with reduced motion they jump (below). */
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
