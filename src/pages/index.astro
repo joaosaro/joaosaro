@@ -19,8 +19,8 @@ const options = [
 		href: '/projects',
 		dotY: 242.62,
 		// Phone and iPad portrait: where the stroke's tip sits on the portrait (share of its width / height).
-		strokeTip: 0.28,
-		tipY: 0.152,
+		strokeTip: 0.2785,
+		tipY: 0.1523,
 	},
 	{
 		key: 'experience',
@@ -30,8 +30,8 @@ const options = [
 		shortDesc: 'Business grad to front-end · full CV',
 		href: '/experience',
 		dotY: 399.74,
-		strokeTip: 0.256,
-		tipY: 0.527,
+		strokeTip: 0.2573,
+		tipY: 0.5279,
 	},
 	{
 		key: 'contact',
@@ -41,8 +41,8 @@ const options = [
 		shortDesc: 'Email, GitHub, LinkedIn',
 		href: '/contact',
 		dotY: 557.63,
-		strokeTip: 0.392,
-		tipY: 0.742,
+		strokeTip: 0.3919,
+		tipY: 0.745,
 	},
 ] as const;
 
@@ -71,6 +71,37 @@ const struck = [
 	},
 ];
 
+/*
+ * Phone and iPad portrait: each option line is drawn as an ink pen stroke, like the portrait and the
+ * strikes: fine at the dot, at the stroke's weight where it joins the face, with a slight wobble.
+ * Drawn in a 100 × 8 box (stretched only sideways, so the thickness stays in px); each line has its
+ * own wobble so the three don't look copied.
+ */
+function penLine(seed: number) {
+	const rand = (n: number) => {
+		const x = Math.sin(seed * 12.9898 + n * 78.233) * 43758.5453;
+		return x - Math.floor(x);
+	};
+	const n = 48;
+	const top: string[] = [];
+	const bottom: string[] = [];
+	const dip = 2.2 + rand(1) * 0.8; // the boards' line: a dip, then a rise into the stroke
+	const rise = 1.4 + rand(2) * 0.8;
+	for (let i = 0; i <= n; i++) {
+		const t = i / n;
+		const u = 1 - t;
+		// Cubic centre line M0,0 C31,dip 64,-rise 100,0 (y only; x is linear enough at this scale).
+		const y =
+			3 * u * u * t * dip - 3 * u * t * t * rise + 0.25 * Math.sin(t * 9 + seed) * t * u * 4;
+		// Width: 0.7 px at the dot, easing up to 2.6 px at the face, with a small uneven pressure.
+		const w = 0.7 + 1.9 * t ** 1.6 + 0.35 * Math.sin(t * 7.3 + seed * 2) * Math.sin(Math.PI * t);
+		const x = (t * 100).toFixed(2);
+		top.push(`${x},${(y - w / 2).toFixed(2)}`);
+		bottom.unshift(`${x},${(y + w / 2).toFixed(2)}`);
+	}
+	return `M${top.join('L')}L${bottom.join('L')}Z`;
+}
+
 const email = 'hello@joaosaro.com'; // placeholder until the real address is known (design/README.md)
 ---
 
@@ -90,7 +121,7 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 		<section class="hero wrap" aria-labelledby="intro-title" data-enter>
 			<div class="hero__stage">
 				<nav class="options" aria-label="Sections">
-					{options.map((o) => (
+					{options.map((o, i) => (
 						<a
 							class="option"
 							data-option={o.key}
@@ -103,7 +134,7 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 							</span>
 							<span class="option__line" aria-hidden="true">
 								<svg viewBox="0 -4 100 8" preserveAspectRatio="none">
-									<path d="M0,0 C31,2.6 64,-1.8 100,0" />
+									<path d={penLine(i + 1)} />
 								</svg>
 							</span>
 							<span class="option__desc t-small t-muted">
@@ -482,11 +513,12 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 			overflow: visible;
 		}
 
+		/* A filled ink shape; hover adds an even outline in the same ink to thicken it. */
 		.option__line path {
-			fill: none;
+			fill: var(--color-ink);
 			stroke: var(--color-ink);
-			stroke-width: var(--option-line, 1.8px);
-			stroke-linecap: round;
+			stroke-width: 0;
+			stroke-linejoin: round;
 			vector-effect: non-scaling-stroke;
 			transition: stroke-width var(--duration-fast) var(--ease-out);
 		}
@@ -511,7 +543,7 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 		}
 
 		.option:is(:hover, :focus-visible) .option__line path {
-			stroke-width: 2.6px;
+			stroke-width: 1px;
 		}
 
 		.option:is(:hover, :focus-visible) .option__line::after {
@@ -558,10 +590,6 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 
 		.option__head {
 			inset-block-end: calc(100% - 1px);
-		}
-
-		.option__line {
-			--option-line: var(--pen-line);
 		}
 
 		.option__line::after {
