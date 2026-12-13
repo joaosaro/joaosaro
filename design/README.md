@@ -78,7 +78,8 @@ the same "underline" move as the Contact page.
 
 Sizes:
 - Phone: art × 0.44, face right edge ≈ 362; words Fraunces 26, **no numbers or descriptions** (eye and
-  mouth are only ~80 px apart); h1 Fraunces 38 on two lines; Email me pill stays in the header.
+  mouth are only ~80 px apart); h1 Fraunces 38 on two lines; **Email me** leaves the header and becomes a full-width button under
+  the fact line, in the thumb's reach (Dec 13); the header keeps only the wordmark.
 - iPad portrait: art × 0.82; words Fraunces 40 with mono numbers and short descriptions (they fit);
   h1 Fraunces 52 broken "Just a maker with / a twist of *lemon.*". Projects description shortened to
   "Design systems, product UI" to clear the hair.

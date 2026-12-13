@@ -18,7 +18,9 @@ const options = [
 		shortDesc: 'Design systems, product UI', // clears the hair on iPad portrait
 		href: '/projects',
 		dotY: 242.62,
-		strokeTip: 0.28, // where the stroke starts, as a share of the portrait's width (phone and iPad portrait)
+		// Phone and iPad portrait: where the stroke's tip sits on the portrait (share of its width / height).
+		strokeTip: 0.28,
+		tipY: 0.152,
 	},
 	{
 		key: 'experience',
@@ -29,6 +31,7 @@ const options = [
 		href: '/experience',
 		dotY: 399.74,
 		strokeTip: 0.256,
+		tipY: 0.527,
 	},
 	{
 		key: 'contact',
@@ -39,6 +42,7 @@ const options = [
 		href: '/contact',
 		dotY: 557.63,
 		strokeTip: 0.392,
+		tipY: 0.742,
 	},
 ] as const;
 
@@ -74,9 +78,11 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 	<header class="nav">
 		<div class="nav__inner wrap">
 			<Wordmark />
-			<Button href={`mailto:${email}`} size="compact">
-				Email me
-			</Button>
+			<div class="nav__cta">
+				<Button href={`mailto:${email}`} size="compact">
+					Email me
+				</Button>
+			</div>
 		</div>
 	</header>
 
@@ -89,13 +95,17 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 							class="option"
 							data-option={o.key}
 							href={o.href}
-							style={`--dot-y: ${o.dotY}; --stroke-tip: ${o.strokeTip}`}
+							style={`--dot-y: ${o.dotY}; --stroke-tip: ${o.strokeTip}; --tip-y: ${o.tipY}`}
 						>
 							<span class="option__head">
 								<span class="option__num t-label">{o.num}</span>
 								<span class="option__title t-option">{o.title}</span>
 							</span>
-							<span class="option__line" aria-hidden="true" />
+							<span class="option__line" aria-hidden="true">
+								<svg viewBox="0 -4 100 8" preserveAspectRatio="none">
+									<path d="M0,0 C31,2.6 64,-1.8 100,0" />
+								</svg>
+							</span>
 							<span class="option__desc t-small t-muted">
 								<span class="option__desc-long">{o.desc}</span>
 								<span class="option__desc-short">{o.shortDesc}</span>
@@ -144,6 +154,10 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 					Just a maker with a twist of <em>lemon.</em>
 				</h1>
 				<p class="intro__fact t-muted">I build interfaces and design systems for product teams.</p>
+				<!-- Phone only: the one action moves from the header to the thumb's reach, full width. -->
+				<div class="intro__cta">
+					<Button href={`mailto:${email}`}>Email me</Button>
+				</div>
 			</div>
 		</section>
 	</main>
@@ -229,6 +243,10 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 
 	.intro__title em {
 		font-style: italic;
+	}
+
+	.intro__cta {
+		display: none;
 	}
 
 	.intro__fact {
@@ -430,7 +448,9 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 		.option {
 			position: absolute;
 			inset-inline-start: 0;
-			inset-block-start: calc(var(--dot-y) / 854.93 * 100%);
+
+			/* The line's middle (4 px into its 8 px box) sits on the stroke's tip. */
+			inset-block-start: calc(var(--tip-y) * 100% - 4px);
 			gap: 0;
 			pointer-events: auto;
 		}
@@ -438,7 +458,7 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 		.option__head {
 			position: absolute;
 			inset-inline-start: 0;
-			inset-block-end: calc(100% + 5px);
+			inset-block-end: calc(100% + 1px);
 			inline-size: max-content;
 		}
 
@@ -450,12 +470,28 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 			inline-size: calc(
 				100cqw + var(--portrait-shift) - 100cqh * 630.8 / 854.93 * (1 - var(--stroke-tip))
 			);
-			block-size: var(--pen-line);
-			background: var(--color-ink);
-			transition: block-size var(--duration-fast) var(--ease-out);
+			block-size: 8px;
 		}
 
-		.option__line::before {
+		/* The pen line: a slight hand wobble (a dip, then a rise into the stroke), as on the boards. */
+		.option__line svg {
+			display: block;
+			inline-size: 100%;
+			block-size: 100%;
+			max-width: none;
+			overflow: visible;
+		}
+
+		.option__line path {
+			fill: none;
+			stroke: var(--color-ink);
+			stroke-width: var(--option-line, 1.8px);
+			stroke-linecap: round;
+			vector-effect: non-scaling-stroke;
+			transition: stroke-width var(--duration-fast) var(--ease-out);
+		}
+
+		.option__line::after {
 			content: '';
 			position: absolute;
 			inset-inline-start: calc(var(--dot) / -2);
@@ -474,18 +510,18 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 			--dot: 0.75rem;
 		}
 
-		.option:is(:hover, :focus-visible) .option__line {
-			block-size: 2.6px;
+		.option:is(:hover, :focus-visible) .option__line path {
+			stroke-width: 2.6px;
 		}
 
-		.option:is(:hover, :focus-visible) .option__line::before {
+		.option:is(:hover, :focus-visible) .option__line::after {
 			background: var(--color-ink);
 
 			--dot: 0.875rem;
 		}
 
 		.option__desc {
-			margin-block-start: var(--space-xs);
+			margin-block-start: calc(var(--space-xs) - 4px);
 		}
 
 		.option__desc-long {
@@ -511,6 +547,8 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 			--portrait-share: 0.81;
 			--portrait-shift: 8px;
 			--stage-min: 12.5rem;
+
+			padding-block-end: var(--space-s);
 		}
 
 		.option__num,
@@ -519,10 +557,14 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 		}
 
 		.option__head {
-			inset-block-end: calc(100% + 3px);
+			inset-block-end: calc(100% - 1px);
 		}
 
-		.option__line::before {
+		.option__line {
+			--option-line: var(--pen-line);
+		}
+
+		.option__line::after {
 			--dot: var(--pen-dot);
 		}
 
@@ -533,6 +575,25 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 		.intro__fact {
 			font-size: var(--text-small);
 			line-height: 1.45;
+		}
+
+		/* Email me leaves the header for a full-width button under the lead. */
+		.nav__cta {
+			display: none;
+		}
+
+		.nav__inner {
+			min-block-size: var(--control-height-compact);
+		}
+
+		.intro__cta {
+			display: block;
+			justify-self: stretch;
+			margin-block-start: var(--space-2xs);
+		}
+
+		.intro__cta :global(.button) {
+			inline-size: 100%;
 		}
 	}
 </style>
