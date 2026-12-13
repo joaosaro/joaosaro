@@ -14,6 +14,7 @@ interface Props {
 	class?: string;
 	[key: string]: unknown;
 }
+
 const {
 	variant = 'solid',
 	size = 'default',
@@ -23,6 +24,7 @@ const {
 	class: className,
 	...rest
 } = Astro.props;
+
 const Tag = href ? 'a' : 'button';
 const external = arrow === 'external';
 ---

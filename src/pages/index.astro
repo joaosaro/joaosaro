@@ -76,25 +76,32 @@ const struck = [
 function penLine(seed: number) {
 	const rand = (n: number) => {
 		const x = Math.sin(seed * 12.9898 + n * 78.233) * 43758.5453;
+
 		return x - Math.floor(x);
 	};
+
 	const n = 48;
 	const top: string[] = [];
 	const bottom: string[] = [];
 	const dip = 2.2 + rand(1) * 0.8; // the boards' line: a dip, then a rise into the stroke
 	const rise = 1.4 + rand(2) * 0.8;
+
 	for (let i = 0; i <= n; i++) {
 		const t = i / n;
 		const u = 1 - t;
+
 		// Cubic centre line M0,0 C31,dip 64,-rise 100,0 (y only; x is linear enough at this scale).
 		const y =
 			3 * u * u * t * dip - 3 * u * t * t * rise + 0.25 * Math.sin(t * 9 + seed) * t * u * 4;
+
 		// Width: 0.7 px at the dot, easing up to 2.6 px at the face, with a small uneven pressure.
 		const w = 0.7 + 1.9 * t ** 1.6 + 0.35 * Math.sin(t * 7.3 + seed * 2) * Math.sin(Math.PI * t);
 		const x = (t * 100).toFixed(2);
+
 		top.push(`${x},${(y - w / 2).toFixed(2)}`);
 		bottom.unshift(`${x},${(y + w / 2).toFixed(2)}`);
 	}
+
 	return `M${top.join('L')}L${bottom.join('L')}Z`;
 }
 

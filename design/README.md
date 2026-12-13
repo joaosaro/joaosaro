@@ -131,7 +131,7 @@ iPad landscape and up: the desktop designs.
   the lemon menu button stroke and dot are ink (never a lemon dot on lemon). Download and external links keep
   drawn chevrons (↓, ↗): a line and dot can't say "download" or "opens elsewhere". Hover: up 1 px with a soft
   shadow, the mark slides 3 px; pressed: down 1 px, a shade darker (primary `#22343F`, secondary fills sand).
-  Path: `tools/pen-mark.mjs` → `src/components/Arrow.astro`.
+  Path: `tools/pen-mark.mjs` → `src/assets/icons/pen-mark.svg` (drawn by `src/components/Arrow.astro`).
 
 `Menu — Mobile` (opened by the Menu pill): full screen on **ink**; wordmark and Close pill in paper; the
 three options in Fraunces 46 (paper) with mono numbers, each on its own paper pen line from a lemon dot,
@@ -283,6 +283,14 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     lighter mark already takes weight off the bar. Not pursued: a hand-drawn button border (charming → gimmicky
     fast, and the SVG has to stretch per width) and a text link with a pen underline (too weak for the one main
     action).
+16. **Lint and SVG files (Dec 13)**: Prettier has no custom rules and never adds blank lines, so ESLint
+    (`eslint.config.mjs`) adds them around types, functions, `if`/loops, multi-line statements and after
+    groups of `const`, plus strict type-checked rules and the strict accessibility set. ESLint stays on
+    v9 because `eslint-plugin-jsx-a11y` doesn't support v10 yet. Fixed SVGs live in `src/assets/icons/` and
+    are imported as components, so a component's code isn't buried under paths. SVGs stay inline when
+    their paths come from code or data (the struck-out pens, option lines and hero strokes in
+    `index.astro`) or when CSS styles each shape (the pen lines in `lab.astro`): scoped styles can't reach
+    inside an imported SVG without `:global()`.
 
 
 ## Copy (current)
@@ -324,8 +332,11 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
   the Astro build). The hero was refined with it: one screen, equal edges, h1 leads, one
   main action. On the built page, run its gate before shipping.
 - Design in Penpot (Penpot MCP), then export a preview into `concepts/` and update this file.
-- Code style: `npm run format` (Stylelint fix, then Prettier) and `npm run lint` (check only). CSS rules:
-  one property per line, a blank line between rules, kebab/BEM class names (`stylelint.config.mjs`).
+- Code style: `npm run format` (Stylelint fix, ESLint fix, then Prettier) and `npm run lint` (Prettier,
+  Stylelint, ESLint and `astro check`, check only). A pre-commit hook (simple-git-hooks + lint-staged) fixes
+  staged files; `npm install` sets it up. CSS rules: one property per line, a blank line between rules,
+  kebab/BEM class names (`stylelint.config.mjs`). Code rules: `eslint.config.mjs`.
+- Fixed SVGs (icons, marks) go in `src/assets/icons/` and are imported as components; see decision 16.
 
 ## Next steps
 
@@ -368,7 +379,7 @@ Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-800
 | `../src/styles/global.css` | Reset, base elements, type role classes (`.t-h1`, `.t-label` …), `.wrap`, focus, reduced motion |
 | `../src/layouts/Base.astro`, `../src/components/` | Base layout (fonts, head, skip link); Wordmark, Button, Arrow, Dot |
 | `../src/pages/lab.astro` | `/lab` workbench (noindex): every foundation and component |
-| `tools/pen-mark.mjs` | Prints the button pen mark's path (`node design/tools/pen-mark.mjs`); paste it into `src/components/Arrow.astro` |
+| `tools/pen-mark.mjs` | Prints the button pen mark's path (`node design/tools/pen-mark.mjs`); paste it into `src/assets/icons/pen-mark.svg` |
 | `tools/unfinished.py` | Regenerates the final art: `python3 tools/unfinished.py brand/portrait-ink.svg brand/portrait-unfinished.svg [penpot-dir]`. Edit `ALWAYS` / `FREE` / `NEVER` strokes, the `frontier` (where the pen stopped, dry-pen teeth), `LIP_BAND`, and `LINES` (stroke tip each option line grows from) |
 | `concepts/home-desktop-hero.png` | Preview of the current hero |
 | `concepts/home-mobile-hero.png`, `home-ipad-portrait-hero.png` | The hero on phone and iPad portrait |
