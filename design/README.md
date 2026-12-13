@@ -19,8 +19,7 @@ this folder holds the assets, tokens and generators the Astro site will use.
   `Projects — Kintrae sheet (mobile)`. Previews: `concepts/projects-mobile.png`, `experience-mobile.png`,
   `contact-mobile.png`, `project-sheet-mobile.png`.
 - **Interaction states and phone menu: drafted** — boards `States — interactions` and `Menu — Mobile`
-  (row 4 on the Home page). Previews: `concepts/states-interactions.png` (before three small fixes:
-  wider card note, roomier focus ring, larger button arrows), `concepts/menu-mobile.png`.
+  (row 4 on the Home page). Previews: `concepts/states-interactions.png`, `concepts/menu-mobile.png`.
 - iPad portrait inner pages: rules below, not drawn. Not started: Astro build.
 
 ## Brief
@@ -51,7 +50,7 @@ Rules of the drawing (`brand/portrait-unfinished.svg`):
 
 Layout (1440 × 900, one screen):
 - Top: wordmark "João Saro." (left, Fraunces 26, tracking −1%, lemon period) · **Email me →** pill (right, ink;
-  label JetBrains Mono 500 14, arrow drawn as a lemon pen line, not a glyph).
+  label JetBrains Mono 500 14, then the **pen mark**: a tapered paper stroke ending at a lemon dot, not a glyph; see decision 15).
 - Middle: options right-aligned to the dot column (x≈556), lines into the face. Option titles
   Fraunces 34 (tracking −0.8), descriptions Fraunces 15 muted, numbers mono 12.
 - Bottom left, the statement:
@@ -64,18 +63,16 @@ Layout (1440 × 900, one screen):
 
 ## Hero across screen sizes (Dec 2026)
 
-**Three compositions, switched by width and shape.** (Was two; the phone got its own on Dec 13.)
+**Three compositions, switched by orientation and room** (Dec 13; rules in `src/pages/index.astro`).
 
-| Width | Device | Composition |
+| Rule | Devices | Composition |
 |---|---|---|
-| ≥ 1024 and landscape | desktop, iPad landscape (1024–1366) | **Desktop**: options in a right-aligned column, long lines into the face, statement bottom-left. Scales fluidly (gutter, type and art with `clamp()`); at 1180 × 820 it is the 1440 design at ≈ 82 %. No separate design. |
-| 600–1023, or portrait | iPad portrait (768–834) | **Word on its line**: face on the right; each option word sits on its own pen line, which starts at a lemon dot on the left edge, underlines the word and runs into its stroke (hair, eyelid, lip corner). Statement below the face. |
-| < 600 | phone (390) | **Lead first, face points to the menu** (Dec 13): the statement on top; then the face, cut by the left edge through the middle of its left eye (not mirrored); the menu to its right, each word after a lemon dot, joined to the face's drawn right-hand outline by a short tapered ink line (back of the hair → Projects, ear → Experience, jaw → Contact); then a full-width **Email me**. |
+| landscape, ≥ 1024 wide and > 540 tall | laptops, desktops, iPad landscape | **Desktop**: options in a right-aligned column, long lines into the face, statement bottom-left. The art takes the tighter of width and height, so the lead always shows. |
+| portrait (any width) | phones and tablets held upright (boards `Home — Mobile`, `Home — iPad portrait`) | **Lead first, face points to the menu**: the statement on top; then the face, cut by the left edge through the middle of its left eye (not mirrored); the menu to its right, each word after a lemon dot, joined to the face's drawn right-hand outline by a short tapered ink line (back of the hair → Projects, ear → Experience, jaw → Contact). Phone (< 600): Email me becomes a full-width button at the bottom; tablet keeps the header pill and moves the menu out to 52 % of the width so the lines don't stay stubs. |
+| landscape, < 1024 wide or ≤ 540 tall | phones on their side, short windows (board `Home — Phone landscape`) | **Two columns**: lead left; the whole face and the menu right, as tall as the screen allows but never squeezing the lead under 300 px. Tighter gutters; the h1 and menu words follow the height. |
 
-Why not lines running *down* to a list under the face: the strokes are ordered hair → eye → mouth from the
-top; lines leaving the left of the face and dropping to a list would either cross or reverse the order
-(Contact first). Keeping each line horizontal, at its stroke's height, keeps the order and never crosses —
-the same "underline" move as the Contact page.
+Why horizontal lines, not lines running *down* to a list: the face is ordered hair → ear → jaw from the
+top; lines dropping to a list would cross or reverse the order. Each line stays at its anchor's height.
 
 Sizes:
 - Phone (board `Home — Mobile`): art × 0.44, the portrait's left 33 % off screen (the left eye cut in half); words Fraunces 26 in a
@@ -86,11 +83,11 @@ Sizes:
   the phone tells the story a little differently from desktop. Explored on the Home page, row 3:
   `Explore — Mobile v1` (the replaced "word on its line" phone), `A` (lead below) and a mirrored try
   (rejected: a mirrored face changes João's likeness, and the words touched the eye).
-- iPad portrait: art × 0.82; words Fraunces 40 with mono numbers and short descriptions (they fit);
-  h1 Fraunces 52 broken "Just a maker with / a twist of *lemon.*". Projects description shortened to
-  "Design systems, product UI" to clear the hair.
-- **Anchoring (all sizes in this composition):** words on the left gutter, the face's ear on the right
-  gutter; the lines stretch to fill the gap. Equal edges, and at 768 the face still clears "Experience".
+- iPad portrait (Dec 13): the phone composition at tablet size; words only (no numbers or descriptions), the
+  dot column at 52 % of the content width. The earlier "word on its line" iPad board is kept as
+  `Explore — iPad portrait v1`.
+- Phone landscape (Dec 13): two columns, so the h1 and the menu sit on one 390 px tall screen; at
+  667 × 375 the face is about 180 px tall.
 - iPad landscape was tried as a scaled copy of the desktop board and dropped: Penpot breaks text in
   auto-layout groups when a group is scaled, and the rule above covers it.
 
@@ -126,8 +123,13 @@ iPad landscape and up: the desktop designs.
 - **Hero option** — hover: line thickens 1.6 → 2.6 px, the dot fills with ink (12 → 14 px). Nothing else moves.
 - **Nav link** — default muted; hover: ink underline draws left → right; current page: lemon dot under it.
 - **Focus** — 2 px ink ring, 3 px offset, on every control. Never lemon (too faint on paper).
-- **Buttons** — hover: up 1 px with a soft shadow, arrow slides 3 px; pressed: down 1 px, a shade darker
-  (primary `#22343F`, secondary fills sand).
+- **Buttons** — pill, mono label, then the **pen mark** (24 × 10 at the 14 px label): a stroke that leaves the
+  label at the pen's weight (2.3 px), eases off to 0.7 px and ends at a lemon dot, the option lines' grammar in
+  small. On ink the stroke is paper; on outline it is ink and the dot gets an ink ring (like the option dots); on
+  the lemon menu button stroke and dot are ink (never a lemon dot on lemon). Download and external links keep
+  drawn chevrons (↓, ↗): a line and dot can't say "download" or "opens elsewhere". Hover: up 1 px with a soft
+  shadow, the mark slides 3 px; pressed: down 1 px, a shade darker (primary `#22343F`, secondary fills sand).
+  Path: `tools/pen-mark.mjs` → `src/components/Arrow.astro`.
 
 `Menu — Mobile` (opened by the Menu pill): full screen on **ink**; wordmark and Close pill in paper; the
 three options in Fraunces 46 (paper) with mono numbers, each on its own paper pen line from a lemon dot,
@@ -269,6 +271,13 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     portrait ≈ 40, so the 41 px set in decision 12 still holds), h2 30 → 33, option 26 → 33, h3 26 → 28,
     h4 22 → 23, body 16, labels 13 (12 px tags move up to the 13 px floor), display 34 → 96 (contact email).
     Gutter 24 → 120. Penpot boards keep their exact numbers; the code follows the scale.
+15. **Button pen mark (Dec 13)**: review question "is the CTA aligned with the identity?" Colour and type were;
+    the form wasn't: the geometric chevron (even 1.8 px stroke) was the only mark on the page not drawn by the
+    pen. Replaced it with the pen mark (tapered stroke → lemon dot). **Pill kept**: round like the dot and
+    unmistakably a button. **Phone Email me stays solid ink**: the outline variant means *secondary*, and the
+    lighter mark already takes weight off the bar. Not pursued: a hand-drawn button border (charming → gimmicky
+    fast, and the SVG has to stretch per width) and a text link with a pen underline (too weak for the one main
+    action).
 
 
 ## Copy (current)
@@ -343,6 +352,7 @@ Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-800
 | `../src/styles/global.css` | Reset, base elements, type role classes (`.t-h1`, `.t-label` …), `.wrap`, focus, reduced motion |
 | `../src/layouts/Base.astro`, `../src/components/` | Base layout (fonts, head, skip link); Wordmark, Button, Arrow, Dot |
 | `../src/pages/lab.astro` | `/lab` workbench (noindex): every foundation and component |
+| `tools/pen-mark.mjs` | Prints the button pen mark's path (`node design/tools/pen-mark.mjs`); paste it into `src/components/Arrow.astro` |
 | `tools/unfinished.py` | Regenerates the final art: `python3 tools/unfinished.py brand/portrait-ink.svg brand/portrait-unfinished.svg [penpot-dir]`. Edit `ALWAYS` / `FREE` / `NEVER` strokes, the `frontier` (where the pen stopped, dry-pen teeth), `LIP_BAND`, and `LINES` (stroke tip each option line grows from) |
 | `concepts/home-desktop-hero.png` | Preview of the current hero |
 | `concepts/home-mobile-hero.png`, `home-ipad-portrait-hero.png` | The hero on phone and iPad portrait |
