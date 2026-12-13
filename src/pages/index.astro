@@ -27,7 +27,7 @@ const options = [
 		desc: 'From business school to software · full CV',
 		href: '/experience',
 		dotY: 399.74,
-		faceX: 0.957, // phone: where the line leaves the face's right-hand outline
+		faceX: 0.957,
 		faceY: 0.528,
 	},
 	{
@@ -37,7 +37,7 @@ const options = [
 		desc: 'Email, GitHub, LinkedIn',
 		href: '/contact',
 		dotY: 557.63,
-		faceX: 0.864, // phone: where the line leaves the face's right-hand outline
+		faceX: 0.864,
 		faceY: 0.745,
 	},
 ] as const;
@@ -173,9 +173,6 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 						{options.map((o) => (
 							<path class="art__stroke" data-option={o.key} d={strokes[o.key]} />
 						))}
-						{options.map((o) => (
-							<circle class="art__dot" data-option={o.key} cx="21.57" cy={o.dotY} r="5" />
-						))}
 					</svg>
 				</div>
 			</div>
@@ -280,7 +277,10 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 		line-height: var(--leading-heading);
 	}
 
-	/* Hero option hover: the line thickens and the dot fills with ink. Nothing else moves. */
+	/*
+	 * Hero option hover and focus: the line thickens and the dot fills with ink. Nothing else moves.
+	 * Focus always shows it; hover only where the device really hovers, so a tap doesn't leave it on.
+	 */
 	.art__stroke {
 		fill: var(--color-ink);
 		stroke: var(--color-ink);
@@ -288,70 +288,64 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 		transition: stroke-width var(--duration-fast) var(--ease-out);
 	}
 
-	.art__dot {
-		fill: var(--color-lemon);
-		stroke: var(--color-ink);
-		stroke-width: var(--pen-dot-stroke);
-		transform-box: fill-box;
-		transform-origin: center;
-		transition:
-			fill var(--duration-fast) var(--ease-out),
-			transform var(--duration-fast) var(--ease-out);
+	.hero:has(.option[data-option='projects']:focus-visible) .art__stroke[data-option='projects'],
+	.hero:has(.option[data-option='experience']:focus-visible) .art__stroke[data-option='experience'],
+	.hero:has(.option[data-option='contact']:focus-visible) .art__stroke[data-option='contact'] {
+		stroke-width: 1;
 	}
 
-	.hero:has(.option[data-option='projects']:is(:hover, :focus-visible)) [data-option='projects'],
-	.hero:has(.option[data-option='experience']:is(:hover, :focus-visible))
-		[data-option='experience'],
-	.hero:has(.option[data-option='contact']:is(:hover, :focus-visible)) [data-option='contact'] {
-		&.art__stroke {
+	@media (hover: hover) {
+		.hero:has(.option[data-option='projects']:hover) .art__stroke[data-option='projects'],
+		.hero:has(.option[data-option='experience']:hover) .art__stroke[data-option='experience'],
+		.hero:has(.option[data-option='contact']:hover) .art__stroke[data-option='contact'] {
 			stroke-width: 1;
 		}
+	}
 
-		&.art__dot {
-			fill: var(--color-ink);
-			transform: scale(1.17);
+	/*
+	 * The hero enters once on load: the art, then the options, then the statement. Only without
+	 * reduced motion: with it, nothing waits on a delay and everything is there at once.
+	 */
+	@media (prefers-reduced-motion: no-preference) {
+		@keyframes enter {
+			from {
+				opacity: 0;
+				translate: 0 8px;
+			}
 		}
-	}
 
-	/* The hero enters once on load: the art, then the options, then the statement. Reduced motion skips it. */
-	@keyframes enter {
-		from {
-			opacity: 0;
-			translate: 0 8px;
+		@keyframes fade {
+			from {
+				opacity: 0;
+			}
 		}
-	}
 
-	@keyframes fade {
-		from {
-			opacity: 0;
+		[data-enter] .art,
+		[data-enter] .options,
+		[data-enter] .intro {
+			animation: enter var(--duration-draw) var(--ease-out) both;
 		}
-	}
 
-	[data-enter] .art,
-	[data-enter] .options,
-	[data-enter] .intro {
-		animation: enter var(--duration-draw) var(--ease-out) both;
-	}
+		/* Opacity only: a transform here would become the containing block of the positioned options. */
+		[data-enter] .options {
+			animation-name: fade;
+			animation-delay: 150ms;
+		}
 
-	/* Opacity only: a transform here would become the containing block of the positioned options. */
-	[data-enter] .options {
-		animation-name: fade;
-		animation-delay: 150ms;
-	}
-
-	[data-enter] .intro {
-		animation-delay: 300ms;
+		[data-enter] .intro {
+			animation-delay: 300ms;
+		}
 	}
 
 	/*
 	 * Three compositions, by orientation and room (design/README.md, "Hero across screen sizes"):
-	 *   desktop      landscape, ≥ 1024 wide and > 540 tall     options column, long lines into the face
+	 *   desktop      landscape, ≥ 1024 wide and ≥ 700 tall     options column, long lines into the face
 	 *   portrait     any portrait screen, phone or tablet       lead, face cut by the left edge, menu
-	 *   landscape    landscape, < 1024 wide or ≤ 540 tall       lead left | face and menu right
+	 *   landscape    landscape, < 1024 wide or < 700 tall       lead left | face and menu right
 	 */
 
 	/* ---------- Desktop: options column, lines into the face ---------- */
-	@media (orientation: landscape) and (width >= 1024px) and (height > 540px) {
+	@media (orientation: landscape) and (width >= 1024px) and (height >= 700px) {
 		/*
 		 * The 1440 × 900 board: art box at x 439, y 24 of the 1200 content. The board lets the ear run
 		 * 24 px past the right gutter; here the art ends on the gutter (97 %, 63.4cqw at full width).
@@ -382,9 +376,14 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 		}
 
 		.art {
+			/*
+			 * Anchored by its left edge where the full-size art starts (36.6 % in), so when the height
+			 * limits it, it shrinks towards the options, not into the header's Email me at top right.
+			 * At full size its right edge lands on the gutter.
+			 */
 			position: absolute;
 			inset-block-start: 24px;
-			inset-inline-end: 0;
+			inset-inline-start: calc(100cqw - 63.4cqw);
 			inline-size: var(--art-w);
 			aspect-ratio: 784.84 / 854.93;
 			pointer-events: none;
@@ -415,9 +414,49 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 			);
 
 			/* Right edge 8 px left of the art box, so the text sits just before its dot at any size. */
-			inset-inline-end: calc(var(--art-w) + 8px);
+			inset-inline-end: calc(63.4cqw + 8px);
 			justify-items: end;
 			text-align: end;
+		}
+
+		/*
+		 * The lemon dot: a fixed 12 px, not scaled with the art (the SVG dot would shrink to ~3 px on
+		 * small laptops). Its centre sits on the art's dot: 21.57 units in from the art's left edge,
+		 * level with the title's middle.
+		 */
+		.option::after {
+			--dot: 0.75rem;
+
+			content: '';
+			position: absolute;
+			inset-block-start: calc(
+				var(--text-label) * var(--leading-label) + var(--space-3xs) + var(--text-option) * 0.6
+			);
+			inset-inline-end: calc(-8px - 21.57 * var(--art-w) / 784.84);
+			inline-size: var(--dot);
+			block-size: var(--dot);
+			border-radius: 50%;
+			background: var(--color-lemon);
+			box-shadow: inset 0 0 0 var(--pen-dot-stroke) var(--color-ink);
+			translate: 50% -50%;
+			transition:
+				background-color var(--duration-fast) var(--ease-out),
+				inline-size var(--duration-fast) var(--ease-out),
+				block-size var(--duration-fast) var(--ease-out);
+		}
+
+		.option:focus-visible::after {
+			--dot: 0.875rem;
+
+			background: var(--color-ink);
+		}
+
+		@media (hover: hover) {
+			.option:hover::after {
+				--dot: 0.875rem;
+
+				background: var(--color-ink);
+			}
 		}
 
 		.option__line {
@@ -434,9 +473,12 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 	 */
 	@media (orientation: portrait),
 		(orientation: landscape) and (width < 1024px),
-		(orientation: landscape) and (height <= 540px) {
+		(orientation: landscape) and (height < 700px) {
 		.hero {
 			--gap: min(var(--space-2xl), 7svh);
+
+			/* Width of the longest menu word, "Experience", in em of its own size (Fraunces). Update it if the copy or font changes. */
+			--word-max-em: 5.2;
 		}
 
 		.hero__stage {
@@ -467,7 +509,7 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 			/* Right of the ear by --dot-gap, at least at --dot-min, pulled in when the longest word would not fit. */
 			--dot-x: min(
 				max(calc(var(--face-left) + 0.957 * var(--pw) + var(--dot-gap)), var(--dot-min)),
-				calc(100cqw - var(--word, var(--text-option)) * 5.2 - 12px)
+				calc(100cqw - var(--word, var(--text-option)) * var(--word-max-em) - 12px)
 			);
 
 			position: absolute;
@@ -536,14 +578,26 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 				block-size var(--duration-fast) var(--ease-out);
 		}
 
-		.option:is(:hover, :focus-visible) .option__line path {
+		.option:focus-visible .option__line path {
 			stroke-width: 1px;
 		}
 
-		.option:is(:hover, :focus-visible) .option__line::after {
+		.option:focus-visible .option__line::after {
 			--dot: 0.75rem;
 
 			background: var(--color-ink);
+		}
+
+		@media (hover: hover) {
+			.option:hover .option__line path {
+				stroke-width: 1px;
+			}
+
+			.option:hover .option__line::after {
+				--dot: 0.75rem;
+
+				background: var(--color-ink);
+			}
 		}
 
 		/* Line first, then the word (the markup puts the word first for the desktop column). */
@@ -635,12 +689,7 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 	 * whole face shows (no edge to cut it against), as tall as the screen allows.
 	 */
 	@media (orientation: landscape) and (width < 1024px),
-		(orientation: landscape) and (height <= 540px) {
-		/* Tighter page edges than the fluid gutter: a phone on its side has width to spare, not height. */
-		:global(:root) {
-			--gutter: clamp(1.5rem, 5vw, 3rem);
-		}
-
+		(orientation: landscape) and (height < 700px) {
 		/*
 		 * Type follows the height here: the h1 and the menu words shrink on short screens. The face is
 		 * as tall as the screen allows, but never so wide that the lead column drops under 300 px.
@@ -655,7 +704,8 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 				10rem,
 				min(
 					100svh - var(--space-m) - var(--control-height-compact) - var(--space-s) - 16px,
-					(100cqw - 300px - var(--space-l) - 36px - var(--word) * 5.2) * 854.93 / 630.8 / 0.957
+					(100cqw - 300px - var(--space-l) - 36px - var(--word) * var(--word-max-em)) * 854.93 /
+						630.8 / 0.957
 				)
 			);
 
@@ -691,7 +741,9 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 
 		.hero__stage {
 			block-size: var(--face-h);
-			inline-size: calc(var(--face-h) * 630.8 / 854.93 * 0.957 + 36px + var(--word) * 5.2);
+			inline-size: calc(
+				var(--face-h) * 630.8 / 854.93 * 0.957 + 36px + var(--word) * var(--word-max-em)
+			);
 		}
 	}
 </style>

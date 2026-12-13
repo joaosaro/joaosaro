@@ -20,7 +20,9 @@ this folder holds the assets, tokens and generators the Astro site will use.
   `contact-mobile.png`, `project-sheet-mobile.png`.
 - **Interaction states and phone menu: drafted** — boards `States — interactions` and `Menu — Mobile`
   (row 4 on the Home page). Previews: `concepts/states-interactions.png`, `concepts/menu-mobile.png`.
-- iPad portrait inner pages: rules below, not drawn. Not started: Astro build.
+- iPad portrait inner pages: rules below, not drawn.
+- **Homepage hero: built** (Dec 13) in `src/pages/index.astro`: desktop, portrait (phone and tablet) and
+  short landscape, see "Hero across screen sizes". Inner pages and the project dialog: not built yet.
 
 ## Brief
 
@@ -305,10 +307,16 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
 
 ## Motion plan (for the build)
 
-- On load, once: the face draws itself right → left, then the three lines run out to their dots,
-  then the strikes are drawn one by one, then the statement appears.
-- Hover an option: its line thickens slightly, its dot fills; button steps on hover, presses on click.
-- No scroll-triggered fades; reduced motion shows the final state.
+- **Built (Dec 13):** on load, once, the art fades and rises 8 px, then the options fade in (150 ms
+  later), then the statement (300 ms). Only with `prefers-reduced-motion: no-preference`; with reduced
+  motion everything is there at once. Hover an option: its line thickens, its dot fills with ink (focus
+  always; hover only on devices that hover, so a tap doesn't leave it on). Buttons step on hover and
+  press on click.
+- **Deferred:** the face drawing itself right → left, the lines running out to their dots and the
+  strikes drawn one by one. Chosen for the first build because the portrait is filled ink shapes (no
+  single stroke to animate along), so drawing it needs a mask animation per stroke; it is also the
+  candidate for the page's dealt moment in the design-taste gate, which is still open.
+- No scroll-triggered fades.
 
 ## How to work on it
 
@@ -325,9 +333,11 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
 2. Pick the final projects (candidates: AtlasGuess, A Bunch of Dados, PD Table Tennis, Ilha das
    Cores), then swap their content into the dialog layout.
 3. Draw the iPad-portrait inner pages if the rules above need checking.
-4. Build in Astro (this repo). **Foundations done** (decision 14): tokens, base styles, layout, Wordmark,
-   Button, Arrow, Dot, `/lab`. Next: header/nav, hero, inner pages, dialog; then run the design-taste gate
-   on each built page.
+4. Build in Astro (this repo). **Done:** foundations (decision 14: tokens, base styles, layout, Wordmark,
+   Button, Arrow, Dot, `/lab`) and the homepage hero. Next: the inner pages (`/projects`, `/experience`,
+   `/contact`, which the hero links to and which 404 until then), the project dialog and the phone menu;
+   then run the design-taste gate on each built page.
+5. The hero's open items: the drawn-on-load motion (above), the real email address.
 
 ## Penpot map (file "New File 3")
 
@@ -362,6 +372,10 @@ Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-800
 | `tools/unfinished.py` | Regenerates the final art: `python3 tools/unfinished.py brand/portrait-ink.svg brand/portrait-unfinished.svg [penpot-dir]`. Edit `ALWAYS` / `FREE` / `NEVER` strokes, the `frontier` (where the pen stopped, dry-pen teeth), `LIP_BAND`, and `LINES` (stroke tip each option line grows from) |
 | `concepts/home-desktop-hero.png` | Preview of the current hero |
 | `concepts/home-mobile-hero.png`, `home-ipad-portrait-hero.png` | The hero on phone and iPad portrait |
+| `concepts/home-phone-landscape-hero.png` | The hero on a phone on its side (two columns) |
+| `../public/portrait.svg` | The portrait the site shows (all layouts): the drawing masked by where the pen reached, plus the whole strokes. Made by `tools/hero-art.py` |
+| `../src/assets/option-strokes.json` | The three desktop option lines (ink shapes in the art box). Made by `tools/hero-art.py` |
+| `tools/hero-art.py` | Writes the two files above from a Penpot SVG export of "Hero art (portrait + lines)" on `Home — Desktop`: `python3 design/tools/hero-art.py <export.svg>`. Prints the numbers `index.astro` hard-codes (dot heights, stroke tips, outline anchors) so you can check them after the art changes |
 | `concepts/projects-mobile.png`, `experience-mobile.png`, `contact-mobile.png`, `project-sheet-mobile.png` | Inner pages and the project sheet on phone |
 | `concepts/states-interactions.png`, `menu-mobile.png` | Hover/focus/press states and the phone menu |
 | `concepts/projects-desktop.png`, `experience-desktop.png`, `contact-desktop.png`, `project-dialog-{kintrae,cobalt,jitt,proverbios}.png`, `transition-note.png` | Previews of the inner-pages concept |
