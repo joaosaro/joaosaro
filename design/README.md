@@ -241,6 +241,19 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     descriptions and a button → dropped; two families with fixed jobs. Label to sentence case,
     strikes thinner and through mid-x-height, header wordmark tracking −2.5% → −1% (tight tracking
     is for 40 px+), button arrow drawn as a pen line (the mono glyph was too small).
+12. **Two families everywhere (Dec 12)**: the inner pages, the four dialogs, the phone sheet and menu,
+    and the states board still used DM Sans for nav, descriptions and body → all moved to the hero's
+    rule: **Fraunces for text, JetBrains Mono for labels, numbers and buttons**. Text inside the
+    project mock-ups keeps DM Sans (it stands for each project's own UI, not this site's type).
+    iPad-portrait h1 52 → **41 px** to follow the fluid scale (Utopia: 390 / 15 px / 1.25 → 1440 /
+    15 px / 1.333). Small mono labels on every board moved from capitals to **sentence case** (tracking
+    1.2 → 0.2 px, since wide tracking is for capitals), matching the hero.
+13. **Component workbench (Dec 12): a hidden `/lab` page, not Storybook.** About 12–15 components;
+    Storybook's support for `.astro` components is limited and would push them into React plus a
+    second build. Instead: `tokens.css` + the Utopia scale as the system, plain Astro components,
+    and `/lab` (noindex, not linked) rendering every component and edge case (dialog with 3–5 tools,
+    1–2 buttons, 1–2 line names; the pen line per page). Playwright screenshots it for visual checks.
+    Later it can become a public design-system page.
 
 ## Copy (current)
 
