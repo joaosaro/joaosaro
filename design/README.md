@@ -201,9 +201,12 @@ would make the lines point at nothing).
 
 1. **Muted text `#6B7C88` → `#5E6E7A`** (4.1:1 → 5.0:1 on paper) in every board, the Penpot library
    colour "muted" and `tokens.css`.
-2. **Hero fact line** under the statement on desktop, iPad and phone: "I build interfaces and design
-   systems for product teams." (Says what João does without repeating the job titles the strikes
-   cross out. "…, from Portugal" was dropped on Dec 13 at João's request.)
+2. **Hero fact line** under the statement on desktop, iPad and phone: "I help product teams build
+   things people like to use." (Dec 13, João; was "I build interfaces and design systems for product
+   teams.", which narrowed him to front-end. "…, from Portugal" was dropped the same day.) Copy rule for
+   the whole site: never name a role or narrow João to one (software engineer, strongest in front-end,
+   open from product to back-end), and keep it team-oriented, never a one-man show ("end to end",
+   "I do everything").
 3. **Real-icon slots** beside every tool in the dialogs and the phone sheet (28 px, letter stand-in);
    the build fills them with each tool's real full-colour icon.
 4. **Experience (desktop)**: roles 180 px apart (was 220), page 1640 tall; in the build the right
