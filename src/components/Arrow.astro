@@ -4,41 +4,32 @@
  * - right: the pen mark, the hero's grammar in small. A tapered stroke leaves the label at the pen's
  *   weight, eases off, and ends at a lemon dot (like the option lines). The stroke takes
  *   `currentcolor`, the dot `--arrow-dot` (lemon), with an optional ring `--arrow-ring`.
- *   Path from design/tools/pen-mark.mjs.
+ *   Path from design/tools/pen-mark.mjs, drawn in src/assets/icons/pen-mark.svg.
  * - down, external: drawn chevrons. Line and dot can't say "download" or "opens elsewhere".
  */
+import ChevronDown from '../assets/icons/chevron-down.svg';
+import ChevronExternal from '../assets/icons/chevron-external.svg';
+import PenMark from '../assets/icons/pen-mark.svg';
+
 interface Props {
 	direction?: 'right' | 'down' | 'external';
 	class?: string;
 }
+
 const { direction = 'right', class: className } = Astro.props;
-const penMark =
-	'M0.6 4.07L1.3 4.14L2 4.18L2.7 4.21L3.4 4.22L4.1 4.23L4.8 4.23L5.5 4.24L6.2 4.25L6.9 4.27L7.6 4.29L8.3 4.32L9 4.35L9.7 4.37L10.4 4.38L11.1 4.39L11.8 4.39L12.5 4.38L13.2 4.37L13.9 4.37L14.6 4.38L15.3 4.41L16 4.48L16.7 4.58L17.4 4.73L17.4 5.43L16.7 5.35L16 5.31L15.3 5.3L14.6 5.33L13.9 5.38L13.2 5.45L12.5 5.55L11.8 5.65L11.1 5.76L10.4 5.86L9.7 5.97L9 6.06L8.3 6.14L7.6 6.22L6.9 6.27L6.2 6.32L5.5 6.36L4.8 6.39L4.1 6.41L3.4 6.43L2.7 6.43L2 6.43L1.3 6.41L0.6 6.37Z';
-const chevrons = {
-	down: 'M6 1.5V14M1.5 9.5 6 14l4.5-4.5',
-	external: 'M2 12 12 2M5 2h7v7',
-};
+
+const chevrons = { down: ChevronDown, external: ChevronExternal };
+const Chevron = direction === 'right' ? undefined : chevrons[direction];
 ---
 
-{direction === 'right' ? (
-	<svg
-		class:list={['arrow', 'arrow--right', className]}
-		viewBox="0 0 24 10"
-		aria-hidden="true"
-		focusable="false"
-	>
-		<path class="arrow__stroke" d={penMark} />
-		<circle class="arrow__dot" cx="20.6" cy="5.05" r="2.75" />
-	</svg>
-) : (
-	<svg
+{Chevron ? (
+	<Chevron
 		class:list={['arrow', `arrow--${direction}`, 'arrow--chevron', className]}
-		viewBox={direction === 'down' ? '0 0 12 16' : '0 0 14 14'}
 		aria-hidden="true"
 		focusable="false"
-	>
-		<path d={chevrons[direction]} />
-	</svg>
+	/>
+) : (
+	<PenMark class:list={['arrow', 'arrow--right', className]} aria-hidden="true" focusable="false" />
 )}
 
 <style>
@@ -47,16 +38,14 @@ const chevrons = {
 		flex: none;
 	}
 
+	/* The stroke is the path (fill below), the dot the circle (see pen-mark.svg). */
 	.arrow--right {
 		block-size: 0.72em; /* 10 px at the 14 px button label */
 		overflow: visible;
-	}
-
-	.arrow__stroke {
 		fill: currentcolor;
 	}
 
-	.arrow__dot {
+	.arrow--right :global(circle) {
 		fill: var(--arrow-dot, var(--color-lemon));
 		stroke: var(--arrow-ring, none);
 		stroke-width: 1.2;

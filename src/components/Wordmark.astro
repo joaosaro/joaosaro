@@ -6,6 +6,7 @@ interface Props {
 	onInk?: boolean;
 	class?: string;
 }
+
 const { href = '/', onInk = false, class: className } = Astro.props;
 const Tag = href ? 'a' : 'span';
 ---
