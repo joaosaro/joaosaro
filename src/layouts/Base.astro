@@ -20,7 +20,9 @@ const {
 	pageType,
 } = Astro.props;
 
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+// No trailing slash, to match the site's links and the dialog URLs (/projects/kintrae).
+const path = Astro.url.pathname.replace(/(.)\/$/, '$1');
+const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
 ---
 
 <!doctype html>

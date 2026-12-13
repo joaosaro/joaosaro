@@ -10,7 +10,8 @@
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const chrome =
 	process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -107,7 +108,7 @@ try {
 		await sleep(5000);
 
 		const { result } = await send('Page.captureScreenshot', { format: 'png' });
-		const file = resolve('src/assets/projects', `${slug}.png`);
+		const file = fileURLToPath(new URL(`../../src/assets/projects/${slug}.png`, import.meta.url));
 
 		writeFileSync(file, Buffer.from(result.data, 'base64'));
 		console.log(`${slug}: ${url} → ${file}`);

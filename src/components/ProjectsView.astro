@@ -179,6 +179,12 @@ const tools = [
 		const rx = at(firstDot).cx; // the index rail
 		const n = at(next);
 		const mx = Math.max(8, at(label).left / 2); // the margin, half the page edge
+		const held = main.querySelector('.chapters > .mo-ph');
+
+		// The chapter dots hang off the held box: tell them how far back the line runs.
+		if (held) {
+			main.style.setProperty('--dots-x', `${at(held).left - mx}px`);
+		}
 		const nx = n.left - 22;
 		const ny = n.cy;
 		const r = 32;
@@ -291,6 +297,13 @@ const tools = [
 		}
 	}
 
+	/* A backdrop click must start on the backdrop too: a drag out of the dialog doesn't close it. */
+	let downOnBackdrop = false;
+
+	document.addEventListener('pointerdown', (event) => {
+		downOnBackdrop = event.target instanceof HTMLDialogElement;
+	});
+
 	document.addEventListener('click', (event) => {
 		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
 			return;
@@ -307,7 +320,7 @@ const tools = [
 			return;
 		}
 
-		if (target.closest('[data-close]') || target instanceof HTMLDialogElement) {
+		if (target.closest('[data-close]') || (target instanceof HTMLDialogElement && downOnBackdrop)) {
 			event.preventDefault();
 			requestClose();
 		}
@@ -317,6 +330,14 @@ const tools = [
 		d.addEventListener('cancel', (event) => {
 			event.preventDefault();
 			requestClose();
+		});
+
+		/* Chrome can close a modal on Esc without a cancel event (no user activation yet, as on a
+		   direct load): sync the URL and title here too. Skipped when show() reopens it as a modal. */
+		d.addEventListener('close', () => {
+			if (!d.open && slugFrom(location.pathname) === d.dataset.project) {
+				requestClose();
+			}
 		});
 	}
 
@@ -383,7 +404,7 @@ const tools = [
 		display: none;
 		position: absolute;
 		inset-block-start: 58%;
-		inset-inline-start: calc(-1 * var(--line-x));
+		inset-inline-start: calc(-1 * var(--dots-x, var(--line-x)));
 		gap: var(--space-xl);
 		margin: 0;
 		padding: 0;
@@ -484,8 +505,6 @@ const tools = [
 		max-inline-size: 34ch;
 		margin-block-end: var(--space-xs);
 	}
-
-	/* The index: the pen line runs down the marks, a lemon dot at each. */
 
 	/* The index: a panel on sand, the pen line running down the marks with a lemon dot at each. */
 	.index {

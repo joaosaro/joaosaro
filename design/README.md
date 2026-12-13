@@ -340,8 +340,8 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     their paths come from code or data (the struck-out pens, option lines and hero strokes in
     `index.astro`) or when CSS styles each shape (the pen lines in `lab.astro`): scoped styles can't reach
     inside an imported SVG without `:global()`.
-17. **Project dialog as static pages (Dec 13)**: each `/projects/<slug>` is built as the grid with its
-    dialog open, and a small script turns card clicks into a modal plus `pushState`. Shareable, indexed,
+17. **Project dialog as static pages (Dec 13)**: each `/projects/<slug>` is built as the projects page
+    with its dialog open, and a small script turns card clicks into a modal plus `pushState`. Shareable, indexed,
     back works, and nothing breaks without JavaScript. Not chosen: separate detail pages (drops the
     overlay design) and a client-side router (weight for four dialogs). Project data lives in a typed
     module, not a content collection: it imports pictures and icon objects, which a TS file does directly.

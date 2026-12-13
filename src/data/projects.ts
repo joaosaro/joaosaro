@@ -51,8 +51,6 @@ export interface Project {
 	summary: string;
 	/** The dialog's lead: a little more than the card line. */
 	lead: string;
-	tags: string[];
-	tone: 'sand' | 'sage' | 'lemon-soft' | 'rose';
 	picture: ImageMetadata;
 	pictureAlt: string;
 	mark: ImageMetadata;
@@ -80,8 +78,6 @@ export const projects: Project[] = [
 		year: '2026',
 		summary: 'A map of civic groups and community spaces in Lisbon, in Portuguese and English.',
 		lead: 'A map of civic groups and community spaces in Lisbon, in Portuguese and English.',
-		tags: ['React Router', 'Supabase', 'Maps'],
-		tone: 'rose',
 		picture: shotKintrae,
 		pictureAlt: 'Kintrae: a list of communities beside a map of the Lisbon area',
 		mark: markKintrae,
@@ -123,8 +119,6 @@ export const projects: Project[] = [
 		year: '2026',
 		summary: 'A daily geography game: one country a day, then its capital and its flag.',
 		lead: 'A daily geography game. Place the country on the map, then find its capital and its flag.',
-		tags: ['TanStack Start', 'Leaflet', 'Game'],
-		tone: 'sage',
 		picture: shotAtlasguess,
 		pictureAlt: "AtlasGuess: today's question over a world map, with a pin to place",
 		mark: markAtlasguess,
@@ -166,8 +160,6 @@ export const projects: Project[] = [
 		year: '2026',
 		summary: 'Short data stories about Portugal, told with charts from official numbers.',
 		lead: 'Short data stories about Portugal, in Portuguese, told with charts from official numbers.',
-		tags: ['Next.js', 'D3', 'Data'],
-		tone: 'sand',
 		picture: shotDados,
 		pictureAlt: 'A Bunch of Dados: the latest data stories, with illustrated charts',
 		mark: markDados,
@@ -209,8 +201,6 @@ export const projects: Project[] = [
 		year: '2026',
 		summary: 'A pen portrait left unfinished, and the lines that carry on from it.',
 		lead: 'This site: a pen portrait left unfinished, and the lines that carry on from it.',
-		tags: ['Astro', 'Penpot', 'Design'],
-		tone: 'lemon-soft',
 		picture: shotSite,
 		pictureAlt: 'The home page of this site: the unfinished pen portrait and its three lines',
 		mark: markSite,
