@@ -1,0 +1,354 @@
+# Design — João Saro portfolio
+
+Handoff doc: what was decided, why, where it lives, and what's next.
+Working designs are in **Penpot** (project **joaosaro**, file ["New File 3"](https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-8008-e679dcc4d95d&file-id=683138aa-fa3f-805e-8009-1632e1b4e591));
+this folder holds the assets, tokens and generators the Astro site will use.
+
+## Status (Dec 2026)
+
+- **Hero: done** — Penpot page **Home**, board **Home — Desktop** (1440 × 900).
+  Preview: `concepts/home-desktop-hero.png`.
+- **Logo: done** — Penpot page **Logo**, board **Logo — final**. Header now uses the new wordmark.
+- **Inner pages: concept drafted** — "The line carries on" (see below). Penpot page **Home**, boards
+  `Projects — Desktop`, `Experience — Desktop`, `Contact — Desktop` and `Note — click transition`.
+  Previews: `concepts/projects-desktop.png`, `experience-desktop.png`, `contact-desktop.png`, `transition-note.png`.
+  Waiting for João's review and real content.
+- **Hero on phone and iPad: drafted** — boards `Home — Mobile` (390 × 844) and `Home — iPad portrait`
+  (820 × 1180). Previews: `concepts/home-mobile-hero.png`, `home-ipad-portrait-hero.png`.
+- **Inner pages on phone: drafted** — boards `Projects — Mobile`, `Experience — Mobile`, `Contact — Mobile`,
+  `Projects — Kintrae sheet (mobile)`. Previews: `concepts/projects-mobile.png`, `experience-mobile.png`,
+  `contact-mobile.png`, `project-sheet-mobile.png`.
+- **Interaction states and phone menu: drafted** — boards `States — interactions` and `Menu — Mobile`
+  (row 4 on the Home page). Previews: `concepts/states-interactions.png` (before three small fixes:
+  wider card note, roomier focus ring, larger button arrows), `concepts/menu-mobile.png`.
+- iPad portrait inner pages: rules below, not drawn. Not started: Astro build.
+
+## Brief
+
+- A new personal site to **say who João is, keep it simple, show the portfolio**.
+- The **CV lives on a secondary page** (reached from "Experience"), not in the main nav.
+- Keep the identity of the 2017 site (https://joaosaro.netlify.app): ink + yellow,
+  the lemon mark, "with a twist of lemon" — but less raw, more refined.
+
+## The hero (final spec)
+
+**Idea:** João's portrait drawn with a pen, **right to left, left unfinished**.
+Three of the unfinished strokes carry on as pen lines to the three options:
+
+| Option | Comes from | Why |
+|---|---|---|
+| **Projects** | a forehead hair strand (the mind) | projects are what you think up |
+| **Experience** | the top eyelid (the eyes) | experience is what you've seen |
+| **Contact** | the lip corner (the mouth) | contact is how you talk |
+
+Rules of the drawing (`brand/portrait-unfinished.svg`):
+- Right side fully drawn; towards the left strokes are **absent, never faded**.
+- Where the pen stopped, strokes end in a **dry-pen edge** (fine scratchy teeth), not a clean cut.
+- Left eye drawn simply (brow, lids, iris); left moustache unfinished, but the **lip line runs whole to its corner**.
+- More hair at the top left.
+- Each option line **grows out of a real stroke tip** (same direction, starts at the stroke's
+  weight, then eases off) and ends at a lemon dot next to the option.
+
+Layout (1440 × 900, one screen):
+- Top: wordmark "João Saro." (left, Fraunces 26, tracking −1%, lemon period) · **Email me →** pill (right, ink;
+  label JetBrains Mono 500 14, arrow drawn as a lemon pen line, not a glyph).
+- Middle: options right-aligned to the dot column (x≈556), lines into the face. Option titles
+  Fraunces 34 (tracking −0.8), descriptions Fraunces 15 muted, numbers mono 12.
+- Bottom left, the statement:
+  - `Hello, I'm João` (mono label 13, sentence case, muted)
+  - ~~Front-end engineer~~ ~~Full-stack~~ ~~Product engineer~~ — JetBrains Mono 17, ink,
+    each crossed out with its **own hand-drawn pen strike** (tapered, wobbly, angled differently;
+    thin, ~5 px at its widest, through the middle of the x-height so the words stay readable)
+  - **Just a maker with a twist of *lemon*.** — Fraunces 46 (h1), "lemon." in italic
+- Content edges ≈120 px both sides; art scaled 0.83 so the whole beard and ear fit.
+
+## Hero across screen sizes (Dec 2026)
+
+**Two compositions, switched by width and shape, not three.**
+
+| Width | Device | Composition |
+|---|---|---|
+| ≥ 1024 and landscape | desktop, iPad landscape (1024–1366) | **Desktop**: options in a right-aligned column, long lines into the face, statement bottom-left. Scales fluidly (gutter, type and art with `clamp()`); at 1180 × 820 it is the 1440 design at ≈ 82 %. No separate design. |
+| < 1024, or portrait | phone (390), iPad portrait (768–834) | **Word on its line**: face on the right; each option word sits on its own pen line, which starts at a lemon dot on the left edge, underlines the word and runs into its stroke (hair, eyelid, lip corner). Statement below the face. |
+
+Why not lines running *down* to a list under the face: the strokes are ordered hair → eye → mouth from the
+top; lines leaving the left of the face and dropping to a list would either cross or reverse the order
+(Contact first). Keeping each line horizontal, at its stroke's height, keeps the order and never crosses —
+the same "underline" move as the Contact page.
+
+Sizes:
+- Phone: art × 0.44, face right edge ≈ 362; words Fraunces 26, **no numbers or descriptions** (eye and
+  mouth are only ~80 px apart); h1 Fraunces 38 on two lines; Email me pill stays in the header.
+- iPad portrait: art × 0.82; words Fraunces 40 with mono numbers and short descriptions (they fit);
+  h1 Fraunces 52 broken "Just a maker with / a twist of *lemon.*". Projects description shortened to
+  "Design systems, product UI" to clear the hair.
+- **Anchoring (all sizes in this composition):** words on the left gutter, the face's ear on the right
+  gutter; the lines stretch to fill the gap. Equal edges, and at 768 the face still clears "Experience".
+- iPad landscape was tried as a scaled copy of the desktop board and dropped: Penpot breaks text in
+  auto-layout groups when a group is scaled, and the rule above covers it.
+
+## Inner pages across screen sizes (Dec 2026)
+
+Phone (390), drawn:
+- Header: wordmark + **Menu** pill (opens a full-screen menu with the three options); section label
+  under it.
+- **Projects**: one column. The pen line comes in from the left, passes the lead and runs down the
+  **left margin (x 24)** with a lemon dot at the top of every card; cards indent to x 48 (picture
+  318 wide, title Fraunces 24, one line, tags). Ends on "Next → Experience".
+- **Experience**: the timeline line at x 32 with a dot per role; phase label, role, company, one line.
+  The right column of desktop (Download the CV, works with, speaks, based in) stacks below; the CV
+  button goes full width.
+- **Contact**: email Fraunces 32 with the line underlining it into a dot; Copy address full width;
+  GitHub / LinkedIn / 2017 site as rows split by rules. Fits one screen.
+- **Project dialog → full-screen sheet**: sticky top bar (mark, meta, close), then name, lead, picture,
+  the two buttons stacked full width (website first), then "How it's built" with the line and dots.
+
+iPad portrait (768–834), rules (not drawn):
+- Projects: the desktop **2 × 2 grid** fits (two 344 px columns, line down the gutter).
+- Experience: phone layout (timeline, side info stacked below) at the wider measure.
+- Contact: desktop layout with the email at ~64 px.
+- Project dialog: centred, **one column** (~640 wide, scrolls): left-column content first, then the stack.
+
+iPad landscape and up: the desktop designs.
+
+## Interaction states and phone menu (Dec 2026)
+
+`States — interactions`:
+- **Project card** — hover: lifts 2 px (soft ink shadow), picture zooms 3 % inside its frame, title
+  gets a pen underline and "→". Click opens the dialog.
+- **Hero option** — hover: line thickens 1.6 → 2.6 px, the dot fills with ink (12 → 14 px). Nothing else moves.
+- **Nav link** — default muted; hover: ink underline draws left → right; current page: lemon dot under it.
+- **Focus** — 2 px ink ring, 3 px offset, on every control. Never lemon (too faint on paper).
+- **Buttons** — hover: up 1 px with a soft shadow, arrow slides 3 px; pressed: down 1 px, a shade darker
+  (primary `#22343F`, secondary fills sand).
+
+`Menu — Mobile` (opened by the Menu pill): full screen on **ink**; wordmark and Close pill in paper; the
+three options in Fraunces 46 (paper) with mono numbers, each on its own paper pen line from a lemon dot,
+short description in `#9FB0BC` (≈ 4.6:1 on ink); GitHub · LinkedIn need 44 px tap areas in the build; **Email me** as a full-width lemon button (the one place
+lemon is a fill, so the main action stands out); GitHub · LinkedIn links; italic sign-off.
+
+## Inner pages — "The line carries on" (concept, Dec 2026)
+
+**Decision:** Projects, Experience and Contact are **three real pages** (`/projects`, `/experience`,
+`/contact`), joined to the home by **one view transition** (Astro View Transitions), not panels or
+overlays on the home.
+
+Why real pages: each gets its own URL to share (a CV link for recruiters, a projects link), the back
+button works, each is indexed, and the hero stays one clean screen. The transition keeps the
+"one drawing" feeling, so it doesn't read as a plain page change.
+
+The transition (≈900 ms, once per click; reduced motion = instant swap):
+1. Click: the other options and the statement fade out (150 ms); the clicked dot fills.
+2. The portrait slides right, off screen; only the clicked stroke stays, pinned at its dot.
+3. That stroke keeps drawing into the new page.
+4. Back (wordmark or browser back): the line pulls back and the face redraws right → left.
+
+What the line becomes on each page:
+
+| Page | Line | Layout |
+|---|---|---|
+| Projects (2 screens) | enters top-left, underlines the heading, runs down the grid gutter with a lemon dot per row | 2 × 2 project cards (UI mock on sand/sage/lemon-soft, title, one line, mono tags) |
+| Experience (2 screens) | turns into the vertical **timeline**; each role is a lemon dot | year · role (Fraunces) · company · one line; right column: Download the CV (PDF), tools, languages, based in |
+| Contact (1 screen) | becomes the **underline of the email address**, ending in a lemon dot + "Copy address" | big email, then GitHub · LinkedIn · 2017 site |
+
+**Project dialog** (boards `Projects — <name> dialog` for all four cards; previews
+`concepts/project-dialog-*.png`):
+clicking a project card opens a dialog over the dimmed grid; it has its own URL (`/projects/kintrae`)
+so it can be shared, and Esc, the × button and browser back all close it.
+- Left: a 32 px mark tile beside the meta line (project number, type, year), the name below it
+  (Fraunces 44, wraps inside the left column, so long names take two lines), then a one-line lead, a UI
+  picture in the project's own colours, **Visit the website ↗** as the main action (Kintrae:
+  kintrae.org) and **See the code ↗** as the secondary one (João: website first).
+- Right, "How it's built": the pen line runs down the stack with a lemon dot per tool; each tool gets
+  its **category** (mono label), its name (Fraunces) and **one short, general line** on its job, then
+  an "Also:" mono line for the smaller tools. In the build, each tool gets its real icon.
+- One layout for every project, tested at its edges: 3 to 5 tools (the stack line ends at the last
+  dot, the "Also" line moves up), one or two buttons (no code → website button only), one- or
+  two-line names (the lead and picture flow down; the picture shrinks to stay above the buttons).
+- The Cobalt, JiTT.travel and Provérbios dialogs use **stand-in content** (general stacks, letter
+  marks, the card's picture) until João picks the final projects.
+- Kintrae: Framework — React Router 7 · Database, auth, storage — Supabase · Testing — Playwright ·
+  Monitoring — Sentry · Hosting, deploys — Vercel. Also: TypeScript, vanilla-extract, MapLibre,
+  i18next, Storybook.
+
+Each page ends on its line's last dot with **Next → (the following page)**. Shared header: wordmark,
+nav with a lemon dot under the active item, Email me.
+
+Penpot review (Dec 12): Staro Webkit removed (João doesn't use it; Kintrae took its card), the
+GitHub line names no specific project, "Based in" removed from Contact.
+
+**Copy tone (João, Dec 12):** keep things abstract with a few examples; don't detail everything.
+So: no guessed figures, no bracketed placeholders; timeline labels are phases (Now, Before, Earlier,
+Since 2005, Studies) instead of exact years; tool lines are one short sentence.
+
+Content still to confirm: handles (`github.com/joaosaro`, `linkedin.com/in/joaosaro`), the email, project descriptions and
+the card mocks (to be replaced by real screenshots).
+
+Rejected: **in-page panels/overlays** on the home (no URLs to share, back button breaks, the CV
+can't be linked); **all on one long scroll** (the hero is built as one complete screen; a scroll
+would make the lines point at nothing).
+
+## Design-taste review (Dec 12) — what changed
+
+1. **Muted text `#6B7C88` → `#5E6E7A`** (4.1:1 → 5.0:1 on paper) in every board, the Penpot library
+   colour "muted" and `tokens.css`.
+2. **Hero fact line** under the statement on desktop, iPad and phone: "I build interfaces and design
+   systems for product teams, from Portugal." (Says what João does without repeating the job titles
+   the strikes cross out.)
+3. **Real-icon slots** beside every tool in the dialogs and the phone sheet (28 px, letter stand-in);
+   the build fills them with each tool's real full-colour icon.
+4. **Experience (desktop)**: roles 180 px apart (was 220), page 1640 tall; in the build the right
+   column (CV, works with, speaks, based in) is **sticky** so it doesn't leave the lower half empty.
+5. **Projects (desktop)**: grid moved down 40 px so the first screen ends on whole pictures (fold at
+   900, pictures end at 892).
+6. **Projects (phone)**: cards on both 24 px gutters, the pen line in the margin at x 12.
+7. **"Code on GitHub" → "See the code ↗"** (buttons are a verb and an object).
+
+Still open: real screenshots for every project picture (the mocks are stand-ins); a dealt moment per
+page (picked with the skill's `moments.mjs` at build); the email as a `.example` stand-in until the
+real address is known; automated checks and the gate run on the Astro build.
+
+## Decision log (why it looks like this)
+
+Rejected variants were deleted from this folder. Their boards are **kept on purpose** in Penpot
+("Sketch concept" page) as a record of the exploration (João, Dec 12) — don't clean them up.
+
+1. **v1 (Penpot page "Page 1")**: lemon identity refreshed — big Fraunces tagline, project
+   grid, "Beyond code", dark contact footer. Liked the style, but wanted João's own sketch.
+2. **Sketch concepts A–C**: centered callouts, side index, threads to cards. Direction picked: lines from the face to the content.
+3. **D / E — face fades and unravels into lines**: rejected — "not a fade".
+4. **D2 — lines from the options draw the face**: closer, but read as "revealed", not drawn.
+5. **D3 — unfinished pen portrait** ✅: right side complete, strokes stop on the left, unfinished
+   strokes lead to the options. Iterations: more undrawn → dry-pen ends instead of sharp cuts →
+   smooth lines (sketchy multi-pass lines rejected) → lines start from stroke tips, not mid-cuts →
+   simple left eye with iris → left moustache cut but lip whole → more top-left hair.
+6. **Tagline**: replaced "Front-end developer, a touch of analytics…" with a career story in
+   strikethroughs ending in "Just a maker with a twist of lemon." (João's wording).
+7. **Strikethrough typography**: the font's built-in strike looked mechanical next to the hand
+   drawing and the same serif blurred past vs now → old titles as **mono labels** with
+   **hand-drawn pen strikes**; the statement stays big serif.
+8. **design-taste pass**: hero fits one 1440 × 900 screen, equal left/right edges, h1 is the
+   largest text, one main action (Email me), statement moved to bottom-left for balance.
+9. **No "since 2015"**: João had projects before (Luso Ténis 2005). Only use a date if he confirms.
+10. **New logo (Dec 2026)**: the 2017 lemon slice is a solid filled glyph and felt dated next to
+    the one-pen-line hero. Sketched six directions (A pen slice, B lemon period, C unfinished lemon,
+    D signature line, E lemon-dot "j", F lemon seal). Chose **B + E/F**: quietest next to a busy
+    hand-drawn hero, and the lemon dot is the same dot as the option lines. Dropped A (too close to
+    the old slice, thin at small sizes), C (strong story but unreadable small, broken end looks like
+    an error), D (too wide, needs a second mark anyway). Sketch files deleted.
+11. **Typography pass (Dec 2026)**: options were 44 px next to a 46 px h1, so the hero read as four
+    headlines → options down to 34 (h1 can't grow without hitting the beard). DM Sans only set three
+    descriptions and a button → dropped; two families with fixed jobs. Label to sentence case,
+    strikes thinner and through mid-x-height, header wordmark tracking −2.5% → −1% (tight tracking
+    is for 40 px+), button arrow drawn as a pen line (the mono glyph was too small).
+12. **Two families everywhere (Dec 12)**: the inner pages, the four dialogs, the phone sheet and menu,
+    and the states board still used DM Sans for nav, descriptions and body → all moved to the hero's
+    rule: **Fraunces for text, JetBrains Mono for labels, numbers and buttons**. Text inside the
+    project mock-ups keeps DM Sans (it stands for each project's own UI, not this site's type).
+    iPad-portrait h1 52 → **41 px** to follow the fluid scale (Utopia: 390 / 15 px / 1.25 → 1440 /
+    15 px / 1.333). Small mono labels on every board moved from capitals to **sentence case** (tracking
+    1.2 → 0.2 px, since wide tracking is for capitals), matching the hero.
+13. **Component workbench (Dec 12): a hidden `/lab` page, not Storybook.** About 12–15 components;
+    Storybook's support for `.astro` components is limited and would push them into React plus a
+    second build. Instead: `src/styles/tokens.css` + the Utopia scale as the system, plain Astro components,
+    and `/lab` (noindex, not linked) rendering every component and edge case (dialog with 3–5 tools,
+    1–2 buttons, 1–2 line names; the pen line per page). Playwright screenshots it for visual checks.
+    Later it can become a public design-system page.
+14. **Foundations in code (Dec 13)**: measured every board in Penpot before writing tokens. The type
+    used across all pages (13, 16, 18, 22–24, 26–30, 32–34, 40, 44–56) fits **steps of 1.2 from 16 px**
+    far better than the 1.333 / 15 px scale in decision 12, which left the inner-page sizes between steps
+    and pushed labels under 13 px. New scale: **390 / 16 px / 1.17 → 1440 / 16 px / 1.2**; space 16 → 20 px
+    base. Roles: one **h1 for every page** (35 → 48; hero 46 and inner pages 52–56 converge on 48, iPad
+    portrait ≈ 40, so the 41 px set in decision 12 still holds), h2 30 → 33, option 26 → 33, h3 26 → 28,
+    h4 22 → 23, body 16, labels 13 (12 px tags move up to the 13 px floor), display 34 → 96 (contact email).
+    Gutter 24 → 120. Penpot boards keep their exact numbers; the code follows the scale.
+
+
+## Copy (current)
+
+- Options: Projects — "Design systems, product UI, side projects" · Experience — "Business grad to
+  front-end · full CV" · Contact — "Email, GitHub, LinkedIn".
+- Placeholders still to replace with João's real info: email (`hello@joaosaro.com` was invented),
+  current role/company, recent projects (v1 used the 2017 list: Cobalt Design System/Talkdesk,
+  JiTT.travel, Provérbios Disléxicos, Staro Webkit; Ceira Rock Fest, Ceira Move, Luso Ténis).
+
+## Visual system
+
+- **Color**: ink `#2C4251`, paper `#FBFAF5`, lemon `#F5D547` (only accent: dots, arrow, the logo's lemon dot). See `src/styles/tokens.css`.
+- **Type**: two families. **Fraunces** speaks (wordmark, h1, options, descriptions, body); **JetBrains Mono**
+  remembers (labels, numbers, struck titles, buttons). On the site: variable Fraunces with `opsz` auto, self-hosted
+  (`@fontsource-variable`, opsz + weight file); no `SOFT`/`WONK` (the designs were judged without them, and
+  the full-axis file is twice the weight). Scale: steps of 1.2; headings used together skip a step (h1 48 vs h2 33).
+- **Line**: everything drawn is the same pen — portrait, option lines, strikes.
+
+## Motion plan (for the build)
+
+- On load, once: the face draws itself right → left, then the three lines run out to their dots,
+  then the strikes are drawn one by one, then the statement appears.
+- Hover an option: its line thickens slightly, its dot fills; button steps on hover, presses on click.
+- No scroll-triggered fades; reduced motion shows the final state.
+
+## How to work on it
+
+- Use the **`design-taste-frontend`** skill for every design step (new sections, reviews,
+  the Astro build). The hero was refined with it: one screen, equal edges, h1 leads, one
+  main action. On the built page, run its gate before shipping.
+- Design in Penpot (Penpot MCP), then export a preview into `concepts/` and update this file.
+- Code style: `npm run format` (Stylelint fix, then Prettier) and `npm run lint` (check only). CSS rules:
+  one property per line, a blank line between rules, kebab/BEM class names (`stylelint.config.mjs`).
+
+## Next steps
+
+1. Review the inner-pages concept; fill in real projects, roles, years, handles and email.
+2. Pick the final projects (candidates: AtlasGuess, A Bunch of Dados, PD Table Tennis, Ilha das
+   Cores), then swap their content into the dialog layout.
+3. Draw the iPad-portrait inner pages if the rules above need checking.
+4. Build in Astro (this repo). **Foundations done** (decision 14): tokens, base styles, layout, Wordmark,
+   Button, Arrow, Dot, `/lab`. Next: header/nav, hero, inner pages, dialog; then run the design-taste gate
+   on each built page.
+
+## Penpot map (file "New File 3")
+
+Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-8008-e679dcc4d95d&file-id=683138aa-fa3f-805e-8009-1632e1b4e591
+
+- **Home** (rows: desktop pages · project dialogs · phone and iPad · states and menu) → `Home — Desktop` (final hero); `Home — Mobile`, `Home — iPad portrait` (hero at other sizes); `Projects — Mobile`, `Experience — Mobile`,
+  `Contact — Mobile`, `Projects — Kintrae sheet (mobile)`; `States — interactions`, `Menu — Mobile`; `Projects — Desktop`, `Experience — Desktop`,
+  `Contact — Desktop` (inner pages concept); `Projects — <name> dialog` ×4; `Note — click transition`.
+- **Logo** → `Logo — final`: wordmark (paper and ink), monogram, seal at 160/64/32/16.
+- **Sketch concept** → drafts A, B, C, D, D2, D3, E and the source portrait — **kept on purpose**, don't
+  delete (D3 is also a component "Hero D3", kept with them).
+- **Page 1** → v1 home (lemon refresh) — reference only.
+- Library colors under "Brand"; component "Lemon mark" (2017 logo, retired; still used by old drafts in Sketch concept).
+- Penpot quirks learned: per-word text styling doesn't stick (use separate text layers);
+  masks paint content with the mask's fill (use ink, remove its stroke); boards can't move
+  across pages (copy via a component instance + detach).
+
+## Files
+
+| File | What |
+|---|---|
+| `sketch-minimal-line-fuller-beard.svg` | Original portrait sketch (black) |
+| `brand/portrait-ink.svg` | Same sketch in ink `#2C4251`, simplified path (96 strokes) |
+| `brand/portrait-unfinished.svg` | **Final hero art (D3)** |
+| `brand/logo-monogram.svg` | Monogram: pen-drawn "j" with a lemon dot |
+| `brand/logo-seal.svg` | Seal: ink "j" on a lemon disc (avatar, social). `public/favicon.svg` / `.ico` are the same seal with a heavier stroke for 16–32 px |
+| `../src/styles/tokens.css` | **The one token source**: colour, fluid type and space, shape, pen, motion (moved from `design/`) |
+| `../src/styles/global.css` | Reset, base elements, type role classes (`.t-h1`, `.t-label` …), `.wrap`, focus, reduced motion |
+| `../src/layouts/Base.astro`, `../src/components/` | Base layout (fonts, head, skip link); Wordmark, Button, Arrow, Dot |
+| `../src/pages/lab.astro` | `/lab` workbench (noindex): every foundation and component |
+| `tools/unfinished.py` | Regenerates the final art: `python3 tools/unfinished.py brand/portrait-ink.svg brand/portrait-unfinished.svg [penpot-dir]`. Edit `ALWAYS` / `FREE` / `NEVER` strokes, the `frontier` (where the pen stopped, dry-pen teeth), `LIP_BAND`, and `LINES` (stroke tip each option line grows from) |
+| `concepts/home-desktop-hero.png` | Preview of the current hero |
+| `concepts/home-mobile-hero.png`, `home-ipad-portrait-hero.png` | The hero on phone and iPad portrait |
+| `concepts/projects-mobile.png`, `experience-mobile.png`, `contact-mobile.png`, `project-sheet-mobile.png` | Inner pages and the project sheet on phone |
+| `concepts/states-interactions.png`, `menu-mobile.png` | Hover/focus/press states and the phone menu |
+| `concepts/projects-desktop.png`, `experience-desktop.png`, `contact-desktop.png`, `project-dialog-{kintrae,cobalt,jitt,proverbios}.png`, `transition-note.png` | Previews of the inner-pages concept |
+
+## Logo (final spec)
+
+- **Wordmark** "João Saro." — live text, not an outline: Fraunces 400, tracking −2.5% at 40 px+ (−1% at header size), ink (paper on
+  ink). The period is a **lemon dot**, diameter 0.24 em, sitting on the baseline, gap ≈ 0.02 em after
+  the "o". In the header: 26 px. Build it in HTML/CSS (`<span>` dot), not as an image.
+- **Monogram** — pen-drawn "j" (round caps, ink) with a lemon dot as the tittle. `brand/logo-monogram.svg`.
+- **Seal** — ink "j" on a lemon disc, for favicon, avatar and social. Stroke gets heavier as it gets
+  smaller (64: 4.4 · 32: 2.9 · 16: 2 px). `brand/logo-seal.svg`, `public/favicon.svg`, `public/favicon.ico`.
+- Lemon stays the only accent; never put the lemon dot on lemon (on the seal the tittle is ink).

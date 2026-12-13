@@ -1,0 +1,40 @@
+---
+import '@fontsource-variable/fraunces/standard.css'; // opsz + wght
+import '@fontsource-variable/fraunces/standard-italic.css'; // "lemon." — loads only when italic is used
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	description?: string;
+	/** Hide from search engines (the /lab workbench). */
+	noindex?: boolean;
+}
+
+const {
+	title,
+	description = 'João Saro — front-end and product engineer. Design systems, product UI and side projects.',
+	noindex = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		{noindex && <meta name="robots" content="noindex, nofollow" />}
+		<meta name="theme-color" content="#FBFAF5" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" sizes="48x48" />
+		<meta name="generator" content={Astro.generator} />
+	</head>
+	<body>
+		<a class="skip-link t-button" href="#main">
+			Skip to content
+		</a>
+		<slot />
+	</body>
+</html>

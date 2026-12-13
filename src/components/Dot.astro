@@ -1,0 +1,32 @@
+---
+/** The lemon dot at the end of every pen line. `filled` = ink (hover, active). */
+interface Props {
+	filled?: boolean;
+	size?: string;
+	class?: string;
+}
+const { filled = false, size, class: className } = Astro.props;
+---
+
+<span
+	class:list={['dot', { 'dot--filled': filled }, className]}
+	style={size ? `--dot-size:${size}` : undefined}
+	aria-hidden="true"
+></span>
+
+<style>
+	.dot {
+		display: inline-block;
+		inline-size: var(--dot-size, var(--pen-dot));
+		block-size: var(--dot-size, var(--pen-dot));
+		border-radius: 50%;
+		background: var(--color-lemon);
+		box-shadow: inset 0 0 0 var(--pen-dot-stroke) var(--color-ink);
+		transition: background-color var(--duration-fast) var(--ease-out);
+		flex: none;
+	}
+
+	.dot--filled {
+		background: var(--color-ink);
+	}
+</style>
