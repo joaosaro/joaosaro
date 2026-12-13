@@ -64,12 +64,13 @@ Layout (1440 × 900, one screen):
 
 ## Hero across screen sizes (Dec 2026)
 
-**Two compositions, switched by width and shape, not three.**
+**Three compositions, switched by width and shape.** (Was two; the phone got its own on Dec 13.)
 
 | Width | Device | Composition |
 |---|---|---|
 | ≥ 1024 and landscape | desktop, iPad landscape (1024–1366) | **Desktop**: options in a right-aligned column, long lines into the face, statement bottom-left. Scales fluidly (gutter, type and art with `clamp()`); at 1180 × 820 it is the 1440 design at ≈ 82 %. No separate design. |
-| < 1024, or portrait | phone (390), iPad portrait (768–834) | **Word on its line**: face on the right; each option word sits on its own pen line, which starts at a lemon dot on the left edge, underlines the word and runs into its stroke (hair, eyelid, lip corner). Statement below the face. |
+| 600–1023, or portrait | iPad portrait (768–834) | **Word on its line**: face on the right; each option word sits on its own pen line, which starts at a lemon dot on the left edge, underlines the word and runs into its stroke (hair, eyelid, lip corner). Statement below the face. |
+| < 600 | phone (390) | **Lead first, face points to the menu** (Dec 13): the statement on top; then the face, cut by the left edge through the middle of its left eye (not mirrored); the menu to its right, each word after a lemon dot, joined to the face's drawn right-hand outline by a short tapered ink line (back of the hair → Projects, ear → Experience, jaw → Contact); then a full-width **Email me**. |
 
 Why not lines running *down* to a list under the face: the strokes are ordered hair → eye → mouth from the
 top; lines leaving the left of the face and dropping to a list would either cross or reverse the order
@@ -77,9 +78,14 @@ top; lines leaving the left of the face and dropping to a list would either cros
 the same "underline" move as the Contact page.
 
 Sizes:
-- Phone: art × 0.44, face right edge ≈ 362; words Fraunces 26, **no numbers or descriptions** (eye and
-  mouth are only ~80 px apart); h1 Fraunces 38 on two lines; **Email me** leaves the header and becomes a full-width button under
-  the fact line, in the thumb's reach (Dec 13); the header keeps only the wordmark.
+- Phone (board `Home — Mobile`): art × 0.44, the portrait's left 33 % off screen (the left eye cut in half); words Fraunces 26 in a
+  column 41 px right of the ear, **no numbers or descriptions**; h1 Fraunces 38 on two lines; the header
+  keeps only the wordmark; **Email me** is a full-width button at the bottom, in the thumb's reach.
+  Why: the lead says who João is before the menu, and the menu sits in the lower half, under the thumb.
+  On phone the lines leave the face's outline, not the unfinished strokes (the crop hides that side), so
+  the phone tells the story a little differently from desktop. Explored on the Home page, row 3:
+  `Explore — Mobile v1` (the replaced "word on its line" phone), `A` (lead below) and a mirrored try
+  (rejected: a mirrored face changes João's likeness, and the words touched the eye).
 - iPad portrait: art × 0.82; words Fraunces 40 with mono numbers and short descriptions (they fit);
   h1 Fraunces 52 broken "Just a maker with / a twist of *lemon.*". Projects description shortened to
   "Design systems, product UI" to clear the hair.

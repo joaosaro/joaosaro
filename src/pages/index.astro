@@ -21,6 +21,8 @@ const options = [
 		// Phone and iPad portrait: where the stroke's tip sits on the portrait (share of its width / height).
 		strokeTip: 0.2785,
 		tipY: 0.1523,
+		faceX: 0.86, // phone: where the line leaves the face's right-hand outline
+		faceY: 0.2,
 	},
 	{
 		key: 'experience',
@@ -32,6 +34,8 @@ const options = [
 		dotY: 399.74,
 		strokeTip: 0.2573,
 		tipY: 0.5279,
+		faceX: 0.957, // phone: where the line leaves the face's right-hand outline
+		faceY: 0.528,
 	},
 	{
 		key: 'contact',
@@ -43,6 +47,8 @@ const options = [
 		dotY: 557.63,
 		strokeTip: 0.3919,
 		tipY: 0.745,
+		faceX: 0.864, // phone: where the line leaves the face's right-hand outline
+		faceY: 0.745,
 	},
 ] as const;
 
@@ -119,6 +125,29 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 
 	<main id="main">
 		<section class="hero wrap" aria-labelledby="intro-title" data-enter>
+			<div class="intro">
+				<p class="t-label">Hello, I'm João</p>
+				<ul class="struck" aria-label="Titles I no longer go by">
+					{struck.map((s) => (
+						<li class="struck__item" style={`--strike-top: ${s.top}`}>
+							<s class="t-struck">{s.label}</s>
+							<svg
+								class="struck__pen"
+								viewBox={`0 0 ${s.w} ${s.h}`}
+								preserveAspectRatio="none"
+								aria-hidden="true"
+							>
+								<path d={s.d} />
+							</svg>
+						</li>
+					))}
+				</ul>
+				<h1 id="intro-title" class="intro__title t-h1">
+					Just a maker with a twist of <em>lemon.</em>
+				</h1>
+				<p class="intro__fact t-muted">I build interfaces and design systems for product teams.</p>
+			</div>
+
 			<div class="hero__stage">
 				<nav class="options" aria-label="Sections">
 					{options.map((o, i) => (
@@ -126,7 +155,7 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 							class="option"
 							data-option={o.key}
 							href={o.href}
-							style={`--dot-y: ${o.dotY}; --stroke-tip: ${o.strokeTip}; --tip-y: ${o.tipY}`}
+							style={`--dot-y: ${o.dotY}; --stroke-tip: ${o.strokeTip}; --tip-y: ${o.tipY}; --face-x: ${o.faceX}; --face-y: ${o.faceY}`}
 						>
 							<span class="option__head">
 								<span class="option__num t-label">{o.num}</span>
@@ -164,31 +193,9 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 				</div>
 			</div>
 
-			<div class="intro">
-				<p class="t-label">Hello, I'm João</p>
-				<ul class="struck" aria-label="Titles I no longer go by">
-					{struck.map((s) => (
-						<li class="struck__item" style={`--strike-top: ${s.top}`}>
-							<s class="t-struck">{s.label}</s>
-							<svg
-								class="struck__pen"
-								viewBox={`0 0 ${s.w} ${s.h}`}
-								preserveAspectRatio="none"
-								aria-hidden="true"
-							>
-								<path d={s.d} />
-							</svg>
-						</li>
-					))}
-				</ul>
-				<h1 id="intro-title" class="intro__title t-h1">
-					Just a maker with a twist of <em>lemon.</em>
-				</h1>
-				<p class="intro__fact t-muted">I build interfaces and design systems for product teams.</p>
-				<!-- Phone only: the one action moves from the header to the thumb's reach, full width. -->
-				<div class="intro__cta">
-					<Button href={`mailto:${email}`}>Email me</Button>
-				</div>
+			<!-- Phone only: the one action leaves the header for the thumb's reach, full width, after the menu. -->
+			<div class="hero__cta">
+				<Button href={`mailto:${email}`}>Email me</Button>
 			</div>
 		</section>
 	</main>
@@ -210,6 +217,11 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 		align-items: center;
 		justify-content: space-between;
 		padding-block-start: var(--space-m);
+	}
+
+	/* The phone's face is cut by the screen's left edge: clip, without a scroll container. */
+	main {
+		overflow-x: clip;
 	}
 
 	.hero {
@@ -276,7 +288,7 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 		font-style: italic;
 	}
 
-	.intro__cta {
+	.hero__cta {
 		display: none;
 	}
 
@@ -442,8 +454,10 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 			padding-block: calc(var(--space-m) + var(--control-height-compact)) var(--space-l);
 		}
 
-		/* A size container: 100cqh is the portrait's height, 100cqw the content width. */
+		/* A size container: 100cqh is the portrait's height, 100cqw the content width.
+		   iPad portrait keeps the face before the lead (order); the phone puts the lead first. */
 		.hero__stage {
+			order: -1;
 			container-type: size;
 			position: relative;
 			flex: 1 1 0;
@@ -573,27 +587,83 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 		}
 	}
 
-	/* Phone: no numbers or descriptions (eye and mouth are only ~80 px apart). */
+	/*
+	 * Phone (Penpot "Home — Mobile"): the lead first, then the face (the left eye cut in half by
+	 * the left edge) with the menu to its right, then Email me. Each line leaves the face's drawn
+	 * right-hand outline (back of the hair, the ear, the jaw) and runs to a dot in front of its word.
+	 */
 	@media (width < 600px) {
 		.hero {
 			--portrait-share: 0.81;
-			--portrait-shift: 8px;
+			--portrait-shift: 0px;
 			--stage-min: 12.5rem;
+			--crop: 0.33; /* share of the portrait off screen: the left eye spans 0.225–0.432 */
 
 			padding-block-end: var(--space-s);
+		}
+
+		.intro {
+			margin-block-start: var(--space-s);
+		}
+
+		.hero__stage {
+			order: 0;
+		}
+
+		/* The portrait's left third runs off the screen, through the middle of the left eye. */
+		.art {
+			justify-content: flex-start;
+		}
+
+		.art__portrait {
+			margin-inline-start: calc(-1 * var(--gutter) - var(--crop) * 100cqh * 630.8 / 854.93);
+		}
+
+		.options {
+			/* Inside the stage: 100cqh is the portrait's height. */
+			--pw: calc(100cqh * 630.8 / 854.93);
+			--face-left: calc(-1 * var(--gutter) - var(--crop) * var(--pw));
+
+			/* The dot column: 41 px right of the ear, pulled in when the longest word would not fit. */
+			--dot-x: min(calc(var(--face-left) + 0.957 * var(--pw) + 41px), calc(100cqw - 142px));
+		}
+
+		.option {
+			--anchor-x: calc(var(--face-left) + var(--face-x) * var(--pw) - 1px);
+
+			display: flex;
+			align-items: center;
+			inset-block-start: calc(var(--face-y) * 100%);
+			inset-inline-start: var(--anchor-x);
+			translate: 0 -50%;
+		}
+
+		.option__line {
+			flex: none;
+			inline-size: calc(var(--dot-x) - var(--anchor-x));
+		}
+
+		/* Heavier at the face, fine at the dot. */
+		.option__line svg {
+			scale: -1 1;
+		}
+
+		.option__line::after {
+			--dot: var(--pen-dot);
+
+			inset-inline: auto calc(var(--dot) / -2);
+		}
+
+		/* Line first, then the word (the markup puts the word first for the other layouts). */
+		.option__head {
+			position: static;
+			order: 1;
+			margin-inline-start: 12px;
 		}
 
 		.option__num,
 		.option__desc {
 			display: none;
-		}
-
-		.option__head {
-			inset-block-end: calc(100% - 1px);
-		}
-
-		.option__line::after {
-			--dot: var(--pen-dot);
 		}
 
 		.intro__title {
@@ -605,7 +675,7 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 			line-height: 1.45;
 		}
 
-		/* Email me leaves the header for a full-width button under the lead. */
+		/* Email me leaves the header for a full-width button after the menu. */
 		.nav__cta {
 			display: none;
 		}
@@ -614,13 +684,12 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 			min-block-size: var(--control-height-compact);
 		}
 
-		.intro__cta {
+		.hero__cta {
 			display: block;
-			justify-self: stretch;
-			margin-block-start: var(--space-2xs);
+			margin-block-start: var(--gap);
 		}
 
-		.intro__cta :global(.button) {
+		.hero__cta :global(.button) {
 			inline-size: 100%;
 		}
 	}
