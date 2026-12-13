@@ -1,0 +1,11 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="kintrae">
+  <!-- Common ground: two overlapping communities. See app/components/brand. -->
+  <defs>
+    <clipPath id="cg"><circle cx="23" cy="31" r="16.5"/></clipPath>
+  </defs>
+  <g transform="translate(32 32) scale(1.16) translate(-30.5 -31)">
+    <circle cx="23" cy="31" r="16.5" fill="#181818"/>
+    <circle cx="43" cy="35" r="11.5" fill="#F0533C"/>
+    <circle cx="43" cy="35" r="11.5" fill="#5A241A" clip-path="url(#cg)"/>
+  </g>
+</svg>

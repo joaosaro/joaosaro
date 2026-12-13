@@ -8,6 +8,10 @@ import Base from '../layouts/Base.astro';
 import Wordmark from '../components/Wordmark.astro';
 import Button from '../components/Button.astro';
 import Dot from '../components/Dot.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import ProjectDialog from '../components/ProjectDialog.astro';
+import ToolIcon from '../components/ToolIcon.astro';
+import { projects, type Project } from '../data/projects';
 
 const colours = [
 	{ name: 'ink', token: '--color-ink', hex: '#2C4251', note: 'Text, lines, solid buttons' },
@@ -116,6 +120,24 @@ const type = [
 		range: '13 mono',
 		sample: '01 — Projects · Design system · React',
 		use: 'Labels, tags, numbers',
+	},
+];
+
+/* Dialog edge cases (README, "Project dialog"): 3 and 5 tools, one or two buttons, a two-line name. */
+const [kintrae, , , site] = projects as [Project, Project, Project, Project];
+
+const edgeCases: { label: string; project: Project }[] = [
+	{ label: '5 tools, two buttons', project: kintrae },
+	{ label: '3 tools, two buttons', project: site },
+	{
+		label: 'Two-line name, code only, no Also line',
+		project: {
+			...site,
+			slug: 'lab-long-name',
+			name: 'A much longer project name that wraps',
+			url: undefined,
+			also: [],
+		},
 	},
 ];
 
@@ -311,9 +333,63 @@ const spaceRange: Record<string, string> = {
 				<Dot size="0.375rem" />
 				<span class="t-label">default · filled · nav (6)</span>
 			</div>
+
+			<h3 class="t-h4">Header</h3>
+			<p class="t-small t-muted">
+				Inner pages: the current section gets a lemon dot; on phone the nav drops to its own row.
+			</p>
+			<div class="lab-frame">
+				<SiteHeader current="projects" />
+			</div>
+
+			<h3 class="t-h4">Tool icons</h3>
+			<div class="demo-row">
+				{kintrae.stack.map((tool) => (
+					<ToolIcon icon={tool.icon} />
+				))}
+				{projects[1]?.stack.slice(0, 1).map((tool) => (
+					<ToolIcon icon={tool.icon} />
+				))}
+				<span class="t-label">
+					brand glyphs · full-colour file (Playwright) · light glyph on ink
+				</span>
+			</div>
+
+			<h3 class="t-h4">Project dialog</h3>
+			<div class="demo-row">
+				{edgeCases.map((c) => (
+					<Button variant="outline" arrow={null} data-open-dialog={`project-${c.project.slug}`}>
+						{c.label}
+					</Button>
+				))}
+			</div>
+			{edgeCases.map((c, i) => (
+				<ProjectDialog project={c.project} number={i + 1} />
+			))}
 		</section>
 	</main>
 </Base>
+
+<script>
+	/* Lab only: open a dialog; Esc, the × and the backdrop close it (no URLs here). */
+	document.addEventListener('click', (event) => {
+		const target = event.target as Element;
+		const opener = target.closest<HTMLElement>('[data-open-dialog]');
+
+		if (opener?.dataset.openDialog) {
+			document.querySelector<HTMLDialogElement>(`#${opener.dataset.openDialog}`)?.showModal();
+
+			return;
+		}
+
+		const dialog = target.closest('dialog');
+
+		if (dialog && (target.closest('[data-close]') || target === dialog)) {
+			event.preventDefault();
+			dialog.close();
+		}
+	});
+</script>
 
 <style>
 	.lab-header {
@@ -327,6 +403,12 @@ const spaceRange: Record<string, string> = {
 
 	.lab {
 		padding-block-end: var(--section-space);
+	}
+
+	.lab-frame {
+		padding-block-end: var(--space-m);
+		border: 1px dashed var(--color-line-strong);
+		border-radius: var(--radius-md);
 	}
 
 	.lab-section {

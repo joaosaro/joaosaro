@@ -128,6 +128,38 @@
 	--duration-fast: 150ms; /* fades, colour */
 	--duration-hover: 220ms; /* lifts, arrow slide, underline draw */
 	--duration-draw: 900ms; /* the page transition, the line carrying on */
+
+	/* ---------- Aliases for the design-taste kit's moments (public/assets/moments) ----------
+	 * They read their own token names; these point at the site's tokens. */
+	--bg: var(--color-paper);
+	--ink: var(--color-ink);
+	--muted: var(--color-muted);
+	--surface: var(--color-sand);
+	--font-display: var(--font-serif);
+	--font-text: var(--font-serif);
+	--display-weight: var(--weight-regular);
+	--display-tracking: var(--tracking-heading);
+	--r-lg: var(--radius-card);
+	--r-md: var(--radius-md);
+	--s-2: var(--space-2xs);
+	--s-3: var(--space-xs);
+	--s-4: var(--space-s);
+	--s-5: var(--space-m);
+	--s-6: var(--space-l);
+	--s-7: var(--space-xl);
+	--t-h3: var(--text-h3);
+	--t-lead: var(--text-lead);
+	--t-small: var(--text-small);
+	--nav-h: calc(
+		var(--space-m) + var(--control-height-compact)
+	); /* the header's height, over the page */
+}
+
+/* Phone: the header's nav takes a second row. */
+@media (width < 600px) {
+	:root {
+		--nav-h: calc(var(--space-m) + 2 * var(--control-height-compact) + var(--space-2xs));
+	}
 }
 
 /*

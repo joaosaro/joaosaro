@@ -36,6 +36,7 @@
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
     "simple-git-hooks": "^2.14.0",
+    "simple-icons": "^16.41.0",
     "stylelint": "^17.16.0",
     "stylelint-config-html": "^2.0.0",
     "stylelint-config-standard": "^40.0.0",

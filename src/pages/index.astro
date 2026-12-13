@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import Wordmark from '../components/Wordmark.astro';
 import Button from '../components/Button.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { email } from '../data/site';
 import strokes from '../assets/option-strokes.json';
 
 /*
@@ -104,21 +105,10 @@ function penLine(seed: number) {
 
 	return `M${top.join('L')}L${bottom.join('L')}Z`;
 }
-
-const email = 'hello@joaosaro.com'; // placeholder until the real address is known (design/README.md)
 ---
 
 <Base title="João Saro — Just a maker with a twist of lemon">
-	<header class="nav">
-		<div class="nav__inner wrap">
-			<Wordmark />
-			<div class="nav__cta">
-				<Button href={`mailto:${email}`} size="compact">
-					Email me
-				</Button>
-			</div>
-		</div>
-	</header>
+	<SiteHeader />
 
 	<main id="main">
 		<section class="hero wrap" aria-labelledby="intro-title" data-enter>
@@ -194,21 +184,6 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 
 <style>
 	/* ---------- Shared ---------- */
-
-	/* The header lies over the hero, so the hero keeps the board's coordinates from the top of the page. */
-	.nav {
-		position: absolute;
-		inset-block-start: 0;
-		inset-inline: 0;
-		z-index: 3;
-	}
-
-	.nav__inner {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding-block-start: var(--space-m);
-	}
 
 	/* The phone's face is cut by the screen's left edge: clip, without a scroll container. */
 	main {
@@ -672,11 +647,11 @@ const email = 'hello@joaosaro.com'; // placeholder until the real address is kno
 			line-height: 1.45;
 		}
 
-		.nav__cta {
+		:global(.nav .site-header__cta) {
 			display: none;
 		}
 
-		.nav__inner {
+		:global(.nav .site-header__inner) {
 			min-block-size: var(--control-height-compact);
 		}
 

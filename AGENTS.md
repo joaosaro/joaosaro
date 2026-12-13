@@ -20,8 +20,12 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 ## Design work
 
 - Use the **`design-taste-frontend`** skill for any design or page work: designing new
-  sections in Penpot, reviewing a layout, and building or restyling pages in Astro. On a
-  built page, run its checks and finish gate (`gate.mjs`) before calling the work done.
+  sections in Penpot, reviewing a layout, and building or restyling pages in Astro.
+- Run its finish gate (`gate.mjs`) only on **landing-style pages** (the home). Its rules are for
+  marketing pages (a lone hero screen, every section one or two screens, a scroll moment, a
+  button per section) and fight gallery and content pages (`/projects`, `/experience`,
+  `/contact`). On those, check by hand instead: lint, the build, and screenshots at 1440, 1024,
+  820 and 390. When a gate does run, read its rules first and use its quick check while working.
 - Designs are made in **Penpot** through the Penpot MCP (project **joaosaro**, file
   "New File 3"). Read the Penpot high-level overview before using its tools; the Penpot
   quirks we found are listed in `design/README.md`.

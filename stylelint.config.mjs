@@ -1,6 +1,8 @@
 /** CSS rules: one property per line, a blank line between rules, kebab/BEM class names. */
 export default {
 	extends: ['stylelint-config-standard', 'stylelint-config-html/astro'],
+	// Build output, never checked.
+	ignoreFiles: ['dist/**'],
 	rules: {
 		// A blank line before every rule (scope), except the first one inside a block.
 		'rule-empty-line-before': ['always', { except: ['first-nested'], ignore: ['after-comment'] }],

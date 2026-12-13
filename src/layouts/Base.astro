@@ -9,27 +9,43 @@ interface Props {
 	description?: string;
 	/** Hide from search engines (the /lab workbench). */
 	noindex?: boolean;
+	/** The design-taste kind of page (`data-type`, `page-type`), read by its checks. */
+	pageType?: string;
 }
 
 const {
 	title,
 	description = 'João Saro helps product teams build things people like to use. Projects, experience and contact.',
 	noindex = false,
+	pageType,
 } = Astro.props;
+
+// No trailing slash, to match the site's links and the dialog URLs (/projects/kintrae).
+const path = Astro.url.pathname.replace(/(.)\/$/, '$1');
+const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type={pageType}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{title}</title>
 		<meta name="description" content={description} />
+		{canonical && <link rel="canonical" href={canonical} />}
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		{canonical && <meta property="og:url" content={canonical} />}
+		<meta name="twitter:card" content="summary" />
 		{noindex && <meta name="robots" content="noindex, nofollow" />}
 		<meta name="theme-color" content="#FBFAF5" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" sizes="48x48" />
 		<meta name="generator" content={Astro.generator} />
+		{pageType && <meta name="page-type" content={pageType} />}
+		{pageType && <meta name="site-kind" content="other" />}
+		<slot name="head" />
 	</head>
 	<body>
 		<a class="skip-link t-button" href="#main">

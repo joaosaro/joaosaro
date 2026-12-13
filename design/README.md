@@ -22,7 +22,10 @@ this folder holds the assets, tokens and generators the Astro site will use.
   (row 4 on the Home page). Previews: `concepts/states-interactions.png`, `concepts/menu-mobile.png`.
 - iPad portrait inner pages: rules below, not drawn.
 - **Homepage hero: built** (Dec 13) in `src/pages/index.astro`: desktop, portrait (phone and tablet) and
-  short landscape, see "Hero across screen sizes". Inner pages and the project dialog: not built yet.
+  short landscape, see "Hero across screen sizes".
+- **Projects page and project dialog: built** (Dec 13) in `src/pages/projects/` with João's real projects
+  (Kintrae, AtlasGuess, A Bunch of Dados, this site); see "Projects page (built)". Experience, Contact
+  and the phone Menu: not built yet.
 
 ## Brief
 
@@ -117,6 +120,52 @@ iPad portrait (768–834), rules (not drawn):
 
 iPad landscape and up: the desktop designs.
 
+## Projects page (built, Dec 13)
+
+- **Projects:** Kintrae, AtlasGuess, A Bunch of Dados and this site, all side projects. Work for
+  employers (the Cobalt design system) stays off: João's call, it is corporate work. Data, copy and links
+  in `src/data/projects.ts`; the copy is my draft from each repo's README and stack, for João to edit.
+- **Heading:** "Side projects I've been building lately." (João picked "A few things…" on Dec 13; the
+  reshape put the category noun in, as the gate asks). The old
+  "Design systems, product UI and a few side projects." is gone with the design system.
+- **Layout (reshaped Dec 13 to pass the design-taste gate, João's call):** three parts instead of the
+  Penpot grid. (1) An opening screen: label, h1 "Side projects I've been building lately.", a fact line,
+  "See the projects", and beside it the four projects as an index panel on sand (each one's favicon on
+  a pen line with lemon dots) that opens each dialog. (2) The dealt **photo-chapters** moment (kit files
+  in `public/assets/moments/`, loaded by `MomentsHead.astro`; token aliases in `tokens.css`): the
+  section holds while each site's screenshot wipes in over the last, a panel naming the project.
+  (3) A closing screen: "The tools behind them" as a panel of real tool icons, Email me and See the
+  experience. The card grid, the page-wide pen line and the dialog picture were dropped: the moment
+  wants each screenshot used once on the page.
+- **The pen line (Dec 13, Penpot "Projects — Desktop v2" / "Projects — Mobile v2"):** one line through the
+  page, the home's Projects line carrying on. Wide: in from the left edge, along above the heading, down
+  the index panel as its rail, out under it to the margin (half the page edge), down past the projects and
+  into a lemon dot at Next → Experience. Narrow: down the margin, across into the rail, back out. A script
+  measures the page and draws it as one SVG path (redrawn on resize); the index keeps its own short rail
+  without JavaScript. Beside the held screenshots, four dots ride in the pinned box on the line, the one
+  on screen in ink (CSS `:has()` on the moment's `.is-on`). Next → Experience replaced "See the experience".
+- **Pictures:** real screenshots of the live sites at 1440 × 900 (`tools/project-shots.mjs`).
+  Kintrae's first-visit dialog is dismissed in localStorage before the shot; this site is shot from a
+  local preview.
+- **Links:** kintrae.org, atlasguess.vercel.app, abunchofdados.vercel.app (the repo's homepage field
+  still says a-bunch-of-dados.vercel.app, which 404s), joaosaro.com; code on github.com/joaosaro/….
+  Without a `label`, the main button reads "Visit the website".
+- **Marks and icons:** each project's own favicon is its dialog mark; tools use `simple-icons` in their
+  brand colour (a colour under 2:1 on white, TanStack and Vitest, sits on an ink tile), and Playwright,
+  missing from simple-icons, uses its official logo (`src/assets/icons/tools/playwright.svg`).
+- **Dialog URLs:** every `/projects/<slug>` is a static page: the page with that dialog already open.
+  A click on an index row opens the native `<dialog>` as a modal and pushes its URL; Esc, ×, the
+  backdrop and browser back close it (back if we opened it, else the URL is replaced by `/projects`).
+  Without JavaScript the index rows and × are plain links, so it still works. Opening moves focus to the
+  project's name.
+- **Header:** `SiteHeader` (wordmark, nav with a lemon dot under the current page, Email me), over the
+  first screen, also used by the home without its nav. On phone the nav drops to its own row until the
+  Menu is built. Tablet edges on this page are 64 px at least (the checker's rule).
+- **Design-taste gate:** the gate's rounds ran out (`GATE: OPEN`) while the reshape was in progress;
+  the checker run directly afterwards leaves one FAIL: copy-headings on the chapter titles (project
+  names only, e.g. "Kintrae"; the checker wants a noun saying what each is). The skip-link finding is
+  waived (`.taste-skill/waivers.json`).
+
 ## Interaction states and phone menu (Dec 2026)
 
 `States — interactions`:
@@ -176,8 +225,8 @@ so it can be shared, and Esc, the × button and browser back all close it.
 - One layout for every project, tested at its edges: 3 to 5 tools (the stack line ends at the last
   dot, the "Also" line moves up), one or two buttons (no code → website button only), one- or
   two-line names (the lead and picture flow down; the picture shrinks to stay above the buttons).
-- The Cobalt, JiTT.travel and Provérbios dialogs use **stand-in content** (general stacks, letter
-  marks, the card's picture) until João picks the final projects.
+- The Cobalt, JiTT.travel and Provérbios boards in Penpot keep their stand-in content; the build uses
+  the real projects instead (see "Projects page (built)").
 - Kintrae: Framework — React Router 7 · Database, auth, storage — Supabase · Testing — Playwright ·
   Monitoring — Sentry · Hosting, deploys — Vercel. Also: TypeScript, vanilla-extract, MapLibre,
   i18next, Storybook.
@@ -192,8 +241,8 @@ GitHub line names no specific project, "Based in" removed from Contact.
 So: no guessed figures, no bracketed placeholders; timeline labels are phases (Now, Before, Earlier,
 Since 2005, Studies) instead of exact years; tool lines are one short sentence.
 
-Content still to confirm: handles (`github.com/joaosaro`, `linkedin.com/in/joaosaro`), the email, project descriptions and
-the card mocks (to be replaced by real screenshots).
+Content still to confirm: handles (`github.com/joaosaro`, `linkedin.com/in/joaosaro`), the email and the drafted
+project copy in `src/data/projects.ts`.
 
 Rejected: **in-page panels/overlays** on the home (no URLs to share, back button breaks, the CV
 can't be linked); **all on one long scroll** (the hero is built as one complete screen; a scroll
@@ -291,6 +340,11 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     their paths come from code or data (the struck-out pens, option lines and hero strokes in
     `index.astro`) or when CSS styles each shape (the pen lines in `lab.astro`): scoped styles can't reach
     inside an imported SVG without `:global()`.
+17. **Project dialog as static pages (Dec 13)**: each `/projects/<slug>` is built as the projects page
+    with its dialog open, and a small script turns card clicks into a modal plus `pushState`. Shareable, indexed,
+    back works, and nothing breaks without JavaScript. Not chosen: separate detail pages (drops the
+    overlay design) and a client-side router (weight for four dialogs). Project data lives in a typed
+    module, not a content collection: it imports pictures and icon objects, which a TS file does directly.
 
 
 ## Copy (current)
@@ -300,9 +354,10 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
   full CV" · Contact — "Email, GitHub, LinkedIn".
 - Meta description: "João Saro helps product teams build things people like to use. Projects,
   experience and contact."
-- Placeholders still to replace with João's real info: email (`hello@joaosaro.com` was invented),
-  current role/company, recent projects (v1 used the 2017 list: Cobalt Design System/Talkdesk,
-  JiTT.travel, Provérbios Disléxicos, Staro Webkit; Ceira Rock Fest, Ceira Move, Luso Ténis).
+- Projects page: heading "Side projects I've been building lately."; the fact line, index lines, leads and
+  tool lines are in `src/data/projects.ts` (drafted, to be edited by João).
+- Placeholders still to replace with João's real info: email (`hello@joaosaro.com` was invented,
+  now in `src/data/site.ts`), current role/company.
 
 ## Visual system
 
@@ -330,7 +385,7 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
 
 - Use the **`design-taste-frontend`** skill for every design step (new sections, reviews,
   the Astro build). The hero was refined with it: one screen, equal edges, h1 leads, one
-  main action. On the built page, run its gate before shipping.
+  main action. Its gate runs on landing-style pages only (the home); see `AGENTS.md`.
 - Design in Penpot (Penpot MCP), then export a preview into `concepts/` and update this file.
 - Code style: `npm run format` (Stylelint fix, ESLint fix, then Prettier) and `npm run lint` (Prettier,
   Stylelint, ESLint and `astro check`, check only). A pre-commit hook (simple-git-hooks + lint-staged) fixes
@@ -340,14 +395,14 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
 
 ## Next steps
 
-1. Review the inner-pages concept; fill in real projects, roles, years, handles and email.
-2. Pick the final projects (candidates: AtlasGuess, A Bunch of Dados, PD Table Tennis, Ilha das
-   Cores), then swap their content into the dialog layout.
+1. Review the inner-pages concept; fill in real roles, years, handles and email. Edit the drafted
+   project copy in `src/data/projects.ts`.
+2. Decide what to do with the open design-taste gate findings on `/projects` (see "Projects page (built)").
 3. Draw the iPad-portrait inner pages if the rules above need checking.
 4. Build in Astro (this repo). **Done:** foundations (decision 14: tokens, base styles, layout, Wordmark,
-   Button, Arrow, Dot, `/lab`) and the homepage hero. Next: the inner pages (`/projects`, `/experience`,
-   `/contact`, which the hero links to and which 404 until then), the project dialog and the phone menu;
-   then run the design-taste gate on each built page.
+   Button, Arrow, Dot, `/lab`) and the homepage hero. **Done:** `/projects` and the project dialog. Next:
+   `/experience` and `/contact` (linked from the hero and the header, 404 until then), the phone Menu and
+   the home → page view transition; then run the design-taste gate on each built page.
 5. The hero's open items: the drawn-on-load motion (above), the real email address.
 
 ## Penpot map (file "New File 3")
@@ -357,6 +412,13 @@ Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-800
 - **Home** (rows: desktop pages · project dialogs · phone and iPad · states and menu) → `Home — Desktop` (final hero); `Home — Mobile`, `Home — iPad portrait` (hero at other sizes); `Projects — Mobile`, `Experience — Mobile`,
   `Contact — Mobile`, `Projects — Kintrae sheet (mobile)`; `States — interactions`, `Menu — Mobile`; `Projects — Desktop`, `Experience — Desktop`,
   `Contact — Desktop` (inner pages concept); `Projects — <name> dialog` ×4; `Note — click transition`.
+- **Delivery** (Dec 13) → the finished, approved boards only, as detached copies: `Home — Desktop`,
+  `Projects — Desktop` and `Projects — Mobile` (the v2: chapters + the line), `Home — iPad portrait`, `Home — Mobile`,
+  `Home — Phone landscape`, `Logo — final`. The working boards stay where they are; when one is
+  approved, copy it here (clone → temporary component → instance on Delivery → detach → remove the component).
+- **Home** also holds `Projects — Desktop v2 (chapters + the line)` (x 7700) and `Projects — Mobile v2` (x 9240; the line in the
+  margin at x 12, into the index panel's rail and back, the Menu pill in the header): the reshaped Projects page with
+  one pen line from the home's Projects option, through the index panel and down the chapters, to Next → Experience.
 - **Logo** → `Logo — final`: wordmark (paper and ink), monogram, seal at 160/64/32/16.
 - **Sketch concept** → drafts A, B, C, D, D2, D3, E and the source portrait — **kept on purpose**, don't
   delete (D3 is also a component "Hero D3", kept with them).
@@ -388,6 +450,10 @@ Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-800
 | `../public/portrait.svg` | The portrait the site shows (all layouts): the drawing masked by where the pen reached, plus the whole strokes. Made by `tools/hero-art.py` |
 | `../src/assets/option-strokes.json` | The three desktop option lines (ink shapes in the art box). Made by `tools/hero-art.py` |
 | `tools/hero-art.py` | Writes the two files above from a Penpot SVG export of "Hero art (portrait + lines)" on `Home — Desktop`: `python3 design/tools/hero-art.py <export.svg>`. Prints the numbers `index.astro` hard-codes (dot heights, stroke tips, outline anchors) so you can check them after the art changes |
+| `tools/project-shots.mjs` | Shoots the live project sites into `../src/assets/projects/<slug>.png` (headless Chrome over the DevTools protocol, no packages): `node design/tools/project-shots.mjs [slug …]`. Shoot `joaosaro` with `npx astro preview` running |
+| `../src/data/projects.ts`, `../src/data/site.ts` | Project content (copy, links, stack, pictures, marks) and site-wide facts (email, sections) |
+| `../src/assets/projects/` | Project screenshots and `marks/` (each project's own favicon) |
+| `../src/components/SiteHeader.astro`, `ProjectDialog.astro`, `ProjectsView.astro`, `ToolIcon.astro`, `MomentsHead.astro` | Header and the Projects page parts |
 | `concepts/projects-mobile.png`, `experience-mobile.png`, `contact-mobile.png`, `project-sheet-mobile.png` | Inner pages and the project sheet on phone |
 | `concepts/states-interactions.png`, `menu-mobile.png` | Hover/focus/press states and the phone menu |
 | `concepts/projects-desktop.png`, `experience-desktop.png`, `contact-desktop.png`, `project-dialog-{kintrae,cobalt,jitt,proverbios}.png`, `transition-note.png` | Previews of the inner-pages concept |

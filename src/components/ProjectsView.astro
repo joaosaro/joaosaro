@@ -1,0 +1,749 @@
+---
+/**
+ * /projects, shared by /projects and /projects/<slug> (the same page with that project's dialog open).
+ * Penpot boards "Projects — Desktop v2" / "Projects — Mobile v2" (design/README.md, "Projects page"):
+ *   1. The opening screen: heading, a fact line, one button; beside it the four projects as an index
+ *      panel (each one's own mark, a lemon dot), each opening its dialog.
+ *   2. The projects: the photo-chapters moment (public/assets/moments). The section holds while each
+ *      site's screenshot is uncovered over the last, a panel naming the project in hand.
+ *   3. The close: the tools behind them, as real icons, Email me, and Next → Experience.
+ * One pen line runs through all three (the home's Projects line carrying on): in at the top left,
+ * above the heading, down the index as its rail, out to the margin, past the projects (a dot per
+ * project, the one on screen in ink) and on to a dot at Next → Experience. The script measures the
+ * laid-out page and draws it, again on resize; without JavaScript the index keeps its own short rail.
+ */
+import { Image } from 'astro:assets';
+import SiteHeader from './SiteHeader.astro';
+import ProjectDialog from './ProjectDialog.astro';
+import Button from './Button.astro';
+import Dot from './Dot.astro';
+import Arrow from './Arrow.astro';
+import ToolIcon from './ToolIcon.astro';
+import { projects, type Tool } from '../data/projects';
+import { email } from '../data/site';
+
+interface Props {
+	/** The project whose dialog is open on load. */
+	open?: string;
+}
+
+const { open } = Astro.props;
+
+// Every tool once, in the order the projects first use it.
+const tools = [
+	...new Map(projects.flatMap((p) => p.stack).map((t): [string, Tool] => [t.name, t])).values(),
+];
+---
+
+<SiteHeader current="projects" />
+
+<main id="main" class="projects">
+	<svg class="pen-path" aria-hidden="true">
+		<path></path>
+		<circle r="6"></circle>
+	</svg>
+
+	<section class="intro" aria-labelledby="projects-title" data-enter>
+		<div class="wrap">
+			<div class="intro__inner hero-text">
+				<div class="intro__text">
+					<p class="t-label">01 — Projects</p>
+					<h1 id="projects-title" class="intro__title t-h1">
+						Side projects I've been building lately.
+					</h1>
+					<p class="intro__fact t-lead">
+						Four, all from 2026, all live and open source: a map, a game, data stories and this
+						site.
+					</p>
+					<Button href="#the-projects" arrow="down">
+						See the projects
+					</Button>
+				</div>
+
+				<ol class="index" aria-label="The four projects" data-ui>
+					{projects.map((project) => (
+						<li class="index__item">
+							<Dot class="index__dot" />
+							<a class="index__link" href={`/projects/${project.slug}`} data-project={project.slug}>
+								<img class="index__mark" src={project.mark.src} alt="" width="40" height="40" />
+								<span class="index__words">
+									<span class="index__name t-h4">{project.name}</span>
+									<span class="index__line t-small">{project.summary}</span>
+								</span>
+							</a>
+						</li>
+					))}
+				</ol>
+			</div>
+		</div>
+	</section>
+
+	<section id="the-projects" class="chapters" data-moment="photo-chapters">
+		<div class="mo-ph wrap">
+			<!-- Beside the held screenshots, on the pen line: one dot per project, the one on screen in ink. -->
+			<ol class="chapter-dots" aria-hidden="true">
+				{projects.map(() => (
+					<li class="chapter-dots__dot"></li>
+				))}
+			</ol>
+			<div class="mo-ph__head">
+				<h2 class="t-h2">The projects, one at a time</h2>
+				<p class="t-lead">
+					Scroll from one to the next. The list at the top opens each one's stack.
+				</p>
+			</div>
+			<ol class="mo-ph__list">
+				{projects.map((project, i) => (
+					<li class="mo-ph__ch">
+						<figure class="mo-ph__pic">
+							<Image
+								src={project.picture}
+								alt={project.pictureAlt}
+								widths={[640, 960, 1440]}
+								sizes="(orientation: portrait) 150vh, (width >= 1440px) 1200px, 92vw"
+								loading={i === 0 ? 'eager' : 'lazy'}
+							/>
+						</figure>
+						<h3>{project.name}</h3>
+						<p>{project.summary}</p>
+					</li>
+				))}
+			</ol>
+		</div>
+	</section>
+
+	<section class="close" aria-labelledby="tools-title">
+		<div class="close__inner wrap">
+			<div class="close__text">
+				<h2 id="tools-title" class="t-h2">
+					The tools behind them
+				</h2>
+				<p class="t-lead">Picked for each project; a few keep coming back.</p>
+				<div class="close__actions">
+					<Button href={`mailto:${email}`}>Email me</Button>
+				</div>
+			</div>
+			<ul class="tools" aria-label="Tools" data-ui>
+				{tools.map((tool) => (
+					<li class="tools__item">
+						<ToolIcon icon={tool.icon} />
+						<span class="t-small">{tool.name}</span>
+					</li>
+				))}
+			</ul>
+			<a class="next" href="/experience">
+				<span class="t-label">Next</span>
+				<span class="next__title t-h1">
+					Experience <Arrow class="next__arrow" />
+				</span>
+			</a>
+		</div>
+	</section>
+</main>
+
+{projects.map((project, i) => (
+	<ProjectDialog project={project} number={i + 1} open={project.slug === open} />
+))}
+
+<script>
+	/* ---------- The pen line ---------- */
+	const main = document.querySelector<HTMLElement>('main.projects');
+	const svg = main?.querySelector<SVGSVGElement>('.pen-path');
+
+	function drawLine() {
+		const path = svg?.querySelector('path');
+		const label = main?.querySelector('.intro .t-label');
+		const index = main?.querySelector('.index');
+		const firstDot = main?.querySelector('.index__dot');
+		const next = main?.querySelector('.next__title');
+
+		if (!main || !svg || !path || !label || !index || !firstDot || !next) {
+			return;
+		}
+
+		const box = main.getBoundingClientRect();
+		const at = (el: Element) => {
+			const r = el.getBoundingClientRect();
+
+			return {
+				top: r.top - box.top,
+				bottom: r.bottom - box.top,
+				left: r.left - box.left,
+				cx: r.left + r.width / 2 - box.left,
+				cy: r.top + r.height / 2 - box.top,
+			};
+		};
+
+		const l = at(label);
+		const ix = at(index);
+		const rx = at(firstDot).cx; // the index rail
+		const n = at(next);
+		const mx = Math.max(8, at(label).left / 2); // the margin, half the page edge
+		const held = main.querySelector('.chapters > .mo-ph');
+
+		// The chapter dots hang off the held box: tell them how far back the line runs.
+		if (held) {
+			main.style.setProperty('--dots-x', `${at(held).left - mx}px`);
+		}
+		const nx = n.left - 22;
+		const ny = n.cy;
+		const r = 32;
+		const beside = ix.top < l.bottom; // the index beside the heading (wide) or under it (narrow)
+		const parts: string[] = [];
+
+		if (beside) {
+			// In from the left edge, along above the heading, down into the rail.
+			const y0 = l.top - 118;
+			const yh = l.top - 38;
+			const kx = Math.min(80, mx + 20);
+
+			parts.push(
+				`M-2,${y0}`,
+				`C${kx * 0.5},${y0} ${kx * 0.9},${y0 + 22} ${kx},${y0 + 58}`,
+				`C${kx + 6},${yh - 4} ${kx + 24},${yh} ${kx + 54},${yh}`,
+				`L${rx - r},${yh}`,
+				`C${rx - 6},${yh} ${rx},${yh + 14} ${rx},${yh + r + 12}`,
+			);
+		} else {
+			// Down the margin from under the header, then across into the rail at the index's top.
+			const y0 = l.top - 14;
+
+			parts.push(
+				`M-2,${y0 - 28}`,
+				`C${mx * 0.6},${y0 - 26} ${mx},${y0 - 16} ${mx},${y0}`,
+				`L${mx},${ix.top - 32}`,
+				`C${mx},${ix.top - 8} ${rx},${ix.top - 20} ${rx},${ix.top + 8}`,
+			);
+		}
+
+		// Down the rail and out under the index, back to the margin, down to Next.
+		const out = ix.bottom + (beside ? 96 : 28);
+
+		parts.push(
+			`L${rx},${out - r}`,
+			beside
+				? `C${rx},${out - 6} ${rx - 14},${out} ${rx - r - 12},${out} L${mx + r + 12},${out} C${mx + 14},${out} ${mx},${out + 6} ${mx},${out + r}`
+				: `C${rx},${out - 4} ${mx},${out - 18} ${mx},${out + 12}`,
+			`L${mx},${ny - r}`,
+			`C${mx},${ny - 8} ${mx + 10},${ny} ${mx + r},${ny}`,
+			`L${nx},${ny}`,
+		);
+
+		svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+		path.setAttribute('d', parts.join(' '));
+		svg.querySelector('circle')?.setAttribute('cx', String(nx));
+		svg.querySelector('circle')?.setAttribute('cy', String(ny));
+		main.classList.add('has-line');
+	}
+
+	if (main) {
+		new ResizeObserver(drawLine).observe(main);
+		void document.fonts.ready.then(drawLine);
+	}
+
+	/* ---------- The project dialog: a modal with its own URL ---------- */
+	const listTitle = document.title;
+	const dialogs = new Map(
+		[...document.querySelectorAll<HTMLDialogElement>('dialog.pd')].map((d) => [
+			d.dataset.project ?? '',
+			d,
+		]),
+	);
+
+	const slugFrom = (path: string) => /^\/projects\/([^/]+)\/?$/.exec(path)?.[1];
+
+	function show(slug: string) {
+		const dialog = dialogs.get(slug);
+
+		if (!dialog) {
+			return;
+		}
+
+		for (const d of dialogs.values()) {
+			if (d !== dialog && d.open) {
+				d.close();
+			}
+		}
+
+		if (!dialog.matches(':modal')) {
+			if (dialog.open) {
+				dialog.close();
+			}
+
+			dialog.showModal();
+			dialog.querySelector<HTMLElement>('[data-focus]')?.focus();
+		}
+
+		document.title = dialog.dataset.title ?? listTitle;
+	}
+
+	function hideAll() {
+		for (const d of dialogs.values()) {
+			if (d.open) {
+				d.close();
+			}
+		}
+
+		document.title = 'Projects — João Saro';
+	}
+
+	/* Close: step back if we opened it on this page, else swap the URL for the list's. */
+	function requestClose() {
+		if ((history.state as { opened?: boolean } | null)?.opened) {
+			history.back();
+		} else {
+			hideAll();
+			history.replaceState(null, '', '/projects');
+		}
+	}
+
+	/* A backdrop click must start on the backdrop too: a drag out of the dialog doesn't close it. */
+	let downOnBackdrop = false;
+
+	document.addEventListener('pointerdown', (event) => {
+		downOnBackdrop = event.target instanceof HTMLDialogElement;
+	});
+
+	document.addEventListener('click', (event) => {
+		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+			return;
+		}
+
+		const target = event.target as Element;
+		const card = target.closest<HTMLAnchorElement>('a[data-project]');
+
+		if (card?.dataset.project && dialogs.has(card.dataset.project)) {
+			event.preventDefault();
+			show(card.dataset.project);
+			history.pushState({ opened: true }, '', card.href);
+
+			return;
+		}
+
+		if (target.closest('[data-close]') || (target instanceof HTMLDialogElement && downOnBackdrop)) {
+			event.preventDefault();
+			requestClose();
+		}
+	});
+
+	for (const d of dialogs.values()) {
+		d.addEventListener('cancel', (event) => {
+			event.preventDefault();
+			requestClose();
+		});
+
+		/* Chrome can close a modal on Esc without a cancel event (no user activation yet, as on a
+		   direct load): sync the URL and title here too. Skipped when show() reopens it as a modal. */
+		d.addEventListener('close', () => {
+			if (!d.open && slugFrom(location.pathname) === d.dataset.project) {
+				requestClose();
+			}
+		});
+	}
+
+	window.addEventListener('popstate', () => {
+		const slug = slugFrom(location.pathname);
+
+		if (slug) {
+			show(slug);
+		} else {
+			hideAll();
+		}
+	});
+
+	/* Loaded at /projects/<slug>: the dialog came open from the server; make it modal. */
+	const initial = slugFrom(location.pathname);
+
+	if (initial) {
+		show(initial);
+	}
+</script>
+
+<style>
+	/* ---------- The pen line ---------- */
+	.projects {
+		--line-x: calc(var(--gutter) / 2); /* the margin the line runs down */
+
+		position: relative;
+		overflow-x: clip;
+	}
+
+	.pen-path {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		max-inline-size: none;
+		overflow: visible;
+		pointer-events: none;
+	}
+
+	.pen-path path {
+		fill: none;
+		stroke: var(--color-ink);
+		stroke-width: var(--pen-line);
+		stroke-linecap: round;
+	}
+
+	.pen-path circle {
+		fill: var(--color-lemon);
+		stroke: var(--color-ink);
+		stroke-width: var(--pen-dot-stroke);
+	}
+
+	.projects:not(:global(.has-line)) .pen-path circle {
+		display: none;
+	}
+
+	/* Live, the held box lets the dots sit out in the margin (the stage keeps its own clip). */
+	main.projects .chapters:global(.is-live) > :global(.mo-ph) {
+		overflow: visible clip;
+	}
+
+	.chapter-dots {
+		display: none;
+		position: absolute;
+		inset-block-start: 58%;
+		inset-inline-start: calc(-1 * var(--dots-x, var(--line-x)));
+		gap: var(--space-xl);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		translate: -50% -50%;
+	}
+
+	.chapters:global(.is-live) .chapter-dots {
+		display: grid;
+	}
+
+	.chapter-dots__dot {
+		inline-size: 0.75rem;
+		block-size: 0.75rem;
+		border-radius: 50%;
+		background: var(--color-lemon);
+		box-shadow: inset 0 0 0 var(--pen-dot-stroke) var(--color-ink);
+		transition: background-color var(--duration-fast) var(--ease-out);
+	}
+
+	.chapters:has(:global(.mo-ph__ch:nth-child(1).is-on)) .chapter-dots__dot:nth-child(1),
+	.chapters:has(:global(.mo-ph__ch:nth-child(2).is-on)) .chapter-dots__dot:nth-child(2),
+	.chapters:has(:global(.mo-ph__ch:nth-child(3).is-on)) .chapter-dots__dot:nth-child(3),
+	.chapters:has(:global(.mo-ph__ch:nth-child(4).is-on)) .chapter-dots__dot:nth-child(4) {
+		background: var(--color-ink);
+	}
+
+	/* ---------- Next → Experience: where the line ends ---------- */
+	.next {
+		display: inline-grid;
+		gap: var(--space-2xs);
+		justify-self: start;
+		margin-inline-start: var(--space-l);
+	}
+
+	.next__title {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3em;
+	}
+
+	.next :global(.next__arrow) {
+		font-size: var(--text-button);
+		transition: translate var(--duration-hover) var(--ease-out);
+	}
+
+	@media (hover: hover) {
+		.next:hover :global(.next__arrow) {
+			translate: 3px 0;
+		}
+	}
+
+	@media (width >= 900px) {
+		.next {
+			grid-column: 1;
+			grid-row: 2;
+		}
+
+		.tools {
+			grid-row: 1 / span 2;
+		}
+	}
+
+	/* Tablet: page edges of 64 px at least (this page's sections and header; the home keeps its own). */
+	@media (600px <= width < 1024px) {
+		:global(:root:has(main.projects)) {
+			--gutter: max(4rem, 7.8vw);
+		}
+	}
+
+	/* ---------- 1. The opening screen ---------- */
+	.intro {
+		display: grid;
+		align-items: center;
+		min-block-size: 100svh;
+		padding-block: calc(var(--nav-h) + var(--space-l)) var(--space-xl);
+	}
+
+	/* Splits: top-aligned columns, the second starting on the page grid's middle line (a 24 px gap). */
+	.intro__inner,
+	.close__inner {
+		display: grid;
+		gap: var(--space-xl) 1.5rem;
+		align-items: start;
+	}
+
+	.intro__text {
+		display: grid;
+		gap: var(--space-s);
+		justify-items: start;
+	}
+
+	.intro__title {
+		max-inline-size: 14ch;
+	}
+
+	.intro__fact {
+		max-inline-size: 34ch;
+		margin-block-end: var(--space-xs);
+	}
+
+	/* The index: a panel on sand, the pen line running down the marks with a lemon dot at each. */
+	.index {
+		--rail: 1.25rem;
+
+		padding: var(--space-l);
+		border-radius: var(--radius-card);
+		background: var(--color-sand);
+		list-style: none;
+	}
+
+	.index__item {
+		position: relative;
+		padding-inline-start: calc(var(--rail) + var(--space-s));
+		padding-block-end: var(--space-m);
+	}
+
+	.index__item:last-child {
+		padding-block-end: 0;
+	}
+
+	.index__item::before {
+		content: '';
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: calc(var(--rail) / 2 - var(--pen-line) / 2);
+		inline-size: var(--pen-line);
+		background: var(--color-ink);
+	}
+
+	.index__item:first-child::before {
+		inset-block-start: calc(-1 * var(--space-l));
+	}
+
+	.index__item:last-child::before {
+		inset-block-end: auto;
+		block-size: 1.25rem;
+	}
+
+	/* With the line drawn, it is the index's rail; without JavaScript the index keeps its own. */
+	.projects:global(.has-line) .index__item::before {
+		display: none;
+	}
+
+	.index__item :global(.index__dot) {
+		--dot-size: 0.75rem;
+
+		position: absolute;
+		inset-block-start: 1.25rem;
+		inset-inline-start: calc(var(--rail) / 2);
+		translate: -50% -50%;
+	}
+
+	.index__link {
+		display: grid;
+		grid-template-columns: 2.5rem 1fr;
+		gap: var(--space-s);
+		align-items: start;
+		border-radius: var(--radius-md);
+	}
+
+	.index__mark {
+		inline-size: 2.5rem;
+		block-size: 2.5rem;
+		border-radius: var(--radius-sm);
+		transition: translate var(--duration-hover) var(--ease-out);
+	}
+
+	.index__words {
+		display: grid;
+		gap: var(--space-3xs);
+	}
+
+	.index__name {
+		justify-self: start;
+		background: linear-gradient(currentcolor, currentcolor) no-repeat 0 100% / 0 var(--pen-line);
+		padding-block-end: 0.08em;
+		transition: background-size var(--duration-hover) var(--ease-out);
+	}
+
+	@media (hover: hover) {
+		.index__link:hover .index__name {
+			background-size: 100% var(--pen-line);
+		}
+
+		.index__link:hover .index__mark {
+			translate: 0 -2px;
+		}
+	}
+
+	@media (width >= 900px) {
+		.intro__inner,
+		.close__inner {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	/* Phone: names only, so the opening screen stays one screen. */
+	@media (width < 600px) {
+		.index__line {
+			display: none;
+		}
+
+		.index__item {
+			padding-block-end: var(--space-s);
+		}
+
+		.index__link {
+			align-items: center;
+		}
+	}
+
+	/* ---------- 2. The projects (photo-chapters; its own CSS does the rest) ---------- */
+
+	/* See the projects lands on the section's top: the header doesn't stick, so no room is kept for it. */
+	.chapters {
+		scroll-margin-top: calc(-1 * var(--header-height));
+	}
+
+	.chapters :global(.mo-ph__pic > img) {
+		object-position: top;
+	}
+
+	/* A hairline edge on the stage and the panel: this site's own screenshot is the page's paper too. */
+	.chapters :global(.mo-ph__stage),
+	.chapters :global(.mo-ph__pic) {
+		outline: 1px solid var(--color-line);
+		outline-offset: -1px;
+	}
+
+	.chapters :global(.mo-ph__panel) {
+		box-shadow:
+			0 0 0 1px var(--color-line),
+			var(--shadow-card);
+	}
+
+	.chapters :global(.mo-ph__ch h3) {
+		font-family: var(--font-serif);
+		font-size: var(--text-h3);
+		font-weight: var(--weight-regular);
+		letter-spacing: var(--tracking-heading);
+	}
+
+	/* ---------- 3. The close ---------- */
+	.close {
+		display: grid;
+		align-items: center;
+		min-block-size: 100svh;
+		padding-block: var(--space-xl);
+	}
+
+	/* Stacked on a tablet: four columns of tools, so the close stays one screen. */
+	@media (600px <= width < 900px) {
+		.tools {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	.close__text {
+		display: grid;
+		gap: var(--space-s);
+		justify-items: start;
+	}
+
+	.close__text .t-lead {
+		max-inline-size: 36ch;
+	}
+
+	.close__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-s);
+		margin-block-start: var(--space-xs);
+	}
+
+	/* The tools: a panel on sand of tiles, each a real icon beside its name. */
+	.tools {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--space-xs);
+		padding: var(--space-l);
+		border-radius: var(--radius-card);
+		background: var(--color-sand);
+		list-style: none;
+	}
+
+	.tools__item {
+		display: flex;
+		align-items: center;
+		gap: var(--space-xs);
+		padding: var(--space-2xs) var(--space-s);
+		border-radius: var(--radius-md);
+		background: var(--color-paper);
+		line-height: 1.25;
+	}
+
+	@media (width < 600px) {
+		.close {
+			padding-block: var(--space-l);
+		}
+
+		.close__inner {
+			row-gap: var(--space-l);
+		}
+
+		.tools {
+			gap: var(--space-2xs);
+			padding: var(--space-s);
+		}
+
+		.tools__item {
+			padding: 0.375rem var(--space-xs);
+		}
+
+		.close__actions {
+			flex-direction: column;
+			align-self: stretch;
+		}
+
+		.close__actions :global(.button) {
+			inline-size: 100%;
+		}
+
+		.close__text {
+			justify-items: stretch;
+		}
+	}
+
+	/* The opening screen's text enters once on load (not the index: a moving box would lift it above the line). */
+	@media (prefers-reduced-motion: no-preference) {
+		[data-enter] .intro__text {
+			animation: projects-enter var(--duration-draw) var(--ease-out) both;
+		}
+
+		@keyframes projects-enter {
+			from {
+				opacity: 0;
+				translate: 0 8px;
+			}
+		}
+	}
+</style>

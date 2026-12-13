@@ -1,0 +1,129 @@
+---
+/**
+ * The header on every page: wordmark, the three sections (inner pages only) and Email me.
+ * The current section gets a lemon dot under it; the others draw an ink underline on hover.
+ * It lies over the page's first screen (which keeps room for it), like the home's.
+ * Phone: the nav drops to its own row under the wordmark until the full-screen Menu is built.
+ */
+import Wordmark from './Wordmark.astro';
+import Button from './Button.astro';
+import Dot from './Dot.astro';
+import { email, sections, type SectionKey } from '../data/site';
+
+interface Props {
+	/** The section this page belongs to. Omit on the home, which shows no nav (its options are the nav). */
+	current?: SectionKey;
+	class?: string;
+}
+
+const { current, class: className } = Astro.props;
+---
+
+<header class:list={['site-header', 'nav', className]}>
+	<div class="site-header__inner wrap">
+		<Wordmark />
+		{current && (
+			<nav class="site-nav" aria-label="Sections">
+				{sections.map((s) => (
+					<a
+						class="site-nav__link"
+						href={s.href}
+						aria-current={s.key === current ? 'page' : undefined}
+					>
+						<span class="site-nav__label">{s.title}</span>
+						{s.key === current && <Dot class="site-nav__dot" size="6px" />}
+					</a>
+				))}
+			</nav>
+		)}
+		<div class="site-header__cta">
+			<Button href={`mailto:${email}`} size="compact">
+				Email me
+			</Button>
+		</div>
+	</div>
+</header>
+
+<style>
+	.site-header {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline: 0;
+		z-index: 3;
+	}
+
+	.site-header__inner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 var(--space-l);
+		padding-block-start: var(--space-m);
+	}
+
+	.site-header__cta {
+		margin-inline-start: auto;
+	}
+
+	.site-nav {
+		display: flex;
+		gap: var(--space-l);
+		margin-inline-start: auto;
+	}
+
+	/* With a nav, the nav takes the free space and the button follows it. */
+	.site-nav + .site-header__cta {
+		margin-inline-start: 0;
+	}
+
+	.site-nav__link {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		min-block-size: var(--control-height-compact);
+		color: var(--color-muted);
+		transition: color var(--duration-fast) var(--ease-out);
+	}
+
+	.site-nav__label {
+		background: linear-gradient(currentcolor, currentcolor) no-repeat 0 100% / 0 var(--pen-line);
+		padding-block-end: 0.15em;
+		transition: background-size var(--duration-hover) var(--ease-out);
+	}
+
+	.site-nav__link[aria-current='page'] {
+		color: var(--color-ink);
+	}
+
+	.site-nav__link :global(.site-nav__dot) {
+		position: absolute;
+		inset-block-end: 0;
+		inset-inline-start: 50%;
+		translate: -50% 0;
+		box-shadow: none;
+	}
+
+	@media (hover: hover) {
+		.site-nav__link:hover {
+			color: var(--color-ink);
+		}
+
+		.site-nav__link:not([aria-current='page']):hover .site-nav__label {
+			background-size: 100% var(--pen-line);
+		}
+	}
+
+	/* Phone: wordmark and Email me on the first row, the sections on their own row below. */
+	@media (width < 600px) {
+		.site-nav {
+			order: 3;
+			flex-basis: 100%;
+			gap: var(--space-m);
+			margin-inline-start: 0;
+			margin-block-start: var(--space-2xs);
+		}
+
+		.site-nav + .site-header__cta {
+			margin-inline-start: auto;
+		}
+	}
+</style>

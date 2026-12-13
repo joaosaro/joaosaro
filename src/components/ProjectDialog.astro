@@ -1,0 +1,383 @@
+---
+/**
+ * The project dialog (boards "Projects — <name> dialog", "Projects — Kintrae sheet (mobile)").
+ * A native <dialog>; ProjectsView opens it as a modal and gives it its URL (/projects/<slug>).
+ * `open` renders it already open, for /projects/<slug> loaded directly or without JavaScript; the
+ * close button is a link back to /projects so it still works then.
+ *
+ *   desktop (≥ 1024)   two columns: name, lead, buttons | "How it's built" (the picture is on the page)
+ *   tablet             one centred column, ~640 wide, scrolls
+ *   phone (< 600)      a full-screen sheet with a sticky bar (mark, meta, close)
+ */
+import CloseIcon from '../assets/icons/close.svg';
+import Button from './Button.astro';
+import Dot from './Dot.astro';
+import ToolIcon from './ToolIcon.astro';
+import type { Project } from '../data/projects';
+
+interface Props {
+	project: Project;
+	number: number;
+	open?: boolean;
+}
+
+const { project, number, open = false } = Astro.props;
+const id = `project-${project.slug}`;
+const num = String(number).padStart(2, '0');
+---
+
+<dialog
+	class="pd"
+	id={id}
+	data-project={project.slug}
+	data-title={`${project.name} — Projects — João Saro`}
+	aria-labelledby={`${id}-title`}
+	open={open}
+>
+	<div class="pd__body">
+		<div class="pd__meta">
+			<img class="pd__mark" src={project.mark.src} alt="" width="32" height="32" />
+			<p class="t-label">
+				Project {num} · {project.type} · {project.year}
+			</p>
+		</div>
+
+		<a class="pd__close" href="/projects" data-close aria-label={`Close ${project.name}`}>
+			<CloseIcon class="pd__close-icon" aria-hidden="true" focusable="false" />
+		</a>
+
+		<div class="pd__main">
+			<h2 id={`${id}-title`} class="pd__name t-h1" tabindex="-1" data-focus>
+				{project.name}
+			</h2>
+			<p class="pd__lead t-lead">{project.lead}</p>
+			<div class="pd__actions">
+				{project.url && (
+					<Button href={project.url.href} arrow="external">
+						{project.url.label ? `Visit ${project.url.label}` : 'Visit the website'}
+					</Button>
+				)}
+				{project.code && (
+					<Button href={project.code} variant={project.url ? 'outline' : 'solid'} arrow="external">
+						See the code
+					</Button>
+				)}
+			</div>
+		</div>
+
+		<section class="pd__stack" aria-labelledby={`${id}-stack`}>
+			<h3 id={`${id}-stack`} class="t-label">
+				How it's built
+			</h3>
+			<ol class="pd__tools">
+				{project.stack.map((tool) => (
+					<li class="pd__tool">
+						<Dot class="pd__dot" />
+						<ToolIcon icon={tool.icon} />
+						<p class="pd__category t-label">{tool.category}</p>
+						<h4 class="pd__tool-name t-h4">{tool.name}</h4>
+						<p class="pd__tool-line t-muted">{tool.line}</p>
+					</li>
+				))}
+			</ol>
+			{project.also.length > 0 && <p class="pd__also t-label">Also: {project.also.join(' · ')}</p>}
+		</section>
+	</div>
+</dialog>
+
+<style>
+	/* ---------- The dialog box ---------- */
+	.pd {
+		inline-size: min(100% - 2 * var(--gutter), 40rem);
+		max-inline-size: none;
+		max-block-size: calc(100svh - 2 * var(--space-l));
+		margin: auto;
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-card);
+		background: var(--color-paper);
+		color: var(--color-ink);
+		box-shadow: var(--shadow-dialog);
+		overscroll-behavior: contain;
+	}
+
+	.pd::backdrop {
+		background: var(--color-scrim);
+	}
+
+	/* Rendered open without JavaScript: not modal, so it draws its own scrim and covers the page. */
+	.pd[open]:not(:modal) {
+		position: fixed;
+		inset: 0;
+		z-index: 50;
+		overflow: auto;
+		box-shadow:
+			0 0 0 100vmax var(--color-scrim),
+			var(--shadow-dialog);
+	}
+
+	:global(html:has(.pd[open])) {
+		overflow: hidden;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.pd[open] {
+			animation: pd-in var(--duration-hover) var(--ease-out);
+		}
+
+		.pd[open]::backdrop {
+			animation: pd-fade var(--duration-hover) var(--ease-out);
+		}
+
+		@keyframes pd-in {
+			from {
+				opacity: 0;
+				translate: 0 12px;
+			}
+		}
+
+		@keyframes pd-fade {
+			from {
+				opacity: 0;
+			}
+		}
+	}
+
+	/* ---------- Layout: one column (tablet, phone) ---------- */
+	.pd__body {
+		display: grid;
+		grid-template:
+			'meta close' auto
+			'main main' auto
+			'stack stack' auto / 1fr auto;
+		gap: var(--space-l) var(--space-s);
+		padding: var(--space-l);
+	}
+
+	.pd__meta {
+		grid-area: meta;
+		display: flex;
+		align-items: center;
+		gap: var(--space-xs);
+	}
+
+	.pd__mark {
+		inline-size: 2rem;
+		block-size: 2rem;
+		border-radius: var(--radius-sm);
+	}
+
+	.pd__close {
+		grid-area: close;
+		display: grid;
+		place-items: center;
+		inline-size: var(--control-height-compact);
+		block-size: var(--control-height-compact);
+		border-radius: 50%;
+		box-shadow: inset 0 0 0 1.5px var(--color-ink);
+		transition:
+			background-color var(--duration-fast) var(--ease-out),
+			translate var(--duration-hover) var(--ease-out);
+	}
+
+	.pd__close-icon {
+		inline-size: 0.875rem;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+	}
+
+	@media (hover: hover) {
+		.pd__close:hover {
+			translate: 0 -1px;
+			background: var(--color-sand);
+		}
+	}
+
+	.pd__close:active {
+		translate: 0 0;
+	}
+
+	.pd__main {
+		grid-area: main;
+		display: grid;
+		gap: var(--space-s);
+		align-content: start;
+	}
+
+	.pd__lead {
+		max-inline-size: 34ch;
+	}
+
+	.pd__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-s);
+		margin-block-start: var(--space-xs);
+	}
+
+	/* ---------- How it's built: the pen line runs down the stack, a lemon dot per tool ---------- */
+	.pd__stack {
+		grid-area: stack;
+		display: grid;
+		gap: var(--space-m);
+		align-content: start;
+	}
+
+	.pd__tools {
+		--rail: 1.25rem;
+		--dot-top: calc(
+			var(--text-label) * var(--leading-label) + var(--space-3xs) + var(--text-h4) *
+				var(--leading-heading) / 2
+		);
+
+		padding: 0;
+		list-style: none;
+	}
+
+	.pd__tool {
+		position: relative;
+		display: grid;
+		grid-template-columns: var(--rail) 1.75rem 1fr;
+		grid-template-areas:
+			'rail . category'
+			'rail icon name'
+			'rail . line';
+		gap: var(--space-3xs) var(--space-xs);
+		padding-block-end: var(--space-m);
+	}
+
+	/* The line: through every tool, in from above the first, ending at the last dot. */
+	.pd__tool::before {
+		content: '';
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: calc(var(--rail) / 2 - var(--pen-line) / 2);
+		inline-size: var(--pen-line);
+		background: var(--color-ink);
+	}
+
+	.pd__tool:first-child::before {
+		inset-block-start: calc(-1 * var(--space-m));
+	}
+
+	.pd__tool:last-child {
+		padding-block-end: 0;
+	}
+
+	.pd__tool:last-child::before {
+		inset-block-end: auto;
+		block-size: var(--dot-top);
+	}
+
+	.pd__tool :global(.pd__dot) {
+		position: absolute;
+		inset-block-start: var(--dot-top);
+		inset-inline-start: calc(var(--rail) / 2);
+		translate: -50% -50%;
+		--dot-size: 0.75rem;
+	}
+
+	.pd__tool :global(.tool-icon) {
+		grid-area: icon;
+		align-self: center;
+	}
+
+	.pd__category {
+		grid-area: category;
+	}
+
+	.pd__tool-name {
+		grid-area: name;
+	}
+
+	.pd__tool-line {
+		grid-area: line;
+		font-size: var(--text-small);
+	}
+
+	.pd__also {
+		padding-block-start: var(--space-s);
+		border-block-start: 1px solid var(--color-line);
+		color: var(--color-ink);
+	}
+
+	/* ---------- Desktop: two columns ---------- */
+	@media (width >= 1024px) {
+		.pd {
+			inline-size: min(100% - 2 * var(--gutter), 65rem);
+			max-block-size: calc(100svh - 2 * var(--space-xl));
+		}
+
+		.pd__body {
+			position: relative;
+			grid-template:
+				'meta stack' auto
+				'main stack' 1fr / minmax(0, 26rem) minmax(0, 1fr);
+			gap: var(--space-m) var(--space-xl);
+			padding: var(--space-xl) calc(var(--space-xl) + var(--control-height-compact)) var(--space-xl)
+				var(--space-xl);
+		}
+
+		.pd__close {
+			position: absolute;
+			inset-block-start: var(--space-m);
+			inset-inline-end: var(--space-m);
+		}
+
+		.pd__stack {
+			padding-block-start: calc(2rem / 2 - var(--text-label) * var(--leading-label) / 2);
+		}
+	}
+
+	/* ---------- Phone: a full-screen sheet with a sticky bar ---------- */
+	@media (width < 600px) {
+		.pd {
+			inline-size: 100%;
+			block-size: 100%;
+			max-block-size: none;
+			border-radius: 0;
+		}
+
+		.pd[open]:not(:modal) {
+			box-shadow: none;
+		}
+
+		.pd__body {
+			padding: 0 var(--gutter) var(--space-xl);
+			row-gap: var(--space-m);
+			overflow-x: clip;
+		}
+
+		/* The bar: a paper strip across the sheet behind the mark, meta and close, all sticky. */
+		.pd__body::before {
+			content: '';
+			grid-row: 1;
+			grid-column: 1 / -1;
+			margin-inline: calc(-1 * var(--gutter));
+			background: var(--color-paper);
+			box-shadow: 0 1px 0 var(--color-line);
+		}
+
+		.pd__body::before,
+		.pd__meta,
+		.pd__close {
+			position: sticky;
+			inset-block-start: 0;
+			z-index: 1;
+		}
+
+		.pd__close {
+			margin-block: var(--space-2xs);
+		}
+
+		.pd__actions {
+			flex-direction: column;
+		}
+
+		.pd__actions :global(.button) {
+			inline-size: 100%;
+		}
+	}
+</style>
