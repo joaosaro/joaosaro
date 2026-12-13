@@ -285,8 +285,11 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
 
 ## Copy (current)
 
-- Options: Projects — "Design systems, product UI, side projects" · Experience — "Business grad to
-  front-end · full CV" · Contact — "Email, GitHub, LinkedIn".
+- Options (Dec 13, under the no-role-label rule in decision 2 of the design-taste review): Projects —
+  "Products I've helped build, and side projects" · Experience — "From business school to software ·
+  full CV" · Contact — "Email, GitHub, LinkedIn".
+- Meta description: "João Saro helps product teams build things people like to use. Projects,
+  experience and contact."
 - Placeholders still to replace with João's real info: email (`hello@joaosaro.com` was invented),
   current role/company, recent projects (v1 used the 2017 list: Cobalt Design System/Talkdesk,
   JiTT.travel, Provérbios Disléxicos, Staro Webkit; Ceira Rock Fest, Ceira Move, Luso Ténis).
