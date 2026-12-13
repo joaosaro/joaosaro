@@ -3,7 +3,7 @@ import Arrow from './Arrow.astro';
 
 /**
  * Pill button in mono. Solid (ink) is the one main action on a screen; outline is secondary.
- * Hover: steps up 1px, arrow slides 3px. Pressed: back down, a shade darker.
+ * Hover: steps up 1px, the pen mark slides 3px. Pressed: back down, a shade darker.
  */
 interface Props {
 	variant?: 'solid' | 'outline';
@@ -72,11 +72,14 @@ const external = arrow === 'external';
 		color: var(--color-paper);
 	}
 
-	.button--solid :global(.button__arrow) {
+	/* Pen mark: the stroke in the label's colour, the dot lemon. Chevrons on ink stay lemon. */
+	.button--solid :global(.arrow--chevron) {
 		color: var(--color-lemon);
 	}
 
 	.button--outline {
+		--arrow-ring: var(--color-ink); /* lemon dot needs an ink ring on paper, like the option dots */
+
 		background: transparent;
 		color: var(--color-ink);
 		box-shadow: inset 0 0 0 1.5px var(--color-ink);
