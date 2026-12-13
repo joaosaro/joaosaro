@@ -1,0 +1,27 @@
+[
+	{
+		"check": "spill",
+		"target": "svg.art__lines",
+		"reason": "The three option lines grow out of the portrait's stroke tips and run left to their dots by design (README, The hero): they must leave the face's box."
+	},
+	{
+		"check": "overlap-text",
+		"target": "svg.struck__pen",
+		"reason": "Each old job title is crossed out with its own hand-drawn pen strike on purpose (README decision 7): the strike lies over the word by design."
+	},
+	{
+		"check": "cta",
+		"target": "section.hero",
+		"reason": "Design decision 8: one main action on the screen, the header's Email me pill; the hero's links are the three options. A second button was ruled out."
+	},
+	{
+		"check": "copy-headline",
+		"target": "h1#intro-title",
+		"reason": "The h1 is João's own approved wording (README decision 6); the fact line under it names the work, added in the design-taste review (Dec 12)."
+	},
+	{
+		"check": "container-edges",
+		"target": "a.skip-link",
+		"reason": "The skip link comes from the shared Base layout on main, sits fixed and off-screen until focused, and must be the first thing Tab reaches."
+	}
+]
