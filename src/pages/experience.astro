@@ -1,0 +1,512 @@
+---
+/**
+ * /experience. Penpot boards "Experience — Desktop" / "Experience — Mobile" (design/README.md, decision 18).
+ * The home's Experience line carries on: in from the left edge under the heading, down as the
+ * timeline (a lemon dot per step) and on to a dot at Next → Contact.
+ * Wide (≥ 1024): phase labels left of the line, the steps right of it, and a sticky column with the
+ * CV and the short facts. Narrow: the line in the margin, the phase above each title, and the column
+ * stacked after the steps, indented so the line runs past it down to Next.
+ * The script measures the laid-out page and draws the line, again on resize; without JavaScript each
+ * step keeps its own short rail.
+ */
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Button from '../components/Button.astro';
+import Dot from '../components/Dot.astro';
+import Arrow from '../components/Arrow.astro';
+import { cv, facts, steps } from '../data/experience';
+---
+
+<Base
+	title="Experience — João Saro"
+	description="João Saro's path from business school to software: the teams, the products and the full CV."
+	pageType="service"
+>
+	<SiteHeader current="experience" />
+
+	<main id="main" class="experience">
+		<svg class="pen-path" aria-hidden="true">
+			<path></path>
+			<circle r="6"></circle>
+		</svg>
+
+		<section class="intro wrap" aria-labelledby="experience-title" data-enter>
+			<p class="t-label">02 — Experience</p>
+			<h1 id="experience-title" class="intro__title t-h1">
+				From business school to software, one product at a time.
+			</h1>
+		</section>
+
+		<div class="cv wrap">
+			<section class="steps" aria-labelledby="steps-title">
+				<h2 id="steps-title" class="visually-hidden">
+					The path so far
+				</h2>
+				<ol class="steps__list">
+					{steps.map((step) => (
+						<li class="step">
+							<p class="step__when">
+								<span class="step__phase t-label">{step.phase}</span>
+								<span class="step__dates t-label">{step.dates}</span>
+							</p>
+							<Dot class="step__dot" />
+							<h3 class="step__title t-h3">{step.title}</h3>
+							<div class="step__more">
+								<p class="t-sub">{step.place}</p>
+								<p class="step__line t-body t-muted">{step.line}</p>
+								{step.parts && (
+									<ul class="step__parts">
+										{step.parts.map((part) => (
+											<li class="step__part">
+												<h4 class="step__part-name t-sub">{part.name}</h4>
+												<p class="t-small t-muted">{part.line}</p>
+											</li>
+										))}
+									</ul>
+								)}
+							</div>
+						</li>
+					))}
+				</ol>
+			</section>
+
+			<aside class="facts" aria-label="The CV in short">
+				<div class="facts__cv">
+					<Button href={cv.href} variant="outline" arrow="down" download>
+						Download the CV
+					</Button>
+					<p class="t-label">{cv.meta}</p>
+				</div>
+				<dl class="facts__list">
+					{facts.map((fact) => (
+						<div class="facts__item">
+							<dt class="t-label">{fact.label}</dt>
+							{fact.lines.map((line) => (
+								<dd class="t-body">{line}</dd>
+							))}
+						</div>
+					))}
+				</dl>
+			</aside>
+
+			<a class="next" href="/contact">
+				<span class="t-label">Next</span>
+				<span class="next__title t-h1">
+					Contact <Arrow class="next__arrow" />
+				</span>
+			</a>
+		</div>
+	</main>
+</Base>
+
+<script>
+	const main = document.querySelector<HTMLElement>('main.experience');
+	const svg = main?.querySelector<SVGSVGElement>('.pen-path');
+
+	function drawLine() {
+		const path = svg?.querySelector('path');
+		const circle = svg?.querySelector('circle');
+		const firstDot = main?.querySelector('.step__dot');
+		const next = main?.querySelector('.next__title');
+
+		if (!main || !svg || !path || !circle || !firstDot || !next) {
+			return;
+		}
+
+		const box = main.getBoundingClientRect();
+		const at = (el: Element) => {
+			const r = el.getBoundingClientRect();
+
+			return {
+				left: r.left - box.left,
+				cx: r.left + r.width / 2 - box.left,
+				cy: r.top + r.height / 2 - box.top,
+			};
+		};
+
+		const d = at(firstDot);
+		const rx = d.cx; // the rail
+		const wide = rx > 120;
+		const n = at(next);
+		const ny = n.cy;
+		const nx = wide ? n.left - 28 : rx; // wide: the line turns into Next; narrow: Next sits on the rail
+		const y0 = d.cy - (wide ? 112 : 86);
+		const r = Math.min(32, nx - rx);
+		const parts = [
+			// In from the left edge, easing down into the rail.
+			`M-2,${y0}`,
+			`C${rx * 0.75},${y0 + 2} ${rx},${y0 + 30} ${rx},${y0 + (wide ? 80 : 50)}`,
+		];
+
+		if (r > 0) {
+			parts.push(
+				`L${rx},${ny - r}`,
+				`C${rx},${ny - 8} ${rx + 10},${ny} ${rx + r},${ny}`,
+				`L${nx},${ny}`,
+			);
+		} else {
+			parts.push(`L${rx},${ny}`);
+		}
+
+		// A step's sub-sections branch off the rail: out to their own short line, a dot at each name.
+		for (const list of main.querySelectorAll('.step__parts')) {
+			const names = list.querySelectorAll('.step__part-name');
+			const first = names[0];
+			const last = names[names.length - 1];
+
+			if (!first || !last) {
+				continue;
+			}
+
+			const bx = at(list).left;
+			const top = list.getBoundingClientRect().top - box.top;
+			const fy = at(first).cy;
+
+			parts.push(
+				`M${rx},${top - 30}`,
+				`C${rx},${top - 8} ${bx},${top - 14} ${bx},${fy}`,
+				`L${bx},${at(last).cy}`,
+			);
+		}
+
+		svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+		path.setAttribute('d', parts.join(' '));
+		circle.setAttribute('cx', String(nx));
+		circle.setAttribute('cy', String(ny));
+		circle.setAttribute('r', wide ? '6' : '5');
+		main.classList.add('has-line');
+	}
+
+	if (main) {
+		new ResizeObserver(drawLine).observe(main);
+		void document.fonts.ready.then(drawLine);
+	}
+</script>
+
+<style>
+	.experience {
+		--phase-w: 0rem; /* narrow: the phase sits above the title */
+		--rail-w: 2rem; /* the line runs down the middle of the first half: 8 px in from the edge */
+		--rail-x: 0.5rem;
+
+		position: relative;
+		overflow-x: clip;
+		padding-block-end: var(--section-space);
+	}
+
+	/* ---------- The pen line ---------- */
+	.pen-path {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		max-inline-size: none;
+		overflow: visible;
+		pointer-events: none;
+	}
+
+	.pen-path path {
+		fill: none;
+		stroke: var(--color-ink);
+		stroke-width: var(--pen-line);
+		stroke-linecap: round;
+	}
+
+	.pen-path circle {
+		fill: var(--color-lemon);
+		stroke: var(--color-ink);
+		stroke-width: var(--pen-dot-stroke);
+	}
+
+	.experience:not(:global(.has-line)) .pen-path circle {
+		display: none;
+	}
+
+	/* ---------- The heading ---------- */
+	.intro {
+		display: grid;
+		gap: var(--space-s);
+		padding-block: calc(var(--nav-h) + var(--space-xl)) calc(var(--space-xl) * 2);
+	}
+
+	.intro__title {
+		max-inline-size: 20em; /* two lines at 1440, as on the board (960 px) */
+	}
+
+	/* ---------- The steps and the column ---------- */
+	.cv {
+		display: grid;
+		grid-template-areas:
+			'steps'
+			'facts'
+			'next';
+		gap: var(--space-xl);
+	}
+
+	.steps {
+		grid-area: steps;
+	}
+
+	.steps__list {
+		display: grid;
+		gap: var(--space-xl);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* Narrow: dot | phase, then the title and the rest under the phase. */
+	.step {
+		position: relative;
+		display: grid;
+		grid-template-columns: var(--rail-w) minmax(0, 1fr);
+		grid-template-areas:
+			'dot phase'
+			'. title'
+			'. more';
+		align-items: center;
+		row-gap: var(--space-3xs);
+	}
+
+	/* Narrow: the phase and its years on one line. */
+	.step__when {
+		grid-area: phase;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-xs);
+	}
+
+	.step__phase {
+		color: var(--color-ink);
+	}
+
+	.step :global(.step__dot) {
+		--dot-size: 0.75rem;
+
+		position: relative; /* over the drawn line */
+		grid-area: dot;
+		justify-self: start;
+		margin-inline-start: calc(var(--rail-x) - var(--dot-size) / 2);
+	}
+
+	.step__title {
+		grid-area: title;
+	}
+
+	.step__more {
+		grid-area: more;
+		display: grid;
+		gap: var(--space-2xs);
+		margin-block-start: var(--space-3xs);
+	}
+
+	.step__line {
+		max-inline-size: 52ch;
+	}
+
+	/* Sub-sections (Pipedrive): a branch off the rail (drawn by the script) down their left edge, a
+	   small ink dot at each name. Without JavaScript the branch is a plain line. */
+	.step__parts {
+		--branch-pad: 1.5rem;
+
+		display: grid;
+		gap: var(--space-s);
+		margin: var(--space-l) 0 0 -0.625rem;
+		padding: 0 0 0 var(--branch-pad);
+		border-inline-start: var(--pen-line) solid var(--color-ink);
+		list-style: none;
+	}
+
+	.experience:global(.has-line) .step__parts {
+		border-inline-start-color: transparent;
+	}
+
+	.step__part {
+		position: relative;
+		display: grid;
+		gap: 0.125rem;
+	}
+
+	.step__part::before {
+		content: '';
+		position: absolute;
+		inset-block-start: calc(
+			var(--text-lead) * var(--leading-heading) / 2
+		); /* the name's first line */
+
+		inset-inline-start: calc(-1 * var(--branch-pad) - var(--pen-line) / 2);
+		inline-size: 0.5rem;
+		block-size: 0.5rem;
+		border-radius: 50%;
+		background: var(--color-ink);
+		translate: -50% -50%;
+	}
+
+	.step__part-name {
+		font-size: var(--text-lead);
+	}
+
+	/* Without JavaScript, each step keeps its own rail through its dot and down to the next. */
+	.step::before {
+		content: '';
+		position: absolute;
+		inset-block: 0 calc(-1 * var(--space-xl));
+		inset-inline-start: calc(var(--phase-w) + var(--rail-x) - var(--pen-line) / 2);
+		inline-size: var(--pen-line);
+		background: var(--color-ink);
+	}
+
+	.step:last-child::before {
+		inset-block-end: 0;
+	}
+
+	.experience:global(.has-line) .step::before {
+		display: none;
+	}
+
+	/* The column: the CV, then the facts, split by a rule. */
+	.facts {
+		grid-area: facts;
+		display: grid;
+		gap: var(--space-l);
+		align-content: start;
+		padding-inline-start: var(--rail-w);
+	}
+
+	.facts__cv {
+		display: grid;
+		gap: var(--space-xs);
+		justify-items: start;
+		padding-block-end: var(--space-l);
+		border-block-end: 1px solid var(--color-line);
+	}
+
+	.facts__list {
+		display: grid;
+		gap: var(--space-m);
+	}
+
+	.facts__item {
+		display: grid;
+		gap: var(--space-3xs);
+	}
+
+	.facts__item dt {
+		margin-block-end: var(--space-3xs);
+	}
+
+	/* ---------- Next → Contact: where the line ends ---------- */
+	.next {
+		grid-area: next;
+		display: inline-grid;
+		gap: var(--space-2xs);
+		justify-self: start;
+		margin-block-start: var(--space-l);
+		margin-inline-start: var(--rail-w);
+	}
+
+	.next__title {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3em;
+	}
+
+	.next :global(.next__arrow) {
+		font-size: var(--text-button);
+		transition: translate var(--duration-hover) var(--ease-out);
+	}
+
+	@media (hover: hover) {
+		.next:hover :global(.next__arrow) {
+			translate: 3px 0;
+		}
+	}
+
+	/* Phone: the CV button full width. */
+	@media (width < 600px) {
+		.facts__cv {
+			justify-items: stretch;
+		}
+	}
+
+	/* Tablet: page edges of 64 px at least, like /projects; the steps keep a readable measure. */
+	@media (600px <= width < 1024px) {
+		:global(:root:has(main.experience)) {
+			--gutter: max(4rem, 7.8vw);
+		}
+
+		.cv {
+			max-inline-size: 44rem;
+			margin-inline-start: var(--gutter);
+		}
+	}
+
+	/* Wide: phase | line | step, and the column beside them, sticky so it doesn't leave the lower half empty. */
+	@media (width >= 1024px) {
+		.experience {
+			--phase-w: clamp(5.5rem, 9vw, 8.125rem); /* 130 at 1440 */
+			--rail-w: clamp(3.5rem, 7vw, 6.25rem); /* 100: the line 50 px past the phases (x 300) */
+			--rail-x: calc(var(--rail-w) / 2);
+		}
+
+		.cv {
+			grid-template-columns: minmax(0, 1fr) clamp(15rem, 24vw, 21.25rem);
+			grid-template-areas:
+				'steps facts'
+				'next facts';
+			column-gap: clamp(2rem, 7.5vw, 6.875rem);
+		}
+
+		.step {
+			grid-template-columns: var(--phase-w) var(--rail-w) minmax(0, 1fr);
+			grid-template-areas:
+				'phase dot title'
+				'dates . more';
+		}
+
+		/* Wide: the phase beside the dot, its years under it, level with the place. */
+		.step__when {
+			display: contents;
+		}
+
+		.step__phase,
+		.step__dates {
+			text-align: end;
+		}
+
+		.step__phase {
+			grid-area: phase;
+		}
+
+		.step__dates {
+			grid-area: dates;
+			align-self: start;
+			margin-block-start: calc(var(--space-3xs) + 0.2em);
+		}
+
+		.facts {
+			position: sticky;
+			inset-block-start: var(--space-xl);
+			padding-inline-start: 0;
+		}
+
+		.next {
+			margin-block-start: calc(var(--space-xl) * 2);
+			margin-inline-start: calc(var(--phase-w) + var(--rail-w) + 4rem);
+		}
+	}
+
+	/* The heading enters once on load. */
+	@media (prefers-reduced-motion: no-preference) {
+		[data-enter] {
+			animation: experience-enter var(--duration-draw) var(--ease-out) both;
+		}
+
+		@keyframes experience-enter {
+			from {
+				opacity: 0;
+				translate: 0 8px;
+			}
+		}
+	}
+</style>

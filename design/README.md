@@ -24,8 +24,9 @@ this folder holds the assets, tokens and generators the Astro site will use.
 - **Homepage hero: built** (Dec 13) in `src/pages/index.astro`: desktop, portrait (phone and tablet) and
   short landscape, see "Hero across screen sizes".
 - **Projects page and project dialog: built** (Dec 13) in `src/pages/projects/` with João's real projects
-  (Kintrae, AtlasGuess, A Bunch of Dados, this site); see "Projects page (built)". Experience, Contact
-  and the phone Menu: not built yet.
+  (Kintrae, AtlasGuess, A Bunch of Dados, this site); see "Projects page (built)".
+- **Experience page: built** (Dec 13) in `src/pages/experience.astro`, data in `src/data/experience.ts`;
+  see decision 18; content from the CV. Contact and the phone Menu: not built yet.
 
 ## Brief
 
@@ -345,6 +346,27 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     back works, and nothing breaks without JavaScript. Not chosen: separate detail pages (drops the
     overlay design) and a client-side router (weight for four dialogs). Project data lives in a typed
     module, not a content collection: it imports pictures and icon objects, which a TS file does directly.
+18. **Experience review before the build (Dec 13)**: design-taste check of `Experience — Desktop` and
+    `— Mobile`. The structure stays (timeline from the pen line, phases, CV column). Changed in Penpot:
+    (a) the copy named roles (h1 "…to front-end…", titles "Product engineer", "Front-end engineer",
+    "Front-end developer"), which breaks the no-role-label rule, so each title now says **what the work was**
+    (João's pick over company-as-title or keeping job titles) and the h1 says "software", like the home option;
+    (b) phone: the timeline ran out after the last role and "Next" had its own stub, so it is now **one line**
+    in the margin down to the Next dot, with the side info (CV, works with, speaks, based in) indented to
+    the role column so the line passes it; Next lined up on that column too. Left for the build: the
+    desktop right column goes **sticky** (it ends at y≈920 on a 1640 page), and roles are spaced by
+    content (a fixed gap), not every 180 px, so a one-line entry doesn't leave a bigger hole. The old
+    previews were stale (sans body, uppercase labels) and were re-exported.
+    **Years added (Dec 13, João):** each step's phase stays as the punchline and its years go under
+    it, level with the place (phone: on the phase's line, "Now  2021 – now"). Years only; the CV has
+    the months. This replaces the Dec 12 "phases instead of exact years" rule for this page.
+    **Pipedrive sub-sections (Dec 13, João):** Pipedrive gets four sub-sections (Nova and the desktop app,
+    front-end guidelines, leading projects, core CRM features). Chosen: a **branch off the line**: the
+    script draws a short branch from the rail down their left edge, a small ink dot at each name (Penpot
+    board "Experience — Pipedrive sub-sections (branch off the line)"). It keeps "everything drawn is one
+    pen" and reads as part of the timeline. Rejected: a grey bar down the left (a generic blockquote), a
+    short pen stroke with a lemon dot over each (too many lemon dots competing with the timeline's), a
+    sand panel 2 × 2 (a box inside the step), ruled rows, a plain list and a numbered 2 × 2 grid.
 
 
 ## Copy (current)
@@ -356,6 +378,14 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
   experience and contact."
 - Projects page: heading "Side projects I've been building lately."; the fact line, index lines, leads and
   tool lines are in `src/data/projects.ts` (drafted, to be edited by João).
+- Experience page (Dec 13): h1 "From business school to software, one product at a time." The steps, the
+  facts and the CV link live in `src/data/experience.ts`, written from João's CV (`public/joao-saro-cv.pdf`,
+  served at `/joao-saro-cv.pdf`) and João's review: Now — a sales CRM at Pipedrive, with four
+  sub-sections (Nova and the desktop app, front-end guidelines, leading projects, core CRM features) ·
+  Before — Cobalt at Talkdesk · Earlier — contractor at OutSystems (Hi Interactive) · The switch — iClio /
+  JiTT.travel · Before tech — freelance, a family company, then F3M in Maputo · Studies — management at
+  the University of Coimbra. Six steps, so the page now runs one step past the Penpot
+  boards (five), which still show the earlier draft.
 - Placeholders still to replace with João's real info: email (`hello@joaosaro.com` was invented,
   now in `src/data/site.ts`), current role/company.
 
@@ -400,8 +430,9 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
 2. Decide what to do with the open design-taste gate findings on `/projects` (see "Projects page (built)").
 3. Draw the iPad-portrait inner pages if the rules above need checking.
 4. Build in Astro (this repo). **Done:** foundations (decision 14: tokens, base styles, layout, Wordmark,
-   Button, Arrow, Dot, `/lab`) and the homepage hero. **Done:** `/projects` and the project dialog. Next:
-   `/experience` and `/contact` (linked from the hero and the header, 404 until then), the phone Menu and
+   Button, Arrow, Dot, `/lab`) and the homepage hero. **Done:** `/projects` and the project dialog. **Done:** `/experience`
+   (content from the CV in `public/joao-saro-cv.pdf`). Next:
+   `/contact` (linked from the hero and the header, 404 until then), the phone Menu and
    the home → page view transition; then run the design-taste gate on each built page.
 5. The hero's open items: the drawn-on-load motion (above), the real email address.
 
