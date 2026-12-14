@@ -1,6 +1,7 @@
 ---
 /**
- * The header on every page: wordmark, the three sections (inner pages only) and Email me.
+ * The header on every page: wordmark, the three sections (inner pages only) and Let's talk, which
+ * leads to /contact (left out there: the page is already where it goes).
  * The current section gets a lemon dot under it; the others draw an ink underline on hover.
  * It lies over the page's first screen (which keeps room for it), like the home's.
  * Phone: the nav drops to its own row under the wordmark until the full-screen Menu is built.
@@ -8,7 +9,7 @@
 import Wordmark from './Wordmark.astro';
 import Button from './Button.astro';
 import Dot from './Dot.astro';
-import { email, sections, type SectionKey } from '../data/site';
+import { sections, type SectionKey } from '../data/site';
 
 interface Props {
 	/** The section this page belongs to. Omit on the home, which shows no nav (its options are the nav). */
@@ -36,11 +37,13 @@ const { current, class: className } = Astro.props;
 				))}
 			</nav>
 		)}
-		<div class="site-header__cta">
-			<Button href={`mailto:${email}`} size="compact">
-				Email me
-			</Button>
-		</div>
+		{current !== 'contact' && (
+			<div class="site-header__cta">
+				<Button href="/contact" size="compact">
+					Let's talk
+				</Button>
+			</div>
+		)}
 	</div>
 </header>
 
@@ -112,7 +115,7 @@ const { current, class: className } = Astro.props;
 		}
 	}
 
-	/* Phone: wordmark and Email me on the first row, the sections on their own row below. */
+	/* Phone: wordmark and Let's talk on the first row, the sections on their own row below. */
 	@media (width < 600px) {
 		.site-nav {
 			order: 3;

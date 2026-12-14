@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import { email } from '../data/site';
 import strokes from '../assets/option-strokes.json';
 
 /*
@@ -176,7 +175,7 @@ function penLine(seed: number) {
 
 			<!-- Phone only: the one action leaves the header for the thumb's reach, full width, after the menu. -->
 			<div class="hero__cta">
-				<Button href={`mailto:${email}`}>Email me</Button>
+				<Button href="/contact">Let's talk</Button>
 			</div>
 		</section>
 	</main>
@@ -360,7 +359,7 @@ function penLine(seed: number) {
 		.art {
 			/*
 			 * Anchored by its left edge where the full-size art starts (36.6 % in), so when the height
-			 * limits it, it shrinks towards the options, not into the header's Email me at top right.
+			 * limits it, it shrinks towards the options, not into the header's Let's talk at top right.
 			 * At full size its right edge lands on the gutter.
 			 */
 			position: absolute;
@@ -630,7 +629,7 @@ function penLine(seed: number) {
 		}
 	}
 
-	/* Phone held upright: Email me leaves the header for a full-width button after the menu. */
+	/* Phone held upright: Let's talk leaves the header for a full-width button after the menu. */
 	@media (orientation: portrait) and (width < 600px) {
 		.hero {
 			--portrait-share: 0.81;
