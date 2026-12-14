@@ -32,7 +32,7 @@ export const steps: Step[] = [
 			},
 			{
 				name: 'Front-end guidelines',
-				line: 'Started in my tribe, now a company-wide practice, and a seat on the Frontend Guild Council.',
+				line: 'Started in one team, now a company-wide practice, and a seat on the Frontend Guild Council.',
 			},
 			{
 				name: 'Leading projects',
@@ -54,7 +54,7 @@ export const steps: Step[] = [
 	{
 		phase: 'Earlier',
 		dates: '2017 – 2018',
-		title: 'Contractor at OutSystems',
+		title: 'UI on the OutSystems platform',
 		place: 'Hi Interactive',
 		line: 'Mainly OutSystems UI, plus front-end prototypes in Vue.js.',
 	},
@@ -74,10 +74,10 @@ export const steps: Step[] = [
 	},
 	{
 		phase: 'Studies',
-		dates: '2010 – 2011',
+		dates: 'Until 2011',
 		title: 'A degree in management',
 		place: 'Faculty of Economics, University of Coimbra',
-		line: 'A degree and a postgraduate diploma, the reason I still read the numbers behind a screen.',
+		line: 'A degree and a postgraduate diploma, and a habit of reading the numbers behind a screen.',
 	},
 ];
 

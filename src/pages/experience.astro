@@ -43,12 +43,13 @@ import PenPath from '../assets/icons/pen-path.svg'; // the script below sets its
 				<ol class="steps__list">
 					{steps.map((step) => (
 						<li class="step">
+							{/* The title comes first so heading navigation reaches the dates; the grid areas keep the visual order. */}
+							<h3 class="step__title t-h3">{step.title}</h3>
 							<p class="step__when">
 								<span class="step__phase t-label">{step.phase}</span>
 								<span class="step__dates t-label">{step.dates}</span>
 							</p>
 							<Dot class="step__dot" />
-							<h3 class="step__title t-h3">{step.title}</h3>
 							<div class="step__more">
 								<p class="t-sub">{step.place}</p>
 								<p class="step__line t-body t-muted">{step.line}</p>
@@ -124,7 +125,7 @@ import PenPath from '../assets/icons/pen-path.svg'; // the script below sets its
 
 		const d = at(firstDot);
 		const rx = d.cx; // the rail
-		const wide = rx > 120;
+		const wide = matchMedia('(width >= 1024px)').matches; // the same breakpoint as the CSS
 		const n = at(next);
 		const ny = n.cy;
 		const nx = wide ? n.left - 28 : rx; // wide: the line turns into Next; narrow: Next sits on the rail
@@ -484,6 +485,7 @@ import PenPath from '../assets/icons/pen-path.svg'; // the script below sets its
 
 		.facts {
 			position: sticky;
+			align-self: start; /* a stretched box fills its rows and has no room to stick */
 			inset-block-start: var(--space-xl);
 			padding-inline-start: 0;
 		}

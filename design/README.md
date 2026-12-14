@@ -384,12 +384,12 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
   facts and the CV link live in `src/data/experience.ts`, written from João's CV (`public/joao-saro-cv.pdf`,
   served at `/joao-saro-cv.pdf`) and João's review: Now — a sales CRM at Pipedrive, with four
   sub-sections (Nova and the desktop app, front-end guidelines, leading projects, core CRM features) ·
-  Before — Cobalt at Talkdesk · Earlier — contractor at OutSystems (Hi Interactive) · The switch — iClio /
+  Before — Cobalt at Talkdesk · Earlier — UI on the OutSystems platform (Hi Interactive) · The switch — iClio /
   JiTT.travel · Before tech — freelance, a family company, then F3M in Maputo · Studies — management at
   the University of Coimbra. Six steps, so the page now runs one step past the Penpot
   boards (five), which still show the earlier draft.
 - Placeholders still to replace with João's real info: email (`hello@joaosaro.com` was invented,
-  now in `src/data/site.ts`), current role/company.
+  now in `src/data/site.ts`).
 
 ## Visual system
 
