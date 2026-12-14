@@ -5,11 +5,27 @@
  * It only posts bodies the Worker refuses before sending (wrong input, too big, the honeypot, another
  * origin), so it never sends an email, locally or against production. Each encoding the form uses is
  * covered: JSON (the page's script), urlencoded and multipart (a plain post, no JavaScript).
+ *
+ * The guarantee holds three ways: every wrong body fails on two fields that never change with the limits
+ * (a topic that doesn't exist, no name); before anything is posted, the site's own validateContact must
+ * refuse each one, or the script stops; and the honeypot body is refused by the honeypot and validation.
  */
+import { validateContact } from '../src/data/contact.ts';
+
 const base = (process.argv[2] ?? 'http://localhost:8787').replace(/\/$/, '');
 const url = `${base}/api/contact`;
 const json = { 'Content-Type': 'application/json', Accept: 'application/json' };
-const invalid = { topic: 'hi', message: 'short', name: 'A', email: 'a,b@c.de' };
+const invalid = { topic: 'smoke-test', message: 'short', name: '', email: 'a,b@c.de' };
+const apostrophe = { ...invalid, email: "o'brien@example.com" };
+
+// Stop before posting anything if a body would pass: it would send a real email.
+for (const body of [invalid, apostrophe]) {
+	const errors = validateContact(body);
+
+	if (!errors.topic || !errors.name) {
+		throw new Error(`smoke: a test body would pass validation: ${JSON.stringify(body)}`);
+	}
+}
 
 /** A body sent in chunks, with no Content-Length: the Worker must still stop it at its limit. */
 function chunked(bytes) {
@@ -44,20 +60,34 @@ const cases = [
 	{
 		name: 'JSON, wrong input → 422 with the errors',
 		init: { method: 'POST', headers: json, body: JSON.stringify(invalid) },
-		check: async (r) => r.status === 422 && Boolean((await r.json()).errors?.email),
+		check: async (r) => {
+			const { errors } = await r.json();
+
+			return r.status === 422 && Boolean(errors?.topic && errors.name && errors.email);
+		},
 	},
 	{
 		name: "JSON, an apostrophe in the address passes the email rule (o'brien@…)",
+		init: { method: 'POST', headers: json, body: JSON.stringify(apostrophe) },
+		check: async (r) => {
+			const { errors } = await r.json();
+
+			return r.status === 422 && Boolean(errors?.topic) && !errors.email;
+		},
+	},
+	{
+		name: 'JSON that does not parse → 400',
+		init: { method: 'POST', headers: json, body: '{"topic":' },
+		check: (r) => r.status === 400,
+	},
+	{
+		name: 'an unknown Content-Type → 400',
 		init: {
 			method: 'POST',
-			headers: json,
-			body: JSON.stringify({ ...invalid, email: "o'brien@example.com" }),
+			headers: { 'Content-Type': 'text/plain', Accept: 'application/json' },
+			body: 'hello',
 		},
-		check: async (r) => {
-			const body = await r.json();
-
-			return r.status === 422 && Boolean(body.errors?.message) && !body.errors?.email;
-		},
+		check: (r) => r.status === 400,
 	},
 	{
 		name: 'urlencoded, no JavaScript, wrong input → 303 to /contact#not-valid',
@@ -72,7 +102,7 @@ const cases = [
 	{
 		name: 'multipart, wrong input → 422 (the body parses)',
 		init: { method: 'POST', headers: { Accept: 'application/json' }, body: form(invalid) },
-		check: async (r) => r.status === 422 && Boolean((await r.json()).errors?.message),
+		check: async (r) => r.status === 422 && Boolean((await r.json()).errors?.topic),
 	},
 	{
 		name: 'too big, with Content-Length → 413',
@@ -99,6 +129,15 @@ const cases = [
 		check: (r) => r.status === 403,
 	},
 	{
+		name: 'its own origin → past the origin check, 422',
+		init: {
+			method: 'POST',
+			headers: { ...json, Origin: new URL(base).origin },
+			body: JSON.stringify(invalid),
+		},
+		check: (r) => r.status === 422,
+	},
+	{
 		name: 'GET → 405',
 		init: { method: 'GET' },
 		check: (r) => r.status === 405,
@@ -112,7 +151,8 @@ for (const test of cases) {
 	let status = 'no answer';
 
 	try {
-		const response = await fetch(url, test.init);
+		// A server that takes the connection but never answers fails the case instead of hanging the script.
+		const response = await fetch(url, { ...test.init, signal: AbortSignal.timeout(10_000) });
 
 		status = String(response.status);
 		ok = await test.check(response);

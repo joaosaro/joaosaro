@@ -448,7 +448,9 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
       review caught a first version that refused it). Each mistake gets its own message: a character an address
       can't hold, two @, nothing before the @, too long, or unfinished after the @. The rule is still the input's
       `pattern`, valid in the `v` regex mode browsers use. `npm run smoke:contact` checks the Worker on
-      `wrangler dev` (each encoding, both 413 paths, honeypot, origin, GET) and never sends mail.
+      `wrangler dev` (each encoding, bodies that don't parse, both 413 paths, honeypot, both origins, GET) and never
+      sends mail: every body fails on two fields that don't depend on the limits, and `validateContact` must refuse
+      each one before anything is posted.
     - **Share image `public/share.jpg`**: the home at 1200 × 630, which is the hero's short-landscape layout
       (two-line headline, the portrait with its three options): a still of the real page, as the design-taste
       kit asks. `og:image` (with size and alt), `og:site_name`, `twitter:card summary_large_image` on every

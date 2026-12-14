@@ -112,8 +112,8 @@ const person = {
 	'@context': 'https://schema.org',
 	'@type': 'Person',
 	name: 'João Saro',
-	url: new URL('/', Astro.site).href,
-	image: new URL('/portrait.svg', Astro.site).href,
+	url: Astro.site ? new URL('/', Astro.site).href : '/',
+	image: Astro.site ? new URL('/portrait.svg', Astro.site).href : '/portrait.svg',
 	description: 'João Saro helps product teams build things people like to use.',
 	sameAs: links.filter((l) => l.profile).map((l) => l.href),
 };

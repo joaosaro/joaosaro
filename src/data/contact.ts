@@ -61,15 +61,16 @@ export const limits = { messageMin: 10, messageMax: 4000, nameMax: 100, emailMax
 /** What an address may not hold: spaces, a second @, and the marks that make one field read as a list or a
  * display name (`a,b@c.de`, `"x"@y.com`, `a<b>@c.de`) when it becomes the email's reply-to. An apostrophe
  * is fine: it is legal in an address (`o'brien@…`) and can't do either. */
-const notInAddress = String.raw`\s@,;:<>\(\)\[\]"\\`;
-const addressChar = `[^${notInAddress}]`;
+const listOrName = String.raw`\s,;:<>\(\)\[\]"\\`;
+const addressChar = `[^@${listOrName}]`;
 
 /** The email rule, also the input's `pattern`, so the browser's own check (no JavaScript) agrees with it.
  * Valid in both the `u` and `v` regex modes (browsers compile `pattern` with `v`). */
 export const emailPattern = String.raw`${addressChar}+@${addressChar}+\.${addressChar}{2,}`;
 
-const emailShape = new RegExp(`^${emailPattern}$`);
-const forbiddenChar = new RegExp(`[${notInAddress.replace('@', '')}]`);
+// `u`, like the browser's `v` for the `pattern`: both count characters, not UTF-16 halves (`a@b.😀` fails both).
+const emailShape = new RegExp(`^${emailPattern}$`, 'u');
+const forbiddenChar = new RegExp(`[${listOrName}]`, 'u');
 
 export function topicLabel(value: string): string | undefined {
 	return topics.find((t) => t.value === value)?.label;

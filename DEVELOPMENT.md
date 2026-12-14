@@ -54,8 +54,9 @@ It needs two secrets, kept out of the repo: `RESEND_API_KEY` and `CONTACT_TO` (t
 - **Locally:** put both in `.dev.vars` (ignored by git), run `npm run build`, then `npx wrangler dev`. The Astro dev
   server doesn't run the Worker, so the form can't send from `npm run dev`.
 - **Smoke test:** with `npx wrangler dev` running, `npm run smoke:contact` (or `npm run smoke:contact -- <base URL>`)
-  checks each encoding, the 413 limit (with and without Content-Length), the honeypot, the origin check and GET.
-  It only posts what the Worker refuses, so it never sends an email.
+  checks each encoding, bodies that don't parse, the 413 limit (with and without Content-Length), the honeypot,
+  the origin check and GET. It only posts what the Worker refuses, and checks that with the site's own
+  `validateContact` before posting, so it never sends an email.
 - **Previews:** Workers Builds uploads a preview version for each pushed branch. Secrets set with
   `wrangler versions secret put` carry forward to later versions, but if a preview has no secrets the form says
   "That didn't send". That's the setup, not the code: test on production after the deploy. While preview
