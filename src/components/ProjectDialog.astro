@@ -5,10 +5,11 @@
  * `open` renders it already open, for /projects/<slug> loaded directly or without JavaScript; the
  * close button is a link back to /projects so it still works then.
  *
- *   desktop (≥ 1024)   two columns: name, lead, buttons | "How it's built" (the picture is on the page)
+ *   desktop (≥ 1024)   two columns: name, lead, picture, buttons | "How it's built"
  *   tablet             one centred column, ~640 wide, scrolls
  *   phone (< 600)      a full-screen sheet with a sticky bar (mark, meta, close)
  */
+import { Image } from 'astro:assets';
 import CloseIcon from '../assets/icons/close.svg';
 import Button from './Button.astro';
 import Dot from './Dot.astro';
@@ -51,6 +52,17 @@ const num = String(number).padStart(2, '0');
 				{project.name}
 			</h2>
 			<p class="pd__lead t-lead">{project.lead}</p>
+			{/* The site's own screenshot, the same as its chapter on the page. Lazy: a closed dialog loads
+			    nothing until it opens. 26rem wide at most on desktop, the sheet's width on a phone. */}
+			<figure class="pd__pic">
+				<Image
+					src={project.picture}
+					alt={project.pictureAlt}
+					widths={[480, 640, 960]}
+					sizes="(width >= 1024px) 26rem, (width >= 600px) 36rem, 100vw"
+					loading="lazy"
+				/>
+			</figure>
 			<div class="pd__actions">
 				{project.url && (
 					<Button href={project.url.href} arrow="external">
@@ -149,13 +161,14 @@ const num = String(number).padStart(2, '0');
 		}
 	}
 
-	/* ---------- Layout: one column (tablet, phone) ---------- */
+	/* ---------- Layout: one column (tablet, phone) ----------
+	   minmax(0, …): the picture never widens the sheet past the screen. */
 	.pd__body {
 		display: grid;
 		grid-template:
 			'meta close' auto
 			'main main' auto
-			'stack stack' auto / 1fr auto;
+			'stack stack' auto / minmax(0, 1fr) auto;
 		gap: var(--space-l) var(--space-s);
 		padding: var(--space-l);
 	}
@@ -214,6 +227,24 @@ const num = String(number).padStart(2, '0');
 
 	.pd__lead {
 		max-inline-size: 34ch;
+	}
+
+	/* A frame at the screenshots' own 16:10, held from the top (the site's header shows), with the
+	   chapters' hairline edge: the screenshot's paper is often the dialog's paper too. */
+	.pd__pic {
+		margin: var(--space-2xs) 0 0;
+		overflow: hidden;
+		border-radius: var(--radius-md);
+		outline: 1px solid var(--color-line);
+		outline-offset: -1px;
+		aspect-ratio: 16 / 10;
+	}
+
+	.pd__pic :global(img) {
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+		object-position: top;
 	}
 
 	.pd__actions {
