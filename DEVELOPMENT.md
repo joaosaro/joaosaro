@@ -52,6 +52,10 @@ It needs two secrets, kept out of the repo: `RESEND_API_KEY` and `CONTACT_TO` (t
 - **Production:** `npx wrangler secret put RESEND_API_KEY`, then the same for `CONTACT_TO`.
 - **Locally:** put both in `.dev.vars` (ignored by git), run `npm run build`, then `npx wrangler dev`. The Astro dev
   server doesn't run the Worker, so the form can't send from `npm run dev`.
+- **Previews:** Workers Builds uploads a preview version for each pushed branch. Secrets set with
+  `wrangler versions secret put` carry forward to later versions, but if a preview has no secrets the form says
+  "That didn't send". That's the setup, not the code: test on production after the deploy. While preview
+  versions sit on top of the deployed one, plain `wrangler secret put` refuses; use `wrangler versions secret put`.
 
 ## Code style
 

@@ -6,11 +6,11 @@
  * Earlier answers sit above the question as chips. Picking a topic moves on; Enter = next, Esc = back.
  *
  * Without JavaScript it is one ordinary form (native validation) that posts to the Worker
- * (worker/index.ts), which answers with /contact#sent or /contact#not-sent; :target shows the result.
+ * (worker/index.ts), which answers with /contact#sent, #not-valid or #not-sent; :target shows the result.
  */
 import Button from './Button.astro';
 import Dot from './Dot.astro';
-import { limits, topics } from '../data/contact';
+import { emailPattern, limits, topics } from '../data/contact';
 
 interface Props {
 	/** The address offered when sending fails. */
@@ -52,7 +52,7 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 			<p class="ask__hint t-body t-muted" id="ask-topic-hint">
 				Pick one to go on. You can come back and change it.
 			</p>
-			<div class="ask__choices" aria-describedby="ask-topic-hint">
+			<div class="ask__choices">
 				{topics.map((t) => (
 					<label class="choice">
 						<input
@@ -61,6 +61,7 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 							name="topic"
 							value={t.value}
 							data-prompt={t.prompt}
+							aria-describedby="ask-topic-hint"
 							required
 						/>
 						<span class="choice__dot" aria-hidden="true" />
@@ -132,6 +133,8 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 					type="email"
 					autocomplete="email"
 					required
+					pattern={emailPattern}
+					title="A full email address, like name@example.com"
 					maxlength={limits.emailMax}
 					aria-describedby="ask-email-error"
 				/>
@@ -192,7 +195,12 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		.
 	</p>
 
-	<p class="ask__note t-body t-muted">Three short steps. I read every message myself.</p>
+	<p class="ask__error ask__not-sent t-body" id="not-valid" tabindex="-1">
+		Something in the form needs a fix: check that your email address is complete and that the
+		message has a few words, then send it again.
+	</p>
+
+	<p class="ask__note t-body t-muted">I read every message myself.</p>
 </div>
 
 <script>
@@ -222,6 +230,13 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		let arrowKey = false; // arrow keys move through radios and fire click: don't move on then
 
 		form.classList.add('ask__form--steps');
+		root.classList.add('is-enhanced');
+
+		// Landed on /contact#sent (a reload or a bookmark): show the thanks, without a name.
+		if (location.hash === '#sent') {
+			root.classList.add('is-sent');
+		}
+
 		form.noValidate = true; // the script shows the errors, in the page's words
 
 		const read = (): ContactFields => {
@@ -270,7 +285,10 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 				}
 
 				if (field === 'topic') {
-					input.setAttribute('aria-describedby', message ? 'ask-topic-error' : 'ask-topic-hint');
+					input.setAttribute(
+						'aria-describedby',
+						message ? 'ask-topic-hint ask-topic-error' : 'ask-topic-hint',
+					);
 				}
 			}
 		};
@@ -401,7 +419,17 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 					return;
 				}
 
-				window.setTimeout(forward, reduced.matches ? 0 : 180);
+				// A double-click queues two moves: only the first, from the step it was made on, counts.
+				const from = current;
+
+				window.setTimeout(
+					() => {
+						if (current === from) {
+							forward();
+						}
+					},
+					reduced.matches ? 0 : 180,
+				);
 			});
 
 			radio.addEventListener('keydown', (event) => {
@@ -457,17 +485,22 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 			});
 		}
 
-		const setSending = (sending: boolean) => {
+		let sending = false;
+
+		// aria-disabled, not disabled: a disabled button drops keyboard focus to the page.
+		const setSending = (on: boolean) => {
+			sending = on;
+
 			if (!send) {
 				return;
 			}
 
-			send.disabled = sending;
-			send.setAttribute('aria-busy', String(sending));
+			send.setAttribute('aria-disabled', String(on));
+			send.setAttribute('aria-busy', String(on));
 			const label = send.querySelector('span');
 
 			if (label) {
-				label.textContent = sending ? 'Sending…' : 'Send message';
+				label.textContent = on ? 'Sending…' : 'Send message';
 			}
 		};
 
@@ -490,6 +523,10 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 
 		form.addEventListener('submit', (event) => {
 			event.preventDefault();
+
+			if (sending) {
+				return;
+			}
 
 			if (failed) {
 				failed.hidden = true;
@@ -541,6 +578,12 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 							showError(field, errors[field]);
 						}
 
+						const first = wrong[0];
+
+						if (first) {
+							control(first)?.focus();
+						}
+
 						return;
 					}
 
@@ -558,7 +601,16 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 
 		root.querySelector('[data-ask-again]')?.addEventListener('click', (event) => {
 			event.preventDefault();
+			history.replaceState(null, '', location.pathname); // a #sent or #not-sent hash would keep the form hidden
 			form.reset();
+
+			const firstPrompt =
+				form.querySelector<HTMLInputElement>('input[name="topic"]')?.dataset.prompt;
+
+			if (prompt && firstPrompt) {
+				prompt.textContent = firstPrompt;
+			}
+
 			reached = 0;
 			root.classList.remove('is-sent');
 			go(0, false);
@@ -888,7 +940,7 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		}
 	}
 
-	.ask__nav :global(.button[aria-busy='true']) {
+	.ask__nav :global(.button[aria-disabled='true']) {
 		cursor: progress;
 		opacity: 0.8;
 	}
@@ -921,22 +973,23 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		margin-block-end: var(--space-l);
 	}
 
-	.ask__done:target {
-		display: grid;
-		align-content: start;
-	}
-
-	.ask:global(.is-sent) .ask__form,
-	.ask:has(.ask__done:target) .ask__form {
-		display: none;
-	}
-
 	.ask:global(.is-sent) .ask__done {
 		display: grid;
 		align-content: start;
 	}
 
-	.ask__not-sent:target {
+	/* Without JavaScript the hash shows the result. With it, the script decides (:target ignores replaceState). */
+	.ask:not(:global(.is-enhanced)) .ask__done:target {
+		display: grid;
+		align-content: start;
+	}
+
+	.ask:global(.is-sent) .ask__form,
+	.ask:not(:global(.is-enhanced)):has(.ask__done:target) .ask__form {
+		display: none;
+	}
+
+	.ask:not(:global(.is-enhanced)) .ask__not-sent:target {
 		display: block;
 		order: -1;
 		margin-block-end: var(--space-m);

@@ -5,7 +5,7 @@
  * POST /api/contact: checks the form (the same rules as the page, src/data/contact.ts), drops bots
  * (honeypot), limits each visitor to a few sends a minute, then emails João through Resend with the
  * visitor's address as reply-to. JSON in → JSON out (the page's script); a plain form post (no
- * JavaScript) is answered with a redirect to /contact#sent or /contact#not-sent.
+ * JavaScript) is answered with a redirect to /contact#sent, #not-valid (wrong input) or #not-sent.
  *
  * Secrets (never in the repo): RESEND_API_KEY and CONTACT_TO, set with `wrangler secret put`, or in
  * .dev.vars for `wrangler dev`. CONTACT_FROM is a plain var; its domain must be verified in Resend.
@@ -34,6 +34,8 @@ interface Env {
 }
 
 type Outcome = { ok: true } | { ok: false; status: number; errors?: ContactErrors };
+
+const maxBody = 20_000; // bytes
 
 const oneLine = (value: string) => value.replace(/[\r\n]+/g, ' ').trim();
 
@@ -77,20 +79,30 @@ async function sendMail(env: Env, fields: ContactFields): Promise<boolean> {
 	const email = oneLine(fields.email);
 	const topic = topicLabel(fields.topic) ?? fields.topic;
 
-	const response = await fetch('https://api.resend.com/emails', {
-		method: 'POST',
-		headers: {
-			Authorization: `Bearer ${env.RESEND_API_KEY}`,
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify({
-			from: env.CONTACT_FROM ?? 'joaosaro.com <contact@joaosaro.com>',
-			to: [env.CONTACT_TO],
-			reply_to: email,
-			subject: `${topic} — ${name}`,
-			text: `${name} <${email}>\nAbout: ${topic}\n\n${fields.message.trim()}\n\n— Sent from joaosaro.com/contact`,
-		}),
-	});
+	let response: Response;
+
+	try {
+		response = await fetch('https://api.resend.com/emails', {
+			method: 'POST',
+			signal: AbortSignal.timeout(10_000),
+			headers: {
+				Authorization: `Bearer ${env.RESEND_API_KEY}`,
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify({
+				from: env.CONTACT_FROM ?? 'joaosaro.com <contact@joaosaro.com>',
+				to: [env.CONTACT_TO],
+				reply_to: email,
+				subject: `[joaosaro.com] ${topic} — ${name}`,
+				text: `${name} <${email}>\nAbout: ${topic}\n\n${fields.message.trim()}\n\n— Sent from joaosaro.com/contact`,
+			}),
+		});
+	} catch (error) {
+		// Network failure or the 10 s timeout: the visitor gets "not sent", never an error page.
+		console.error('contact: could not reach Resend', error);
+
+		return false;
+	}
 
 	if (!response.ok) {
 		console.error('contact: Resend answered', response.status, await response.text());
@@ -103,8 +115,14 @@ async function handleContact(request: Request, env: Env): Promise<Outcome> {
 	const url = new URL(request.url);
 	const origin = request.headers.get('Origin');
 
-	if (origin && new URL(origin).host !== url.host) {
+	// A string compare: `Origin: null` (sandboxed frames, some privacy tools) is refused, not parsed.
+	if (origin && origin !== url.origin) {
 		return { ok: false, status: 403 };
+	}
+
+	// The form's fields fit in a few KB; anything far bigger isn't a visitor.
+	if (Number(request.headers.get('Content-Length') ?? 0) > maxBody) {
+		return { ok: false, status: 413 };
 	}
 
 	const body = await readBody(request);
@@ -157,7 +175,15 @@ export default {
 			return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
 		}
 
-		const outcome = await handleContact(request, env);
+		let outcome: Outcome;
+
+		try {
+			outcome = await handleContact(request, env);
+		} catch (error) {
+			console.error('contact: unexpected error', error);
+			outcome = { ok: false, status: 500 };
+		}
+
 		const wantsJson = (request.headers.get('Accept') ?? '').includes('application/json');
 
 		if (wantsJson) {
@@ -166,6 +192,9 @@ export default {
 			});
 		}
 
-		return Response.redirect(new URL(outcome.ok ? '/contact#sent' : '/contact#not-sent', url), 303);
+		// Without JavaScript: wrong input says what to fix; anything else says it didn't send.
+		const target = outcome.ok ? '#sent' : outcome.status === 422 ? '#not-valid' : '#not-sent';
+
+		return Response.redirect(new URL(`/contact${target}`, url), 303);
 	},
 };

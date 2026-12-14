@@ -146,7 +146,13 @@ import { links } from '../data/contact';
 			}, 2000);
 		};
 
-		navigator.clipboard.writeText(value).then(
+		// No clipboard outside secure contexts (say, http:// on a phone over the LAN): fall back to a hint.
+		const write =
+			'clipboard' in navigator
+				? navigator.clipboard.writeText(value)
+				: Promise.reject(new Error('no clipboard'));
+
+		write.then(
 			() => {
 				say('Copied');
 			},

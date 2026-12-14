@@ -51,7 +51,10 @@ export type ContactErrors = Partial<Record<ContactField, string>>;
 
 export const limits = { messageMin: 10, messageMax: 4000, nameMax: 100, emailMax: 254 } as const;
 
-const emailShape = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** The email rule, also the input's `pattern`, so the browser's own check (no JavaScript) agrees with it. */
+export const emailPattern = '[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}';
+
+const emailShape = new RegExp(`^${emailPattern}$`);
 
 export function topicLabel(value: string): string | undefined {
 	return topics.find((t) => t.value === value)?.label;

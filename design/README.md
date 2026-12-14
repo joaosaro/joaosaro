@@ -387,12 +387,14 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
       Shift + Enter = new line, Esc = back. Steps slide 12 px and fade (200 ms; none with reduced motion).
       Errors sit under their field (rose ground, ink outline: the palette has no red). Sent: "Thanks, Ana."
       and the reply address, ending in the line's lemon dot. Without JavaScript it is one plain form that
-      posts and lands on `/contact#sent` or `#not-sent` (shown with `:target`).
+      posts and lands on `/contact#sent`, `#not-valid` (wrong input) or `#not-sent` (shown with `:target`); the
+      email input's `pattern` is the same rule the Worker uses, so the browser catches `me@gmail` first.
     - **Card in white, not sand**: muted text is only 4.35:1 on sand.
     - **Sending through Resend** (João's pick) from a small Worker on the existing Cloudflare deploy:
       `wrangler.jsonc` runs the Worker for `/api/*` only (`run_worker_first`), everything else stays static.
       The Worker re-checks the form with the page's own rules, drops honeypot hits and cross-origin posts,
-      allows 5 sends a minute per visitor (rate-limit binding), and sets the visitor as reply-to. Not chosen:
+      allows 5 sends a minute per visitor (rate-limit binding), refuses bodies over 20 KB, gives Resend 10 s, and
+      sets the visitor as reply-to. Subject: `[joaosaro.com] {topic} — {name}`, for inbox filters. Not chosen:
       Cloudflare's own email sending (João already uses Resend) and a mailto-only form (breaks without a mail app).
     - **Heading**: the board's "Need a front-end for your product?" named a role (no-role-label rule), so it is
       now "Building something? Let's talk." The 2017-site and GitHub labels above each link were dropped on
