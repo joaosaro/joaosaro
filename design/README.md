@@ -399,6 +399,11 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     - **Heading**: the board's "Need a front-end for your product?" named a role (no-role-label rule), so it is
       now "Building something? Let's talk." The 2017-site and GitHub labels above each link were dropped on
       desktop: the link text already says where it goes.
+20. **Email me leads to /contact (Dec 14, João)**: the header, home (phone) and Projects buttons no longer
+    open a `mailto:`; they go to `/contact`, which owns every way to write (address, Copy address, form,
+    links), so a visitor without a mail app isn't stranded. The header leaves the button out on `/contact`
+    itself. The `mailto:` stays only on the contact page's address. Label kept as "Email me" for now (see
+    "Copy (current)").
 
 
 ## Copy (current)
@@ -420,7 +425,8 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
   boards (five), which still show the earlier draft.
 - Contact page (Dec 14): h1 "Building something? Let's talk."; form copy (questions, prompts, errors) in
   `src/data/contact.ts`.
-- Email (Dec 14, João): `joaovlsaro@gmail.com`, in `src/data/site.ts` (header, hero, contact page). It replaced the
+- Email (Dec 14, João): `joaovlsaro@gmail.com`, in `src/data/site.ts`, shown only on the contact page
+  (decision 20). It replaced the
   invented `hello@joaosaro.com`; the Penpot boards still show the old one.
 
 ## Visual system

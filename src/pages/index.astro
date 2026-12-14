@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import { email } from '../data/site';
 import strokes from '../assets/option-strokes.json';
 
 /*
@@ -176,7 +175,7 @@ function penLine(seed: number) {
 
 			<!-- Phone only: the one action leaves the header for the thumb's reach, full width, after the menu. -->
 			<div class="hero__cta">
-				<Button href={`mailto:${email}`}>Email me</Button>
+				<Button href="/contact">Email me</Button>
 			</div>
 		</section>
 	</main>

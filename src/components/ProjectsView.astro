@@ -20,7 +20,6 @@ import Dot from './Dot.astro';
 import Arrow from './Arrow.astro';
 import ToolIcon from './ToolIcon.astro';
 import { projects, type Tool } from '../data/projects';
-import { email } from '../data/site';
 import PenPath from '../assets/icons/pen-path.svg'; // the script below sets its viewBox, path and end dot
 
 interface Props {
@@ -118,7 +117,7 @@ const tools = [
 				</h2>
 				<p class="t-lead">Picked for each project; a few keep coming back.</p>
 				<div class="close__actions">
-					<Button href={`mailto:${email}`}>Email me</Button>
+					<Button href="/contact">Email me</Button>
 				</div>
 			</div>
 			<ul class="tools" aria-label="Tools" data-ui>
