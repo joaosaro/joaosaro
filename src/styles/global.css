@@ -225,6 +225,11 @@ p {
 	transform: none;
 }
 
+/* The skip link's target: focusable (tabindex="-1") so focus really moves there, without a ring. */
+main[tabindex='-1']:focus {
+	outline: none;
+}
+
 /* In-page links (See the projects) glide to their target; with reduced motion they jump (below). */
 @media (prefers-reduced-motion: no-preference) {
 	html {

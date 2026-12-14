@@ -29,6 +29,7 @@ const colours = [
 	{ name: 'muted on ink', token: '--color-muted-on-ink', hex: '#9FB0BC', note: '4.7:1 on ink' },
 	{ name: 'line', token: '--color-line', hex: '#E4E1D6', note: 'Rules, borders' },
 	{ name: 'line strong', token: '--color-line-strong', hex: '#D9D4C7', note: 'Outlines on tints' },
+	{ name: 'line field', token: '--color-line-field', hex: '#898475', note: 'Text fields, 3.7:1' },
 	{ name: 'sand', token: '--color-sand', hex: '#EFE9DA', note: 'Card ground' },
 	{ name: 'sage', token: '--color-sage', hex: '#DCE5DF', note: 'Card ground' },
 	{ name: 'rose', token: '--color-rose', hex: '#FDECE8', note: 'Card ground' },
@@ -168,7 +169,7 @@ const spaceRange: Record<string, string> = {
 		<p class="t-label">Lab · foundations and components · not linked, not indexed</p>
 	</header>
 
-	<main id="main" class="wrap lab">
+	<main id="main" tabindex="-1" class="wrap lab">
 		<section class="lab-section" aria-labelledby="colour">
 			<h2 id="colour" class="t-h2">
 				Colour

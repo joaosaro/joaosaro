@@ -18,6 +18,7 @@
 	--color-muted-on-ink: #9fb0bc; /* secondary text on ink: 4.7:1 */
 	--color-line: #e4e1d6; /* rules, borders */
 	--color-line-strong: #d9d4c7; /* outlines on tinted grounds */
+	--color-line-field: #898475; /* text field outlines: 3.7:1 on white, 3.3:1 on rose (WCAG 1.4.11) */
 	--color-sand: #efe9da; /* card ground, outline button pressed */
 	--color-sage: #dce5df; /* card ground */
 	--color-rose: #fdece8; /* card ground (Kintrae) */

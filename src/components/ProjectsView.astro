@@ -37,7 +37,7 @@ const tools = [
 
 <SiteHeader current="projects" />
 
-<main id="main" class="projects">
+<main id="main" tabindex="-1" class="projects">
 	<PenPath class="pen-path" aria-hidden="true" focusable="false" />
 
 	<section class="intro" aria-labelledby="projects-title" data-enter>
@@ -276,10 +276,19 @@ const tools = [
 		document.title = dialog.dataset.title ?? listTitle;
 	}
 
+	/* A dialog that came open with the page has no link to hand focus back to: give it the project's
+	   link in the index, so the keyboard carries on from there and not from the top of the page. */
+	function landFocus(slug: string | undefined) {
+		if (slug && (!document.activeElement || document.activeElement === document.body)) {
+			main?.querySelector<HTMLElement>(`.index__link[data-project="${slug}"]`)?.focus();
+		}
+	}
+
 	function hideAll() {
 		for (const d of dialogs.values()) {
 			if (d.open) {
 				d.close();
+				landFocus(d.dataset.project);
 			}
 		}
 
@@ -336,6 +345,7 @@ const tools = [
 		d.addEventListener('close', () => {
 			if (!d.open && slugFrom(location.pathname) === d.dataset.project) {
 				requestClose();
+				landFocus(d.dataset.project);
 			}
 		});
 	}
