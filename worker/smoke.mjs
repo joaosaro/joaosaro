@@ -61,18 +61,26 @@ const cases = [
 		name: 'JSON, wrong input → 422 with the errors',
 		init: { method: 'POST', headers: json, body: JSON.stringify(invalid) },
 		check: async (r) => {
+			if (r.status !== 422) {
+				return false;
+			}
+
 			const { errors } = await r.json();
 
-			return r.status === 422 && Boolean(errors?.topic && errors.name && errors.email);
+			return Boolean(errors?.topic && errors.name && errors.email);
 		},
 	},
 	{
 		name: "JSON, an apostrophe in the address passes the email rule (o'brien@…)",
 		init: { method: 'POST', headers: json, body: JSON.stringify(apostrophe) },
 		check: async (r) => {
+			if (r.status !== 422) {
+				return false;
+			}
+
 			const { errors } = await r.json();
 
-			return r.status === 422 && Boolean(errors?.topic) && !errors.email;
+			return Boolean(errors?.topic) && !errors.email;
 		},
 	},
 	{
@@ -157,7 +165,10 @@ for (const test of cases) {
 		status = String(response.status);
 		ok = await test.check(response);
 	} catch (error) {
-		status = error instanceof Error ? error.message : String(error);
+		// Keep the status when the answer came but its body didn't read: that is the fact to see first.
+		const message = error instanceof Error ? error.message : String(error);
+
+		status = status === 'no answer' ? message : `${status}, ${message}`;
 	}
 
 	failed += ok ? 0 : 1;
