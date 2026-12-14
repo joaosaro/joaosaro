@@ -1,0 +1,1002 @@
+---
+/**
+ * The contact form: three short steps, one at a time. Penpot boards "Contact — Desktop" (step 1) and
+ * "Contact — form states" (steps 2 and 3, an error, sent); design/README.md, decision 19.
+ * Progress is a short pen line with a dot per step: done dots turn lemon and go back to their step.
+ * Earlier answers sit above the question as chips. Picking a topic moves on; Enter = next, Esc = back.
+ *
+ * Without JavaScript it is one ordinary form (native validation) that posts to the Worker
+ * (worker/index.ts), which answers with /contact#sent or /contact#not-sent; :target shows the result.
+ */
+import Button from './Button.astro';
+import Dot from './Dot.astro';
+import { limits, topics } from '../data/contact';
+
+interface Props {
+	/** The address offered when sending fails. */
+	email: string;
+	class?: string;
+}
+
+const { email, class: className } = Astro.props;
+
+const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
+---
+
+<div class:list={['ask', className]} data-ask>
+	<form class="ask__form" method="post" action="/api/contact" data-ask-form>
+		<div class="ask__top" data-js-only>
+			<p class="ask__count t-label" aria-live="polite" data-ask-count>
+				Step 1 of 3
+			</p>
+			<ol class="ask__dots" aria-label="Steps">
+				{steps.map((title, i) => (
+					<li>
+						<button
+							class="ask__dot"
+							type="button"
+							data-ask-goto={i}
+							aria-label={`Step ${i + 1}: ${title}`}
+							aria-current={i === 0 ? 'step' : undefined}
+							disabled={i > 0}
+						/>
+					</li>
+				))}
+			</ol>
+		</div>
+
+		<ul class="ask__chips" role="list" data-js-only data-ask-chips hidden></ul>
+
+		<fieldset class="ask__step is-current" data-ask-step="0">
+			<legend class="ask__question t-h2">{steps[0]}</legend>
+			<p class="ask__hint t-body t-muted" id="ask-topic-hint">
+				Pick one to go on. You can come back and change it.
+			</p>
+			<div class="ask__choices" aria-describedby="ask-topic-hint">
+				{topics.map((t) => (
+					<label class="choice">
+						<input
+							class="choice__input visually-hidden"
+							type="radio"
+							name="topic"
+							value={t.value}
+							data-prompt={t.prompt}
+							required
+						/>
+						<span class="choice__dot" aria-hidden="true" />
+						<span class="choice__label t-lead">{t.label}</span>
+					</label>
+				))}
+			</div>
+			<p class="ask__error t-body" id="ask-topic-error" data-ask-error="topic" hidden></p>
+			<p class="ask__keys t-label" data-js-only>
+				Enter ↵ to pick · Esc to go back
+			</p>
+		</fieldset>
+
+		<fieldset class="ask__step" data-ask-step="1">
+			<legend class="ask__question t-h2">{steps[1]}</legend>
+			<label class="ask__hint t-body t-muted" for="ask-message" data-ask-prompt>
+				What are you building, and where could I help?
+			</label>
+			<textarea
+				class="field__input field__input--area t-body"
+				id="ask-message"
+				name="message"
+				rows="5"
+				required
+				minlength={limits.messageMin}
+				maxlength={limits.messageMax}
+				aria-describedby="ask-message-error"
+				placeholder="A few lines are plenty."
+			></textarea>
+			<p class="ask__error t-body" id="ask-message-error" data-ask-error="message" hidden></p>
+			<p class="ask__keys t-label" data-js-only>
+				Shift + Enter for a new line
+			</p>
+			<div class="ask__nav" data-js-only>
+				<button class="ask__back t-label" type="button" data-ask-back>
+					← Back
+				</button>
+				<Button data-ask-next>Next</Button>
+			</div>
+		</fieldset>
+
+		<fieldset class="ask__step" data-ask-step="2">
+			<legend class="ask__question t-h2">{steps[2]}</legend>
+			<p class="ask__hint t-body t-muted">So I know who to write back to.</p>
+			<div class="field">
+				<label class="field__label t-label" for="ask-name">
+					Your name
+				</label>
+				<input
+					class="field__input t-body"
+					id="ask-name"
+					name="name"
+					type="text"
+					autocomplete="name"
+					required
+					maxlength={limits.nameMax}
+					aria-describedby="ask-name-error"
+				/>
+				<p class="ask__error t-body" id="ask-name-error" data-ask-error="name" hidden></p>
+			</div>
+			<div class="field">
+				<label class="field__label t-label" for="ask-email">
+					Your email
+				</label>
+				<input
+					class="field__input t-body"
+					id="ask-email"
+					name="email"
+					type="email"
+					autocomplete="email"
+					required
+					maxlength={limits.emailMax}
+					aria-describedby="ask-email-error"
+				/>
+				<p class="ask__error t-body" id="ask-email-error" data-ask-error="email" hidden></p>
+			</div>
+			<div class="ask__nav">
+				<button class="ask__back t-label" type="button" data-js-only data-ask-back>
+					← Back
+				</button>
+				<Button type="submit" data-ask-send>
+					Send message
+				</Button>
+			</div>
+			<p class="ask__error t-body" role="alert" data-ask-failed hidden>
+				That didn't send. Try again in a moment, or write to{' '}
+				<a class="ask__mail" href={`mailto:${email}`}>
+					{email}
+				</a>
+				.
+			</p>
+		</fieldset>
+
+		<!-- Bots fill every field; people never see this one. -->
+		<div class="ask__trap" aria-hidden="true">
+			<label>
+				Leave this empty
+				<input type="text" name="website" tabindex="-1" autocomplete="off" />
+			</label>
+		</div>
+	</form>
+
+	<div class="ask__done" id="sent" tabindex="-1" data-ask-done>
+		<div class="ask__top">
+			<p class="ask__count t-label">Sent</p>
+			<span class="ask__dots ask__dots--done" aria-hidden="true">
+				<Dot />
+				<Dot />
+				<Dot />
+			</span>
+		</div>
+		<h2 class="ask__question t-h2" data-ask-thanks>
+			Thanks.
+		</h2>
+		<p class="ask__hint t-body t-muted" data-ask-reply>
+			Your message is on its way. I'll write back soon.
+		</p>
+		<a class="ask__again t-label" href="/contact" data-ask-again>
+			<span>Write another message</span>
+			<Dot />
+		</a>
+	</div>
+
+	<p class="ask__error ask__not-sent t-body" id="not-sent" tabindex="-1">
+		That didn't send. Try again in a moment, or write to{' '}
+		<a class="ask__mail" href={`mailto:${email}`}>
+			{email}
+		</a>
+		.
+	</p>
+
+	<p class="ask__note t-body t-muted">Three short steps. I read every message myself.</p>
+</div>
+
+<script>
+	import {
+		topicLabel,
+		validateContact,
+		type ContactField,
+		type ContactFields,
+	} from '../data/contact';
+
+	const root = document.querySelector<HTMLElement>('[data-ask]');
+	const form = root?.querySelector<HTMLFormElement>('[data-ask-form]');
+
+	if (root && form) {
+		const stepEls = [...form.querySelectorAll<HTMLFieldSetElement>('[data-ask-step]')];
+		const dots = [...form.querySelectorAll<HTMLButtonElement>('[data-ask-goto]')];
+		const count = form.querySelector<HTMLElement>('[data-ask-count]');
+		const chips = form.querySelector<HTMLUListElement>('[data-ask-chips]');
+		const prompt = form.querySelector<HTMLElement>('[data-ask-prompt]');
+		const send = form.querySelector<HTMLButtonElement>('[data-ask-send]');
+		const failed = form.querySelector<HTMLElement>('[data-ask-failed]');
+		const done = root.querySelector<HTMLElement>('[data-ask-done]');
+		const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+		const fieldsByStep: ContactField[][] = [['topic'], ['message'], ['name', 'email']];
+		let current = 0;
+		let reached = 0;
+		let arrowKey = false; // arrow keys move through radios and fire click: don't move on then
+
+		form.classList.add('ask__form--steps');
+		form.noValidate = true; // the script shows the errors, in the page's words
+
+		const read = (): ContactFields => {
+			const data = new FormData(form);
+			const text = (key: string) => {
+				const value = data.get(key);
+
+				return typeof value === 'string' ? value : '';
+			};
+
+			return {
+				topic: text('topic'),
+				message: text('message'),
+				name: text('name'),
+				email: text('email'),
+			};
+		};
+
+		const control = (field: ContactField) =>
+			field === 'topic'
+				? (form.querySelector<HTMLInputElement>('input[name="topic"]:checked') ??
+					form.querySelector<HTMLInputElement>('input[name="topic"]'))
+				: form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${field}"]`);
+
+		const showError = (field: ContactField, message?: string) => {
+			const el = form.querySelector<HTMLElement>(`[data-ask-error="${field}"]`);
+			const inputs =
+				field === 'topic'
+					? [...form.querySelectorAll<HTMLInputElement>('input[name="topic"]')]
+					: [control(field)];
+
+			if (el) {
+				el.textContent = message ?? '';
+				el.hidden = !message;
+			}
+
+			for (const input of inputs) {
+				if (!input) {
+					continue;
+				}
+
+				if (message) {
+					input.setAttribute('aria-invalid', 'true');
+				} else {
+					input.removeAttribute('aria-invalid');
+				}
+
+				if (field === 'topic') {
+					input.setAttribute('aria-describedby', message ? 'ask-topic-error' : 'ask-topic-hint');
+				}
+			}
+		};
+
+		/** Checks a step's fields; shows their errors and focuses the first wrong one. */
+		const checkStep = (step: number) => {
+			const fields = fieldsByStep[step] ?? [];
+			const errors = validateContact(read(), fields);
+
+			for (const field of fields) {
+				showError(field, errors[field]);
+			}
+
+			const first = fields.find((field) => errors[field]);
+
+			if (first) {
+				control(first)?.focus();
+			}
+
+			return !first;
+		};
+
+		const renderChips = () => {
+			if (!chips) {
+				return;
+			}
+
+			const { topic, message } = read();
+			const answers = [
+				{ step: 0, text: topicLabel(topic) },
+				{ step: 1, text: message.trim() },
+			].filter((a) => a.step < current && a.text);
+
+			chips.replaceChildren(
+				...answers.map((a) => {
+					const li = document.createElement('li');
+					const button = document.createElement('button');
+
+					button.type = 'button';
+					button.className = 'ask__chip t-label';
+					button.textContent = a.text ?? '';
+					button.setAttribute('aria-label', `Change your answer: ${a.text ?? ''}`);
+					button.addEventListener('click', () => {
+						go(a.step);
+					});
+					li.append(button);
+
+					return li;
+				}),
+			);
+			chips.hidden = answers.length === 0;
+		};
+
+		const focusStep = (step: number) => {
+			const fields = fieldsByStep[step] ?? [];
+			const first = fields[0];
+
+			if (first) {
+				control(first)?.focus({ preventScroll: true });
+			}
+		};
+
+		function go(step: number, focus = true) {
+			if (step === current || step < 0 || step >= stepEls.length || step > reached) {
+				return;
+			}
+
+			const forward = step > current;
+
+			stepEls.forEach((el, i) => {
+				el.classList.toggle('is-current', i === step);
+				el.classList.remove('is-entering', 'is-entering-back');
+			});
+
+			const next = stepEls[step];
+
+			if (next && !reduced.matches) {
+				void next.offsetWidth; // restart the entrance
+				next.classList.add(forward ? 'is-entering' : 'is-entering-back');
+			}
+
+			current = step;
+			dots.forEach((dot, i) => {
+				dot.disabled = i > reached;
+				dot.classList.toggle('is-done', i < reached && i !== current);
+
+				if (i === current) {
+					dot.setAttribute('aria-current', 'step');
+				} else {
+					dot.removeAttribute('aria-current');
+				}
+			});
+
+			if (count) {
+				count.textContent = `Step ${current + 1} of ${stepEls.length}`;
+			}
+
+			renderChips();
+
+			if (focus) {
+				focusStep(step);
+			}
+		}
+
+		const forward = () => {
+			if (!checkStep(current)) {
+				return;
+			}
+
+			reached = Math.max(reached, current + 1);
+			go(current + 1);
+		};
+
+		// Step 1: the topic sets step 2's prompt; a pick (click, Space or Enter) moves on.
+		for (const radio of form.querySelectorAll<HTMLInputElement>('input[name="topic"]')) {
+			radio.addEventListener('change', () => {
+				showError('topic');
+
+				if (prompt && radio.dataset.prompt) {
+					prompt.textContent = radio.dataset.prompt;
+				}
+			});
+
+			radio.addEventListener('click', () => {
+				if (arrowKey) {
+					arrowKey = false;
+
+					return;
+				}
+
+				window.setTimeout(forward, reduced.matches ? 0 : 180);
+			});
+
+			radio.addEventListener('keydown', (event) => {
+				if (event.key.startsWith('Arrow')) {
+					arrowKey = true;
+				} else if (event.key === 'Enter') {
+					event.preventDefault();
+					radio.checked = true;
+					radio.dispatchEvent(new Event('change', { bubbles: true }));
+					forward();
+				}
+			});
+		}
+
+		form.querySelector('textarea')?.addEventListener('keydown', (event) => {
+			if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+				event.preventDefault();
+				forward();
+			}
+		});
+
+		// Fix an error as you type: once a field is right, its message goes.
+		form.addEventListener('input', (event) => {
+			const target = event.target as HTMLInputElement | HTMLTextAreaElement;
+			const field = target.name as ContactField;
+
+			if (
+				target.getAttribute('aria-invalid') === 'true' &&
+				!validateContact(read(), [field])[field]
+			) {
+				showError(field);
+			}
+		});
+
+		form.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && current > 0) {
+				event.preventDefault();
+				go(current - 1);
+			}
+		});
+
+		form.querySelector('[data-ask-next]')?.addEventListener('click', forward);
+
+		for (const back of form.querySelectorAll('[data-ask-back]')) {
+			back.addEventListener('click', () => {
+				go(current - 1);
+			});
+		}
+
+		for (const dot of dots) {
+			dot.addEventListener('click', () => {
+				go(Number(dot.dataset.askGoto));
+			});
+		}
+
+		const setSending = (sending: boolean) => {
+			if (!send) {
+				return;
+			}
+
+			send.disabled = sending;
+			send.setAttribute('aria-busy', String(sending));
+			const label = send.querySelector('span');
+
+			if (label) {
+				label.textContent = sending ? 'Sending…' : 'Send message';
+			}
+		};
+
+		const showDone = (fields: ContactFields) => {
+			const thanks = root.querySelector('[data-ask-thanks]');
+			const reply = root.querySelector('[data-ask-reply]');
+			const name = fields.name.trim().split(/\s+/)[0] ?? '';
+
+			if (thanks) {
+				thanks.textContent = name ? `Thanks, ${name}.` : 'Thanks.';
+			}
+
+			if (reply) {
+				reply.textContent = `Your message is on its way. I'll write back to ${fields.email.trim()} soon.`;
+			}
+
+			root.classList.add('is-sent');
+			done?.focus();
+		};
+
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+
+			if (failed) {
+				failed.hidden = true;
+			}
+
+			// Any step left wrong (say, a cleared answer): go there first.
+			for (let step = 0; step < stepEls.length; step++) {
+				const errors = validateContact(read(), fieldsByStep[step]);
+
+				if (Object.keys(errors).length > 0) {
+					reached = Math.max(reached, step);
+					go(step, false);
+					checkStep(step);
+
+					return;
+				}
+			}
+
+			const fields = read();
+			const trap = form.querySelector<HTMLInputElement>('[name="website"]');
+
+			setSending(true);
+			void fetch(form.action, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+				body: JSON.stringify({ ...fields, website: trap?.value ?? '' }),
+			})
+				.then(async (response) => {
+					const result = (await response.json().catch(() => ({}))) as {
+						ok?: boolean;
+						errors?: Partial<Record<ContactField, string>>;
+					};
+
+					if (response.ok && result.ok) {
+						showDone(fields);
+
+						return;
+					}
+
+					const errors = result.errors ?? {};
+					const wrong = (Object.keys(errors) as ContactField[]).filter((f) => errors[f]);
+
+					if (wrong.length > 0) {
+						const step = fieldsByStep.findIndex((fs) => fs.some((f) => wrong.includes(f)));
+
+						go(step, false);
+
+						for (const field of wrong) {
+							showError(field, errors[field]);
+						}
+
+						return;
+					}
+
+					throw new Error(`Send failed: ${response.status}`);
+				})
+				.catch(() => {
+					if (failed) {
+						failed.hidden = false;
+					}
+				})
+				.finally(() => {
+					setSending(false);
+				});
+		});
+
+		root.querySelector('[data-ask-again]')?.addEventListener('click', (event) => {
+			event.preventDefault();
+			form.reset();
+			reached = 0;
+			root.classList.remove('is-sent');
+			go(0, false);
+			renderChips();
+			focusStep(0);
+		});
+	}
+</script>
+
+<style>
+	.ask {
+		display: flex;
+		flex-direction: column;
+		padding: clamp(1.25rem, 0.75rem + 2vw, 2.5rem);
+		background: var(--color-surface);
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-card);
+	}
+
+	.ask__form {
+		display: grid;
+		gap: var(--space-l);
+	}
+
+	/* ---------- Progress: a short pen line, a dot per step ---------- */
+	.ask__top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-s);
+	}
+
+	.ask__count {
+		color: var(--color-ink);
+	}
+
+	.ask__dots {
+		--track: clamp(8.75rem, 6rem + 6vw, 12.5rem); /* 140 → 200 */
+
+		position: relative;
+		display: flex;
+		justify-content: space-between;
+		inline-size: calc(var(--track) + var(--control-height-compact));
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.ask__dots::before {
+		content: '';
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline: calc(var(--control-height-compact) / 2);
+		block-size: var(--pen-line);
+		background: var(--color-line);
+		translate: 0 -50%;
+	}
+
+	.ask__dots--done {
+		inline-size: calc(var(--track) + var(--pen-dot));
+		align-items: center;
+		block-size: var(--control-height-compact);
+	}
+
+	.ask__dots--done::before {
+		inset-inline: calc(var(--pen-dot) / 2);
+	}
+
+	.ask__dots--done :global(.dot) {
+		position: relative;
+	}
+
+	/* Each dot is a 44 px target around a 10 px mark. */
+	.ask__dot {
+		position: relative;
+		display: grid;
+		place-items: center;
+		inline-size: var(--control-height-compact);
+		block-size: var(--control-height-compact);
+		border-radius: 50%;
+	}
+
+	.ask__dot::after {
+		content: '';
+		inline-size: var(--pen-dot);
+		block-size: var(--pen-dot);
+		border-radius: 50%;
+		background: var(--color-surface);
+		box-shadow: inset 0 0 0 var(--pen-dot-stroke) var(--color-line-strong);
+		transition:
+			background-color var(--duration-fast) var(--ease-out),
+			scale var(--duration-hover) var(--ease-out);
+	}
+
+	.ask__dot[aria-current='step']::after {
+		box-shadow: inset 0 0 0 var(--pen-dot-stroke) var(--color-ink);
+	}
+
+	.ask__dot:global(.is-done)::after {
+		background: var(--color-lemon);
+		box-shadow: inset 0 0 0 var(--pen-dot-stroke) var(--color-ink);
+	}
+
+	.ask__dot:disabled {
+		cursor: default;
+	}
+
+	@media (hover: hover) {
+		.ask__dot:not(:disabled, [aria-current='step']):hover::after {
+			scale: 1.3;
+		}
+	}
+
+	/* ---------- Chips: what the visitor has said so far ---------- */
+	.ask__chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2xs);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.ask__chips[hidden] {
+		display: none;
+	}
+
+	.ask__chips :global(.ask__chip) {
+		max-inline-size: 16rem;
+		min-block-size: 2rem;
+		padding: 0.375rem 0.875rem;
+		overflow: hidden;
+		border-radius: var(--radius-pill);
+		background: var(--color-sand);
+		color: var(--color-ink);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		transition: box-shadow var(--duration-fast) var(--ease-out);
+	}
+
+	@media (hover: hover) {
+		.ask__chips :global(.ask__chip:hover) {
+			box-shadow: inset 0 0 0 1.5px var(--color-ink);
+		}
+	}
+
+	/* ---------- Steps ---------- */
+	.ask__step {
+		display: grid;
+		gap: var(--space-s);
+		min-inline-size: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.ask__form--steps .ask__step:not(:global(.is-current)) {
+		display: none;
+	}
+
+	.ask__form:not(.ask__form--steps) [data-js-only] {
+		display: none;
+	}
+
+	.ask__question {
+		float: inline-start; /* a legend only joins the grid when floated */
+		inline-size: 100%;
+		padding: 0;
+	}
+
+	.ask__question + * {
+		clear: both;
+	}
+
+	.ask__hint {
+		display: block;
+		margin-block-start: calc(-1 * var(--space-2xs));
+	}
+
+	.ask__choices {
+		display: grid;
+		gap: var(--space-xs);
+		margin-block-start: var(--space-xs);
+	}
+
+	.choice {
+		display: flex;
+		align-items: center;
+		gap: var(--space-s);
+		min-block-size: clamp(3.5rem, 3rem + 1vw, 4rem);
+		padding-inline: var(--space-m);
+		border-radius: var(--radius-pill);
+		box-shadow: inset 0 0 0 1.5px var(--color-line-strong);
+		cursor: pointer;
+		transition:
+			box-shadow var(--duration-fast) var(--ease-out),
+			background-color var(--duration-fast) var(--ease-out),
+			transform var(--duration-hover) var(--ease-out);
+	}
+
+	.choice__dot {
+		inline-size: var(--pen-dot);
+		block-size: var(--pen-dot);
+		border-radius: 50%;
+		box-shadow: inset 0 0 0 var(--pen-dot-stroke) var(--color-ink);
+		flex: none;
+		transition: background-color var(--duration-fast) var(--ease-out);
+	}
+
+	.choice:has(:checked) {
+		background: var(--color-sand);
+		box-shadow: inset 0 0 0 1.5px var(--color-ink);
+	}
+
+	.choice:has(:checked) .choice__dot {
+		background: var(--color-ink);
+	}
+
+	.choice:has(:focus-visible) {
+		outline: var(--focus-ring);
+		outline-offset: var(--focus-offset);
+	}
+
+	.choice:has([aria-invalid='true']) {
+		box-shadow: inset 0 0 0 1.5px var(--color-ink);
+	}
+
+	@media (hover: hover) {
+		.choice:hover {
+			box-shadow: inset 0 0 0 1.5px var(--color-ink);
+			transform: translateY(-1px);
+		}
+	}
+
+	.choice:active {
+		transform: translateY(0);
+	}
+
+	/* ---------- Fields ---------- */
+	.field {
+		display: grid;
+		gap: var(--space-2xs);
+	}
+
+	.field__input {
+		inline-size: 100%;
+		min-block-size: 3.25rem;
+		padding: 0.75rem 1rem;
+		border: 0;
+		border-radius: var(--radius-sm);
+		background: var(--color-surface);
+		box-shadow: inset 0 0 0 1.5px var(--color-line-strong);
+		color: var(--color-ink);
+		transition: box-shadow var(--duration-fast) var(--ease-out);
+	}
+
+	.field__input--area {
+		min-block-size: 10.75rem;
+		resize: vertical;
+	}
+
+	.field__input::placeholder {
+		color: var(--color-muted);
+	}
+
+	.field__input:focus {
+		outline: none;
+		box-shadow: inset 0 0 0 1.5px var(--color-ink);
+	}
+
+	.field__input:focus-visible {
+		outline: var(--focus-ring);
+		outline-offset: 1px;
+	}
+
+	.field__input[aria-invalid='true'] {
+		background: var(--color-rose);
+		box-shadow: inset 0 0 0 1.5px var(--color-ink);
+	}
+
+	.ask__error {
+		color: var(--color-ink);
+	}
+
+	.ask__error[hidden] {
+		display: none;
+	}
+
+	.ask__mail {
+		text-decoration: underline;
+		text-decoration-thickness: var(--pen-line);
+		text-underline-offset: 0.2em;
+	}
+
+	.ask__keys {
+		display: none; /* keyboard hints only where there is a keyboard */
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.ask__keys {
+			display: block;
+		}
+	}
+
+	.ask__nav {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-s);
+		margin-block-start: var(--space-2xs);
+	}
+
+	.ask__form:not(.ask__form--steps) .ask__nav {
+		justify-content: flex-end;
+	}
+
+	.ask__back {
+		min-block-size: var(--control-height-compact);
+		padding-inline: 0.25rem;
+		color: var(--color-ink);
+	}
+
+	@media (hover: hover) {
+		.ask__back:hover {
+			text-decoration: underline;
+			text-decoration-thickness: var(--pen-line);
+			text-underline-offset: 0.3em;
+		}
+	}
+
+	.ask__nav :global(.button[aria-busy='true']) {
+		cursor: progress;
+		opacity: 0.8;
+	}
+
+	.ask__trap {
+		position: absolute;
+		inset-inline-start: -10000px;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+	}
+
+	/* ---------- Sent, not sent ---------- */
+	.ask__done,
+	.ask__not-sent {
+		display: none;
+	}
+
+	.ask__form,
+	.ask__done {
+		margin-block-end: var(--space-xl);
+	}
+
+	.ask__done {
+		gap: var(--space-s);
+		outline: none;
+	}
+
+	.ask__done .ask__top {
+		margin-block-end: var(--space-l);
+	}
+
+	.ask__done:target {
+		display: grid;
+		align-content: start;
+	}
+
+	.ask:global(.is-sent) .ask__form,
+	.ask:has(.ask__done:target) .ask__form {
+		display: none;
+	}
+
+	.ask:global(.is-sent) .ask__done {
+		display: grid;
+		align-content: start;
+	}
+
+	.ask__not-sent:target {
+		display: block;
+		order: -1;
+		margin-block-end: var(--space-m);
+		outline: none;
+	}
+
+	.ask__again {
+		display: inline-flex;
+		align-items: end;
+		justify-self: start;
+		gap: 0.25rem;
+		min-block-size: var(--control-height-compact);
+		margin-block-start: var(--space-s);
+		color: var(--color-ink);
+	}
+
+	.ask__again span {
+		padding-block-end: 0.5rem;
+		background: linear-gradient(currentcolor, currentcolor) no-repeat 0 100% / 100% var(--pen-line);
+	}
+
+	.ask__again :global(.dot) {
+		translate: 0 calc(var(--pen-dot) / 2 - var(--pen-line) / 2);
+		transition: translate var(--duration-hover) var(--ease-out);
+	}
+
+	@media (hover: hover) {
+		.ask__again:hover :global(.dot) {
+			translate: 3px calc(var(--pen-dot) / 2 - var(--pen-line) / 2);
+		}
+	}
+
+	.ask__note {
+		margin-block-start: auto;
+		padding-block-start: var(--space-m);
+		border-block-start: 1px solid var(--color-line);
+	}
+
+	/* ---------- Motion: a step slides in 12 px and fades ---------- */
+	@media (prefers-reduced-motion: no-preference) {
+		.ask__step:global(.is-entering) {
+			animation: ask-in 200ms var(--ease-out) both;
+		}
+
+		.ask__step:global(.is-entering-back) {
+			animation: ask-in-back 200ms var(--ease-out) both;
+		}
+
+		@keyframes ask-in {
+			from {
+				opacity: 0;
+				translate: 12px 0;
+			}
+		}
+
+		@keyframes ask-in-back {
+			from {
+				opacity: 0;
+				translate: -12px 0;
+			}
+		}
+	}
+</style>

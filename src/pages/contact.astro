@@ -1,0 +1,369 @@
+---
+/**
+ * /contact. Penpot boards "Contact — Desktop" / "Contact — Mobile" / "Contact — form states"
+ * (design/README.md, decision 19). The home's Contact line carries on: in from the left edge, it
+ * underlines the email address and ends in a lemon dot. Copy address sits under it, then the links.
+ * Wide (≥ 1024): the form beside it, as tall as the left column. Narrow: email, form, then links.
+ * The script measures the address and draws the line, again on resize; without JavaScript the
+ * address keeps a plain underline.
+ */
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Button from '../components/Button.astro';
+import Arrow from '../components/Arrow.astro';
+import ContactForm from '../components/ContactForm.astro';
+import PenPath from '../assets/icons/pen-path.svg'; // the script below sets its viewBox, path and end dot
+import { email } from '../data/site';
+import { links } from '../data/contact';
+---
+
+<Base
+	title="Contact — João Saro"
+	description="Write to João Saro: email, a short form, GitHub and LinkedIn."
+	pageType="service"
+>
+	<SiteHeader current="contact" />
+
+	<main id="main" class="contact">
+		<div class="contact__grid wrap">
+			<section class="intro" aria-labelledby="contact-title" data-enter>
+				<p class="t-label">03 — Contact</p>
+				<h1 id="contact-title" class="intro__title t-h1">
+					Building something?
+					<br /> Let's talk.
+				</h1>
+
+				<div class="address" style={`--chars:${email.length}`}>
+					<PenPath class="address__line" aria-hidden="true" focusable="false" />
+					<a class="address__email" href={`mailto:${email}`} data-address>
+						{email}
+					</a>
+				</div>
+
+				<div class="copy">
+					<Button variant="outline" arrow={null} data-copy={email}>
+						Copy address
+					</Button>
+					<p class="copy__status t-label" role="status" data-copy-status></p>
+				</div>
+			</section>
+
+			<section class="write" aria-labelledby="write-title">
+				<h2 id="write-title" class="visually-hidden">
+					Write a message
+				</h2>
+				<ContactForm email={email} class="write__form" />
+			</section>
+
+			<section class="elsewhere" aria-labelledby="elsewhere-title">
+				<h2 id="elsewhere-title" class="visually-hidden">
+					Elsewhere
+				</h2>
+				<ul class="elsewhere__list" role="list">
+					{links.map((link) => (
+						<li class="elsewhere__item">
+							<a class="elsewhere__link t-h4" href={link.href} target="_blank" rel="noopener">
+								<span class="elsewhere__label">{link.label}</span>
+								<Arrow direction="external" class="elsewhere__arrow" />
+								<span class="visually-hidden">(opens in a new tab)</span>
+							</a>
+							<p class="elsewhere__line t-body t-muted">{link.line}</p>
+						</li>
+					))}
+				</ul>
+			</section>
+		</div>
+	</main>
+</Base>
+
+<script>
+	const main = document.querySelector<HTMLElement>('main.contact');
+	const address = main?.querySelector<HTMLElement>('.address');
+	const svg = address?.querySelector<SVGSVGElement>('.address__line');
+	const text = address?.querySelector<HTMLElement>('[data-address]');
+
+	/** In from the page's left edge, down onto the address's baseline, along it to a dot past its end. */
+	function drawLine() {
+		const path = svg?.querySelector('path');
+		const circle = svg?.querySelector('circle');
+
+		if (!address || !svg || !path || !circle || !text) {
+			return;
+		}
+
+		const box = address.getBoundingClientRect();
+		const word = text.getBoundingClientRect();
+		const edge = -box.left; // the page's left edge, in the address's coordinates
+		const w = word.width;
+		const u = word.bottom - box.top + Math.max(6, word.height * 0.12); // under the descenders' tops
+		const rise = Math.min(60, Math.max(28, -edge * 0.5));
+		const dx = w + Math.max(8, word.height * 0.2);
+		const d = [
+			`M${edge - 2},${u - rise}`,
+			`C${edge * 0.55},${u - rise} ${edge * 0.4},${u} 0,${u}`,
+			`C${w * 0.35},${u + 5} ${w * 0.75},${u + 4} ${dx - 4},${u - 4}`,
+		].join(' ');
+
+		svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+		path.setAttribute('d', d);
+		circle.setAttribute('cx', String(dx + 2));
+		circle.setAttribute('cy', String(u - 5));
+		circle.setAttribute('r', word.height > 50 ? '6' : '5');
+		address.classList.add('has-line');
+	}
+
+	if (address) {
+		new ResizeObserver(drawLine).observe(document.documentElement);
+		void document.fonts.ready.then(drawLine);
+	}
+
+	// Copy address: the button says it worked (and the status line tells screen readers).
+	const copy = main?.querySelector<HTMLButtonElement>('[data-copy]');
+	const status = main?.querySelector<HTMLElement>('[data-copy-status]');
+	let reset = 0;
+
+	copy?.addEventListener('click', () => {
+		const value = copy.dataset.copy ?? '';
+		const label = copy.querySelector('span');
+		const say = (message: string) => {
+			if (label) {
+				label.textContent = message;
+			}
+
+			if (status) {
+				status.textContent = message === 'Copied' ? 'Address copied' : message;
+			}
+
+			window.clearTimeout(reset);
+			reset = window.setTimeout(() => {
+				if (label) {
+					label.textContent = 'Copy address';
+				}
+
+				if (status) {
+					status.textContent = '';
+				}
+			}, 2000);
+		};
+
+		navigator.clipboard.writeText(value).then(
+			() => {
+				say('Copied');
+			},
+			() => {
+				say('Select it above');
+			},
+		);
+	});
+</script>
+
+<style>
+	.contact {
+		position: relative;
+		overflow-x: clip;
+		padding-block: calc(var(--nav-h) + var(--space-xl)) var(--section-space);
+	}
+
+	.contact__grid {
+		display: grid;
+		grid-template-areas:
+			'intro'
+			'write'
+			'elsewhere';
+		gap: var(--space-xl);
+	}
+
+	/* ---------- The heading, the address and its line ---------- */
+	.intro {
+		grid-area: intro;
+		display: grid;
+		gap: var(--space-s);
+		justify-items: start;
+		container-type: inline-size;
+	}
+
+	.intro__title {
+		max-inline-size: 14em;
+	}
+
+	/* Sized so the whole address fits the column on one line: about half an em a character. */
+	.address {
+		position: relative;
+		justify-self: stretch;
+		margin-block-start: var(--space-xl);
+		font-size: min(3.75rem, calc((100cqi - 1.5rem) / (var(--chars) * 0.5)));
+		line-height: var(--leading-display);
+		letter-spacing: var(--tracking-heading);
+	}
+
+	.address__email {
+		display: inline-block;
+		padding-block-end: 0.12em;
+		border-block-end: var(--pen-line) solid var(--color-ink);
+		white-space: nowrap;
+	}
+
+	.address:global(.has-line) .address__email {
+		border-block-end-color: transparent;
+	}
+
+	@media (hover: hover) {
+		.address__email:hover {
+			color: var(--color-ink-pressed);
+		}
+	}
+
+	.address :global(.address__line) {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		max-inline-size: none;
+		overflow: visible;
+		pointer-events: none;
+	}
+
+	.address :global(.address__line path) {
+		fill: none;
+		stroke: var(--color-ink);
+		stroke-width: var(--pen-line);
+		stroke-linecap: round;
+	}
+
+	.address :global(.address__line circle) {
+		fill: var(--color-lemon);
+		stroke: var(--color-ink);
+		stroke-width: var(--pen-dot-stroke);
+	}
+
+	.address:not(:global(.has-line)) :global(.address__line) {
+		display: none;
+	}
+
+	.copy {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-xs) var(--space-s);
+		margin-block-start: var(--space-m);
+	}
+
+	/* ---------- The form ---------- */
+	.write {
+		grid-area: write;
+		display: grid;
+	}
+
+	/* ---------- GitHub, LinkedIn, the 2017 site: rows split by rules ---------- */
+	.elsewhere {
+		grid-area: elsewhere;
+		container-type: inline-size;
+	}
+
+	.elsewhere__list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-block-start: 1px solid var(--color-line);
+	}
+
+	.elsewhere__item {
+		display: grid;
+		gap: var(--space-3xs);
+		padding-block: var(--space-s);
+		border-block-end: 1px solid var(--color-line);
+	}
+
+	.elsewhere__link {
+		display: inline-flex;
+		align-items: center;
+		justify-self: start;
+		gap: 0.4em;
+		min-block-size: var(--control-height-compact);
+	}
+
+	.elsewhere__label {
+		background: linear-gradient(currentcolor, currentcolor) no-repeat 0 100% / 0 var(--pen-line);
+		padding-block-end: 0.1em;
+		transition: background-size var(--duration-hover) var(--ease-out);
+	}
+
+	.elsewhere :global(.elsewhere__arrow) {
+		block-size: 0.7em;
+		transition: translate var(--duration-hover) var(--ease-out);
+	}
+
+	@media (hover: hover) {
+		.elsewhere__link:hover .elsewhere__label {
+			background-size: 100% var(--pen-line);
+		}
+
+		.elsewhere__link:hover :global(.elsewhere__arrow) {
+			translate: 2px -2px;
+		}
+	}
+
+	/* Room for both: the link left, its line right. */
+	@container (width >= 30rem) {
+		.elsewhere__item {
+			grid-template-columns: auto minmax(0, 1fr);
+			align-items: center;
+			gap: var(--space-s);
+		}
+
+		.elsewhere__line {
+			text-align: end;
+		}
+	}
+
+	/* Phone: Copy address full width, like the board. */
+	@media (width < 600px) {
+		.copy {
+			place-self: stretch stretch;
+		}
+
+		.copy :global(.button) {
+			inline-size: 100%;
+		}
+	}
+
+	/* Tablet: page edges of 64 px at least, like /projects and /experience; a readable measure. */
+	@media (600px <= width < 1024px) {
+		:global(:root:has(main.contact)) {
+			--gutter: max(4rem, 7.8vw);
+		}
+
+		.contact__grid {
+			max-inline-size: 40rem;
+			margin-inline-start: var(--gutter);
+		}
+	}
+
+	/* Wide: the address and links left, the form beside them, as tall as they are. */
+	@media (width >= 1024px) {
+		.contact__grid {
+			grid-template:
+				'intro write' auto
+				'elsewhere write' 1fr / minmax(0, 1.1fr) minmax(0, 1fr);
+			gap: var(--space-xl) clamp(3rem, 7vw, 6.25rem);
+		}
+
+		.elsewhere {
+			align-self: end;
+		}
+	}
+
+	/* The heading enters once on load. */
+	@media (prefers-reduced-motion: no-preference) {
+		[data-enter] {
+			animation: contact-enter var(--duration-draw) var(--ease-out) both;
+		}
+
+		@keyframes contact-enter {
+			from {
+				opacity: 0;
+				translate: 0 8px;
+			}
+		}
+	}
+</style>

@@ -30,7 +30,8 @@ static HTML and CSS, then served by Cloudflare Workers.
 
 ```text
 src/
-├── pages/          index.astro (the home page) · lab.astro (/lab, the component workbench)
+├── pages/          index.astro (home) · projects/ · experience.astro · contact.astro · lab.astro (/lab, the workbench)
+├── data/           site facts and each page's content (projects, experience, contact: copy and form rules)
 ├── layouts/        Base.astro: the head, fonts and global styles every page shares
 ├── components/     Arrow, Button, Dot, Wordmark
 ├── assets/
@@ -38,9 +39,19 @@ src/
 │   └── option-strokes.json   the hero's pen lines, exported from Penpot
 └── styles/         tokens.css (colour, type, space) · global.css (base and type roles)
 public/             files served as they are: favicon, portrait.svg
+worker/             index.ts: the Cloudflare Worker behind /api/contact (the contact form, sent with Resend)
 design/             concepts, brand assets and the generators behind them (see its README)
 .github/profile/    the banner of the GitHub profile README
 ```
+
+## The contact form's Worker
+
+Static pages are served straight from `dist/`; only `/api/*` runs `worker/index.ts` (`wrangler.jsonc`).
+It needs two secrets, kept out of the repo: `RESEND_API_KEY` and `CONTACT_TO` (the inbox).
+
+- **Production:** `npx wrangler secret put RESEND_API_KEY`, then the same for `CONTACT_TO`.
+- **Locally:** put both in `.dev.vars` (ignored by git), run `npm run build`, then `npx wrangler dev`. The Astro dev
+  server doesn't run the Worker, so the form can't send from `npm run dev`.
 
 ## Code style
 
