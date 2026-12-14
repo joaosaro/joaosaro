@@ -86,6 +86,12 @@ const num = String(number).padStart(2, '0');
 </dialog>
 
 <style>
+	/* The title takes focus when the dialog opens, so a screen reader starts there. It isn't a control:
+	   no ring (WebKit would draw one after a tap). */
+	.pd__name:focus {
+		outline: none;
+	}
+
 	/* ---------- The dialog box ---------- */
 	.pd {
 		inline-size: min(100% - 2 * var(--gutter), 40rem);

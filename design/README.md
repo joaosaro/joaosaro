@@ -430,7 +430,41 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     - **`<main tabindex="-1">`**: Skip to content now moves focus into the page, not only the reading point.
     - **A dialog opened with the page** (`/projects/kintrae`) hands focus to its link in the index when it closes,
       not to the top of the page.
-
+    - **Checked in WebKit (desktop, iPhone) and Firefox too.** Three fixes: the dialog's focus hand-back also
+      counts focus left inside the closed dialog as lost (WebKit and Firefox drop it to `<body>` only after the
+      close); the contact steps' legend no longer floats (WebKit never floats a legend, so the hint overlapped
+      it by 10 px), and the hint sets its own space; the dialog title takes focus without a ring (WebKit drew
+      one after a tap).
+23. **Security, sharing and the 404 page (Dec 14)**: from the security, SEO, link and privacy audits.
+    - **Security headers** in `public/_headers` for every path: HSTS (a year; no `includeSubDomains` or preload,
+      which would bind every subdomain), `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a
+      `Permissions-Policy` that turns off camera, microphone, location, payment and USB, and a CSP with only
+      the rules that can't break a page: `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`,
+      `form-action 'self'`. Not chosen (yet): a `script-src` CSP; the pages carry small inline scripts, so it
+      needs Astro's hashed CSP and a check of every page.
+    - **The Worker**: the body limit holds while reading (a chunked post without `Content-Length` used to skip
+      it), and the email rule refuses `, ; : < > ( ) [ ] " ' \`, which can turn one reply-to field into a list
+      or a display name. The rule is still the input's `pattern`, valid in the `v` regex mode browsers use.
+    - **Share image `public/share.jpg`**: the home at 1200 × 630, which is the hero's short-landscape layout
+      (two-line headline, the portrait with its three options): a still of the real page, as the design-taste
+      kit asks. `og:image` (with size and alt), `og:site_name`, `twitter:card summary_large_image` on every
+      page. Not chosen: the 1440 hero scaled down (its small text goes soft) and a separate composed card.
+      Penpot: `Share image — 1200×630` holds it. Remake it after a hero change: screenshot `/` at 1200 × 630
+      with reduced motion, save as JPEG (quality 88).
+    - **404 page** (`src/pages/404.astro`, Penpot `404 — Desktop` / `404 — Mobile`): "Nothing at this
+      address.", a line on why, the three sections as the Contact page's rows (with the pen mark), Back to the
+      home page, and "404" set large in the line colour beside it from 1200 px (decoration, drawn by CSS, not
+      read). `wrangler.jsonc` `not_found_handling: "404-page"` serves it with a 404 status. The header gains
+      `nav` (the nav with no section current); the section lines moved to `src/data/site.ts` (home and 404
+      share them). A noindex page (404, /lab) now names no canonical URL.
+    - **SEO**: `@astrojs/sitemap` (`/sitemap-index.xml`, /lab left out), `public/robots.txt` names it
+      (Cloudflare prepends its managed content signals), and a schema.org `Person` on the home (name, site,
+      portrait, GitHub and LinkedIn; no job title).
+    - **Audited, nothing to change**: all 52 links land; the copy names no role (the struck titles are the
+      point); no third-party requests, cookies or analytics. `npm audit`'s four moderate notes are `svgo`, run
+      at build on our own SVGs; its "fix" is a downgrade to Astro 5.
+    - **Open, João's call**: the public CV PDF holds his mobile number. Removing it needs the CV's source
+      document, re-exported.
 
 ## Copy (current)
 

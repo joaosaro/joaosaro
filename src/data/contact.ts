@@ -51,8 +51,13 @@ export type ContactErrors = Partial<Record<ContactField, string>>;
 
 export const limits = { messageMin: 10, messageMax: 4000, nameMax: 100, emailMax: 254 } as const;
 
-/** The email rule, also the input's `pattern`, so the browser's own check (no JavaScript) agrees with it. */
-export const emailPattern = '[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}';
+/** What an address part may not hold: spaces, a second @, and the marks that make one field read as a list
+ * or a display name (`a,b@c.de`, `"x"@y.com`, `a<b>@c.de`) when it becomes the email's reply-to. */
+const addressChar = String.raw`[^\s@,;:<>\(\)\[\]"'\\]`;
+
+/** The email rule, also the input's `pattern`, so the browser's own check (no JavaScript) agrees with it.
+ * Valid in both the `u` and `v` regex modes (browsers compile `pattern` with `v`). */
+export const emailPattern = String.raw`${addressChar}+@${addressChar}+\.${addressChar}{2,}`;
 
 const emailShape = new RegExp(`^${emailPattern}$`);
 
