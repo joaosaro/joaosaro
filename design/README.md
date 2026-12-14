@@ -405,6 +405,21 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     itself. The `mailto:` stays only on the contact page's address. Renamed "Let's talk": "Email me" promised a mail app, and sat beside
     the nav's Contact link under another name. It now carries on into the contact page's heading. The
     Penpot boards still say "Email me →".
+21. **Performance pass (Dec 14)**: Lighthouse (mobile) already scored 99–100 on every page; this removed what
+    was left.
+    - **No trailing-slash redirect**: every link (`/projects`) was answered with a 307 to `/projects/`, about
+      800 ms a page view on a phone. `wrangler.jsonc` now has `html_handling: drop-trailing-slash` and Astro
+      `trailingSlash: 'never'`, matching the canonical URLs; `/projects/` redirects to `/projects`.
+    - **`public/_headers`**: `/_astro/*` (hashed names) is cached for a year, `immutable`. Pages stay revalidated.
+    - **Fraunces Latin preloaded** (`Base.astro`): found with the HTML, not after the CSS. Measured on a local
+      Worker, LCP on /contact went from 1.8 to 0.9 s and on /projects from 2.4 to 0.9 s (two of three runs).
+    - **Contact steps from the first paint**: `html.js`, set in `<head>`, hides steps 2–3 before layout (CLS
+      0.024 → 0). Without JavaScript the form is still one plain form.
+    - **Projects screenshots**: all lazy (they start below the first screen), and `sizes` measured: upright
+      the picture covers about one screen height on a phone, 1.3 on a tablet.
+    - Not chosen: Fraunces italic `wght` only (46 KB, not 82 KB) for "lemon.": without the opsz axis it is set
+      wider and flatter than the heading around it. `fetchpriority="high"` on the home portrait: no change in
+      LCP. Inlining the CSS: a little faster on the first visit, but loses the year-long cache.
 
 
 ## Copy (current)

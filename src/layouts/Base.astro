@@ -1,8 +1,13 @@
 ---
 import '@fontsource-variable/fraunces/standard.css'; // opsz + wght
-import '@fontsource-variable/fraunces/standard-italic.css'; // "lemon." — loads only when italic is used
+// "lemon." — loads only when italic is used. Keep "standard" (opsz + wght): the 46 kB wght-only file
+// sets it wider and flatter than the heading around it (tried and dropped, see design/README.md).
+import '@fontsource-variable/fraunces/standard-italic.css';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
+// The serif's Latin file, preloaded: every page's first text is set in it, and without the preload
+// the browser only finds it once the CSS has arrived. Same file (same hash) the CSS above points at.
+import frauncesLatin from '@fontsource-variable/fraunces/files/fraunces-latin-standard-normal.woff2?url';
 
 interface Props {
 	title: string;
@@ -31,6 +36,10 @@ const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{title}</title>
+		<link rel="preload" href={frauncesLatin} as="font" type="font/woff2" crossorigin />
+		<script is:inline>
+			document.documentElement.classList.add('js');
+		</script>
 		<meta name="description" content={description} />
 		{canonical && <link rel="canonical" href={canonical} />}
 		<meta property="og:type" content="website" />

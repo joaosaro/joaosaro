@@ -90,15 +90,17 @@ const tools = [
 				</p>
 			</div>
 			<ol class="mo-ph__list">
-				{projects.map((project, i) => (
+				{projects.map((project) => (
 					<li class="mo-ph__ch">
 						<figure class="mo-ph__pic">
+							{/* Lazy: the chapters start below the first screen. Held upright, the picture covers a box
+							    about one screen tall on a phone and 1.3 screens on a tablet (measured), hence the vh. */}
 							<Image
 								src={project.picture}
 								alt={project.pictureAlt}
 								widths={[640, 960, 1440]}
-								sizes="(orientation: portrait) 150vh, (width >= 1440px) 1200px, 92vw"
-								loading={i === 0 ? 'eager' : 'lazy'}
+								sizes="(orientation: portrait) and (width < 640px) 100vh, (orientation: portrait) 135vh, (width >= 1440px) 1200px, 92vw"
+								loading="lazy"
 							/>
 						</figure>
 						<h3>{project.name}</h3>
