@@ -112,10 +112,10 @@ const person = {
 	'@context': 'https://schema.org',
 	'@type': 'Person',
 	name: 'João Saro',
-	url: 'https://joaosaro.com/',
-	image: 'https://joaosaro.com/portrait.svg',
+	url: new URL('/', Astro.site).href,
+	image: new URL('/portrait.svg', Astro.site).href,
 	description: 'João Saro helps product teams build things people like to use.',
-	sameAs: links.filter((l) => !l.href.includes('netlify')).map((l) => l.href),
+	sameAs: links.filter((l) => l.profile).map((l) => l.href),
 };
 ---
 

@@ -443,8 +443,12 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
       `form-action 'self'`. Not chosen (yet): a `script-src` CSP; the pages carry small inline scripts, so it
       needs Astro's hashed CSP and a check of every page.
     - **The Worker**: the body limit holds while reading (a chunked post without `Content-Length` used to skip
-      it), and the email rule refuses `, ; : < > ( ) [ ] " ' \`, which can turn one reply-to field into a list
-      or a display name. The rule is still the input's `pattern`, valid in the `v` regex mode browsers use.
+      it), and the email rule refuses `, ; : < > ( ) [ ] " \` and spaces, which can turn one reply-to field into a
+      list or a display name. An apostrophe stays allowed: it is legal (`o'brien@…`) and can do neither (the PR #9
+      review caught a first version that refused it). Each mistake gets its own message: a character an address
+      can't hold, two @, nothing before the @, too long, or unfinished after the @. The rule is still the input's
+      `pattern`, valid in the `v` regex mode browsers use. `npm run smoke:contact` checks the Worker on
+      `wrangler dev` (each encoding, both 413 paths, honeypot, origin, GET) and never sends mail.
     - **Share image `public/share.jpg`**: the home at 1200 × 630, which is the hero's short-landscape layout
       (two-line headline, the portrait with its three options): a still of the real page, as the design-taste
       kit asks. `og:image` (with size and alt), `og:site_name`, `twitter:card summary_large_image` on every

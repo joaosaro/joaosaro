@@ -13,6 +13,7 @@
     "dev:stop": "astro dev stop",
     "build": "astro build",
     "preview": "astro preview",
+    "smoke:contact": "node worker/smoke.mjs",
     "astro": "astro",
     "format": "stylelint \"src/**/*.{css,astro}\" --fix && eslint . --fix && prettier --write .",
     "lint": "prettier --check . && stylelint \"src/**/*.{css,astro}\" && eslint . && astro check",
