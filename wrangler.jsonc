@@ -6,6 +6,9 @@
 	"assets": {
 		"directory": "./dist",
 		"binding": "ASSETS",
+		// Serve /projects from /projects/index.html, and redirect /projects/ to it: the site's links and
+		// canonical URLs have no trailing slash, so no page view pays for a redirect.
+		"html_handling": "drop-trailing-slash",
 		"run_worker_first": ["/api/*"],
 	},
 	// The contact form's sender; the domain must be verified in Resend. The key (RESEND_API_KEY) and the

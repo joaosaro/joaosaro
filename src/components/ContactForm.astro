@@ -229,7 +229,6 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		let reached = 0;
 		let arrowKey = false; // arrow keys move through radios and fire click: don't move on then
 
-		form.classList.add('ask__form--steps');
 		root.classList.add('is-enhanced');
 
 		// Landed on /contact#sent (a reload or a bookmark): show the thanks, without a name.
@@ -766,11 +765,13 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		border: 0;
 	}
 
-	.ask__form--steps .ask__step:not(:global(.is-current)) {
+	/* Steps from the first paint: html.js is set in <head> (Base.astro), before the form is laid out, so
+	   the form never shows all three steps and then shrinks to one when this script runs. */
+	:global(html.js) .ask__step:not(:global(.is-current)) {
 		display: none;
 	}
 
-	.ask__form:not(.ask__form--steps) [data-js-only] {
+	:global(html:not(.js)) [data-js-only] {
 		display: none;
 	}
 
@@ -861,7 +862,7 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		border: 0;
 		border-radius: var(--radius-sm);
 		background: var(--color-surface);
-		box-shadow: inset 0 0 0 1.5px var(--color-line-strong);
+		box-shadow: inset 0 0 0 1.5px var(--color-line-field);
 		color: var(--color-ink);
 		transition: box-shadow var(--duration-fast) var(--ease-out);
 	}
@@ -922,7 +923,7 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		margin-block-start: var(--space-2xs);
 	}
 
-	.ask__form:not(.ask__form--steps) .ask__nav {
+	:global(html:not(.js)) .ask__nav {
 		justify-content: flex-end;
 	}
 
