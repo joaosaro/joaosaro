@@ -1,6 +1,6 @@
 ---
 /**
- * The header on every page: wordmark, the three sections (inner pages only) and Email me, which
+ * The header on every page: wordmark, the three sections (inner pages only) and Let's talk, which
  * leads to /contact (left out there: the page is already where it goes).
  * The current section gets a lemon dot under it; the others draw an ink underline on hover.
  * It lies over the page's first screen (which keeps room for it), like the home's.
@@ -40,7 +40,7 @@ const { current, class: className } = Astro.props;
 		{current !== 'contact' && (
 			<div class="site-header__cta">
 				<Button href="/contact" size="compact">
-					Email me
+					Let's talk
 				</Button>
 			</div>
 		)}
@@ -115,7 +115,7 @@ const { current, class: className } = Astro.props;
 		}
 	}
 
-	/* Phone: wordmark and Email me on the first row, the sections on their own row below. */
+	/* Phone: wordmark and Let's talk on the first row, the sections on their own row below. */
 	@media (width < 600px) {
 		.site-nav {
 			order: 3;

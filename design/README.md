@@ -60,7 +60,7 @@ Rules of the drawing (`brand/portrait-unfinished.svg`):
   weight, then eases off) and ends at a lemon dot next to the option.
 
 Layout (1440 × 900, one screen):
-- Top: wordmark "João Saro." (left, Fraunces 26, tracking −1%, lemon period) · **Email me →** pill (right, ink;
+- Top: wordmark "João Saro." (left, Fraunces 26, tracking −1%, lemon period) · **Let's talk →** pill (right, ink;
   label JetBrains Mono 500 14, then the **pen mark**: a tapered paper stroke ending at a lemon dot, not a glyph; see decision 15).
 - Middle: options right-aligned to the dot column (x≈556), lines into the face. Option titles
   Fraunces 34 (tracking −0.8), descriptions Fraunces 15 muted, numbers mono 12.
@@ -79,7 +79,7 @@ Layout (1440 × 900, one screen):
 | Rule | Devices | Composition |
 |---|---|---|
 | landscape, ≥ 1024 wide and > 540 tall | laptops, desktops, iPad landscape | **Desktop**: options in a right-aligned column, long lines into the face, statement bottom-left. The art takes the tighter of width and height, so the lead always shows. |
-| portrait (any width) | phones and tablets held upright (boards `Home — Mobile`, `Home — iPad portrait`) | **Lead first, face points to the menu**: the statement on top; then the face, cut by the left edge through the middle of its left eye (not mirrored); the menu to its right, each word after a lemon dot, joined to the face's drawn right-hand outline by a short tapered ink line (back of the hair → Projects, ear → Experience, jaw → Contact). Phone (< 600): Email me becomes a full-width button at the bottom; tablet keeps the header pill and moves the menu out to 52 % of the width so the lines don't stay stubs. |
+| portrait (any width) | phones and tablets held upright (boards `Home — Mobile`, `Home — iPad portrait`) | **Lead first, face points to the menu**: the statement on top; then the face, cut by the left edge through the middle of its left eye (not mirrored); the menu to its right, each word after a lemon dot, joined to the face's drawn right-hand outline by a short tapered ink line (back of the hair → Projects, ear → Experience, jaw → Contact). Phone (< 600): Let's talk becomes a full-width button at the bottom; tablet keeps the header pill and moves the menu out to 52 % of the width so the lines don't stay stubs. |
 | landscape, < 1024 wide or ≤ 540 tall | phones on their side, short windows (board `Home — Phone landscape`) | **Two columns**: lead left; the whole face and the menu right, as tall as the screen allows but never squeezing the lead under 300 px. Tighter gutters; the h1 and menu words follow the height. |
 
 Why horizontal lines, not lines running *down* to a list: the face is ordered hair → ear → jaw from the
@@ -88,7 +88,7 @@ top; lines dropping to a list would cross or reverse the order. Each line stays 
 Sizes:
 - Phone (board `Home — Mobile`): art × 0.44, the portrait's left 33 % off screen (the left eye cut in half); words Fraunces 26 in a
   column 41 px right of the ear, **no numbers or descriptions**; h1 Fraunces 38 on two lines; the header
-  keeps only the wordmark; **Email me** is a full-width button at the bottom, in the thumb's reach.
+  keeps only the wordmark; **Let's talk** is a full-width button at the bottom, in the thumb's reach.
   Why: the lead says who João is before the menu, and the menu sits in the lower half, under the thumb.
   On phone the lines leave the face's outline, not the unfinished strokes (the crop hides that side), so
   the phone tells the story a little differently from desktop. Explored on the Home page, row 3:
@@ -140,7 +140,7 @@ iPad landscape and up: the desktop designs.
   a pen line with lemon dots) that opens each dialog. (2) The dealt **photo-chapters** moment (kit files
   in `public/assets/moments/`, loaded by `MomentsHead.astro`; token aliases in `tokens.css`): the
   section holds while each site's screenshot wipes in over the last, a panel naming the project.
-  (3) A closing screen: "The tools behind them" as a panel of real tool icons, Email me and See the
+  (3) A closing screen: "The tools behind them" as a panel of real tool icons, Let's talk and See the
   experience. The card grid, the page-wide pen line and the dialog picture were dropped: the moment
   wants each screenshot used once on the page.
 - **The pen line (Dec 13, Penpot "Projects — Desktop v2" / "Projects — Mobile v2"):** one line through the
@@ -164,7 +164,7 @@ iPad landscape and up: the desktop designs.
   backdrop and browser back close it (back if we opened it, else the URL is replaced by `/projects`).
   Without JavaScript the index rows and × are plain links, so it still works. Opening moves focus to the
   project's name.
-- **Header:** `SiteHeader` (wordmark, nav with a lemon dot under the current page, Email me), over the
+- **Header:** `SiteHeader` (wordmark, nav with a lemon dot under the current page, Let's talk), over the
   first screen, also used by the home without its nav. On phone the nav drops to its own row until the
   Menu is built. Tablet edges on this page are 64 px at least (the checker's rule).
 - **Design-taste gate:** the gate's rounds ran out (`GATE: OPEN`) while the reshape was in progress;
@@ -190,7 +190,7 @@ iPad landscape and up: the desktop designs.
 
 `Menu — Mobile` (opened by the Menu pill): full screen on **ink**; wordmark and Close pill in paper; the
 three options in Fraunces 46 (paper) with mono numbers, each on its own paper pen line from a lemon dot,
-short description in `#9FB0BC` (≈ 4.6:1 on ink); GitHub · LinkedIn need 44 px tap areas in the build; **Email me** as a full-width lemon button (the one place
+short description in `#9FB0BC` (≈ 4.6:1 on ink); GitHub · LinkedIn need 44 px tap areas in the build; **Let's talk** as a full-width lemon button (the one place
 lemon is a fill, so the main action stands out); GitHub · LinkedIn links; italic sign-off.
 
 ## Inner pages — "The line carries on" (concept, Dec 2026)
@@ -238,7 +238,7 @@ so it can be shared, and Esc, the × button and browser back all close it.
   i18next, Storybook.
 
 Each page ends on its line's last dot with **Next → (the following page)**. Shared header: wordmark,
-nav with a lemon dot under the active item, Email me.
+nav with a lemon dot under the active item, Let's talk.
 
 Penpot review (Dec 12): Staro Webkit removed (João doesn't use it; Kintrae took its card), the
 GitHub line names no specific project, "Based in" removed from Contact.
@@ -399,11 +399,12 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     - **Heading**: the board's "Need a front-end for your product?" named a role (no-role-label rule), so it is
       now "Building something? Let's talk." The 2017-site and GitHub labels above each link were dropped on
       desktop: the link text already says where it goes.
-20. **Email me leads to /contact (Dec 14, João)**: the header, home (phone) and Projects buttons no longer
+20. **Email me → "Let's talk", leading to /contact (Dec 14, João)**: the header, home (phone) and Projects buttons no longer
     open a `mailto:`; they go to `/contact`, which owns every way to write (address, Copy address, form,
     links), so a visitor without a mail app isn't stranded. The header leaves the button out on `/contact`
-    itself. The `mailto:` stays only on the contact page's address. Label kept as "Email me" for now (see
-    "Copy (current)").
+    itself. The `mailto:` stays only on the contact page's address. Renamed "Let's talk": "Email me" promised a mail app, and sat beside
+    the nav's Contact link under another name. It now carries on into the contact page's heading. The
+    Penpot boards still say "Email me →".
 
 
 ## Copy (current)
