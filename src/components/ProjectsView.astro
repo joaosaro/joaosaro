@@ -57,20 +57,32 @@ const tools = [
 					</Button>
 				</div>
 
-				<ol class="index" aria-label="The four projects" data-ui>
-					{projects.map((project) => (
-						<li class="index__item">
-							<Dot class="index__dot" />
-							<a class="index__link" href={`/projects/${project.slug}`} data-project={project.slug}>
-								<img class="index__mark" src={project.mark.src} alt="" width="40" height="40" />
-								<span class="index__words">
-									<span class="index__name t-h4">{project.name}</span>
-									<span class="index__line t-small">{project.summary}</span>
-								</span>
-							</a>
-						</li>
-					))}
-				</ol>
+				<div class="index" data-ui>
+					<p class="index__hint t-label" id="index-hint">
+						Open one to see its stack
+					</p>
+					<ol class="index__list" aria-labelledby="index-hint">
+						{projects.map((project) => (
+							<li class="index__item">
+								<Dot class="index__dot" />
+								<a
+									class="index__link"
+									href={`/projects/${project.slug}`}
+									data-project={project.slug}
+								>
+									<img class="index__mark" src={project.mark.src} alt="" width="40" height="40" />
+									<span class="index__words">
+										<span class="index__head">
+											<span class="index__name t-h4">{project.name}</span>
+											<Arrow class="index__arrow" />
+										</span>
+										<span class="index__line t-small">{project.summary}</span>
+									</span>
+								</a>
+							</li>
+						))}
+					</ol>
+				</div>
 			</div>
 		</div>
 	</section>
@@ -85,9 +97,7 @@ const tools = [
 			</ol>
 			<div class="mo-ph__head">
 				<h2 class="t-h2">The projects, one at a time</h2>
-				<p class="t-lead">
-					Scroll from one to the next. The list at the top opens each one's stack.
-				</p>
+				<p class="t-lead">Scroll from one to the next.</p>
 			</div>
 			<ol class="mo-ph__list">
 				{projects.map((project) => (
@@ -528,6 +538,18 @@ const tools = [
 		padding: var(--space-l);
 		border-radius: var(--radius-card);
 		background: var(--color-sand);
+	}
+
+	/* Ink, not the label's muted grey: muted is 4.35:1 on sand, large text only (tokens.css). */
+	.index__hint {
+		margin-block-end: var(--space-m);
+		color: var(--color-ink);
+		padding-inline-start: calc(var(--rail) + var(--space-s));
+	}
+
+	.index__list {
+		margin: 0;
+		padding: 0;
 		list-style: none;
 	}
 
@@ -551,7 +573,7 @@ const tools = [
 	}
 
 	.index__item:first-child::before {
-		inset-block-start: calc(-1 * var(--space-l));
+		inset-block-start: 1.25rem;
 	}
 
 	.index__item:last-child::before {
@@ -578,7 +600,28 @@ const tools = [
 		grid-template-columns: 2.5rem 1fr;
 		gap: var(--space-s);
 		align-items: start;
+
+		/* Padded for the hover tint, pulled back by as much so the row keeps its lines. */
+		margin: calc(-1 * var(--space-2xs)) calc(-1 * var(--space-xs));
+		padding: var(--space-2xs) var(--space-xs);
 		border-radius: var(--radius-md);
+		transition: background-color var(--duration-hover) var(--ease-out);
+	}
+
+	.index__link:focus-visible {
+		background: var(--color-paper);
+	}
+
+	.index__head {
+		display: flex;
+		align-items: center;
+		gap: var(--space-xs);
+	}
+
+	/* Always shown, after the name: the row's one signal on touch, where nothing hovers. */
+	.index__link :global(.index__arrow) {
+		font-size: 1.125rem;
+		transition: translate var(--duration-hover) var(--ease-out);
 	}
 
 	.index__mark {
@@ -594,13 +637,20 @@ const tools = [
 	}
 
 	.index__name {
-		justify-self: start;
 		background: linear-gradient(currentcolor, currentcolor) no-repeat 0 100% / 0 var(--pen-line);
 		padding-block-end: 0.08em;
 		transition: background-size var(--duration-hover) var(--ease-out);
 	}
 
 	@media (hover: hover) {
+		.index__link:hover {
+			background: var(--color-paper);
+		}
+
+		.index__link:hover :global(.index__arrow) {
+			translate: 3px 0;
+		}
+
 		.index__link:hover .index__name {
 			background-size: 100% var(--pen-line);
 		}
@@ -623,12 +673,20 @@ const tools = [
 			display: none;
 		}
 
+		.index {
+			padding-inline: var(--space-s);
+		}
+
 		.index__item {
 			padding-block-end: var(--space-s);
 		}
 
 		.index__link {
 			align-items: center;
+		}
+
+		.index__link :global(.index__arrow) {
+			font-size: var(--text-button);
 		}
 	}
 

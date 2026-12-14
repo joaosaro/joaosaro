@@ -137,12 +137,14 @@ iPad landscape and up: the desktop designs.
 - **Layout (reshaped Dec 13 to pass the design-taste gate, João's call):** three parts instead of the
   Penpot grid. (1) An opening screen: label, h1 "Side projects I've been building lately.", a fact line,
   "See the projects", and beside it the four projects as an index panel on sand (each one's favicon on
-  a pen line with lemon dots) that opens each dialog. (2) The dealt **photo-chapters** moment (kit files
+  a pen line with lemon dots) that opens each dialog. The panel opens with the label "Open one to see its
+  stack" (in ink: muted is under 4.5:1 on sand), each name carries the pen-mark arrow, and a row tints
+  to paper on hover and keyboard focus (decision 24). (2) The dealt **photo-chapters** moment (kit files
   in `public/assets/moments/`, loaded by `MomentsHead.astro`; token aliases in `tokens.css`): the
   section holds while each site's screenshot wipes in over the last, a panel naming the project.
   (3) A closing screen: "The tools behind them" as a panel of real tool icons, Let's talk and See the
   experience. The card grid, the page-wide pen line and the dialog picture were dropped: the moment
-  wants each screenshot used once on the page.
+  wants each screenshot used once on the page. (The dialog picture came back on Dec 14: decision 25.)
 - **The pen line (Dec 13, Penpot "Projects — Desktop v2" / "Projects — Mobile v2"):** one line through the
   page, the home's Projects line carrying on. Wide: in from the left edge, along above the heading, down
   the index panel as its rail, out under it to the margin (half the page edge), down past the projects and
@@ -471,6 +473,21 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
       at build on our own SVGs; its "fix" is a downgrade to Astro 5.
     - **Open, João's call**: the public CV PDF holds his mobile number. Removing it needs the CV's source
       document, re-exported.
+24. **The project index reads as links (Dec 14)**: review question "is the project list obviously
+    clickable?" No: at rest nothing marked a row as a link, and the rail and dots read as a timeline; the
+    only signals (name underline, mark lift) were hover-only, so touch got none; the hint "The list at the
+    top opens each one's stack" sat in the next section, below the list. Now each name carries the pen-mark
+    arrow (always shown: the touch signal; nudges on hover like Next → Experience), the whole row tints to
+    paper on hover and focus, and the hint is the panel's own label ("Open one to see its stack"). Not
+    chosen: rows as paper tiles (heavier, crowds the rail) and the label alone (too weak). A first build put
+    the arrow in its own column at the row's end; at 1024 that wrapped the summaries to four lines and pushed
+    the opening screen past the fold, so the arrow sits after the name.
+25. **The dialog shows the project's screenshot again (Dec 14, João)**: each dialog has the site's screenshot
+    between the lead and the buttons, as the original dialog boards drew it (left column on desktop, full
+    width on the sheet). It is the same file as the project's chapter, so a screenshot now shows twice; the
+    dialog is modal, so never side by side. 16:10 frame held from the top, the chapters' hairline edge, no
+    caption; lazy, so a closed dialog loads nothing. The body grid's first column is `minmax(0, 1fr)` so the
+    picture can't widen the sheet.
 
 ## Copy (current)
 
