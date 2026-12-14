@@ -26,3 +26,7 @@ pnpm-debug.log*
 # design-taste skill: Chrome profiles and run state are local; keep only the waiver log
 .taste-skill/*
 !.taste-skill/waivers.json
+
+# Worker secrets for `wrangler dev`
+.dev.vars*
+.wrangler/

@@ -23,7 +23,15 @@ const blocks = [
 ];
 
 export default defineConfig(
-	globalIgnores(['dist/', '.astro/', 'node_modules/', 'public/', 'design/', '.taste-skill/']),
+	globalIgnores([
+		'dist/',
+		'.astro/',
+		'.wrangler/',
+		'node_modules/',
+		'public/',
+		'design/',
+		'.taste-skill/',
+	]),
 	js.configs.recommended,
 	tseslint.configs.strictTypeChecked,
 	tseslint.configs.stylisticTypeChecked,

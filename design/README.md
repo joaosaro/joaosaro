@@ -26,7 +26,12 @@ this folder holds the assets, tokens and generators the Astro site will use.
 - **Projects page and project dialog: built** (Dec 13) in `src/pages/projects/` with João's real projects
   (Kintrae, AtlasGuess, A Bunch of Dados, this site); see "Projects page (built)".
 - **Experience page: built** (Dec 13) in `src/pages/experience.astro`, data in `src/data/experience.ts`;
-  see decision 18; content from the CV. Contact and the phone Menu: not built yet.
+  see decision 18; content from the CV.
+- **Contact page and form: built** (Dec 14) in `src/pages/contact.astro` and `src/components/ContactForm.astro`,
+  copy and rules in `src/data/contact.ts`, sending in `worker/index.ts` (Resend); see decision 19. Boards
+  `Contact — Desktop`, `Contact — Mobile` (reworked) and `Contact — form states` (new). Previews:
+  `concepts/contact-desktop.png`, `contact-mobile.png`, `contact-form-states.png`. To go live it needs the real
+  inbox and a Resend key (see "Next steps"). The phone Menu: not built yet.
 
 ## Brief
 
@@ -369,6 +374,31 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     pen" and reads as part of the timeline. Rejected: a grey bar down the left (a generic blockquote), a
     short pen stroke with a lemon dot over each (too many lemon dots competing with the timeline's), a
     sand panel 2 × 2 (a box inside the step), ruled rows, a plain list and a numbered 2 × 2 grid.
+19. **Contact: a short step form beside the email (Dec 14, João)**: João asked for a simple but dynamic
+    form next to the contacts, inspired by Typeform's one question at a time but not its look.
+    - **Beside the email** (João's pick): wide screens split, the address and links left, the form in a white
+      card right, as tall as the left column, so the page stays one screen at 1440 × 900. The address drops
+      from 96 to 60 px (sized to its column: `100cqi / (characters × 0.5)`), Copy address moves under the
+      line's dot, and GitHub · LinkedIn · 2017 site become rows split by rules. Narrow: address, form, links.
+      Not chosen: a second screen under the email, and a form that unfolds from a button (hidden by default).
+    - **Three steps**: what it's about (three pill choices; a pick moves on), a message (its prompt follows
+      the choice), then name and email. Progress is a short pen line with a dot per step (done = lemon,
+      current = ink ring, done dots go back); earlier answers show as chips that also go back. Enter = next,
+      Shift + Enter = new line, Esc = back. Steps slide 12 px and fade (200 ms; none with reduced motion).
+      Errors sit under their field (rose ground, ink outline: the palette has no red). Sent: "Thanks, Ana."
+      and the reply address, ending in the line's lemon dot. Without JavaScript it is one plain form that
+      posts and lands on `/contact#sent`, `#not-valid` (wrong input) or `#not-sent` (shown with `:target`); the
+      email input's `pattern` is the same rule the Worker uses, so the browser catches `me@gmail` first.
+    - **Card in white, not sand**: muted text is only 4.35:1 on sand.
+    - **Sending through Resend** (João's pick) from a small Worker on the existing Cloudflare deploy:
+      `wrangler.jsonc` runs the Worker for `/api/*` only (`run_worker_first`), everything else stays static.
+      The Worker re-checks the form with the page's own rules, drops honeypot hits and cross-origin posts,
+      allows 5 sends a minute per visitor (rate-limit binding), refuses bodies over 20 KB, gives Resend 10 s, and
+      sets the visitor as reply-to. Subject: `[joaosaro.com] {topic} — {name}`, for inbox filters. Not chosen:
+      Cloudflare's own email sending (João already uses Resend) and a mailto-only form (breaks without a mail app).
+    - **Heading**: the board's "Need a front-end for your product?" named a role (no-role-label rule), so it is
+      now "Building something? Let's talk." The 2017-site and GitHub labels above each link were dropped on
+      desktop: the link text already says where it goes.
 
 
 ## Copy (current)
@@ -388,8 +418,10 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
   JiTT.travel · Before tech — freelance, a family company, then F3M in Maputo · Studies — management at
   the University of Coimbra. Six steps, so the page now runs one step past the Penpot
   boards (five), which still show the earlier draft.
-- Placeholders still to replace with João's real info: email (`hello@joaosaro.com` was invented,
-  now in `src/data/site.ts`).
+- Contact page (Dec 14): h1 "Building something? Let's talk."; form copy (questions, prompts, errors) in
+  `src/data/contact.ts`.
+- Email (Dec 14, João): `joaovlsaro@gmail.com`, in `src/data/site.ts` (header, hero, contact page). It replaced the
+  invented `hello@joaosaro.com`; the Penpot boards still show the old one.
 
 ## Visual system
 
@@ -433,10 +465,12 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
 3. Draw the iPad-portrait inner pages if the rules above need checking.
 4. Build in Astro (this repo). **Done:** foundations (decision 14: tokens, base styles, layout, Wordmark,
    Button, Arrow, Dot, `/lab`) and the homepage hero. **Done:** `/projects` and the project dialog. **Done:** `/experience`
-   (content from the CV in `public/joao-saro-cv.pdf`). Next:
-   `/contact` (linked from the hero and the header, 404 until then), the phone Menu and
-   the home → page view transition; then run the design-taste gate on each built page.
-5. The hero's open items: the drawn-on-load motion (above), the real email address.
+   (content from the CV in `public/joao-saro-cv.pdf`). **Done:** `/contact` and its form. Next: the phone Menu and
+   the home → page view transition; then run the design-taste gate on the home.
+5. The hero's open item: the drawn-on-load motion (above).
+6. Contact form go-live: verify `joaosaro.com` in Resend (or change
+   `CONTACT_FROM` in `wrangler.jsonc` to a verified domain); then `npx wrangler secret put RESEND_API_KEY` and
+   `npx wrangler secret put CONTACT_TO` (the inbox). Confirm the GitHub and LinkedIn handles in `src/data/contact.ts`.
 
 ## Penpot map (file "New File 3")
 
@@ -444,7 +478,8 @@ Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-800
 
 - **Home** (rows: desktop pages · project dialogs · phone and iPad · states and menu) → `Home — Desktop` (final hero); `Home — Mobile`, `Home — iPad portrait` (hero at other sizes); `Projects — Mobile`, `Experience — Mobile`,
   `Contact — Mobile`, `Projects — Kintrae sheet (mobile)`; `States — interactions`, `Menu — Mobile`; `Projects — Desktop`, `Experience — Desktop`,
-  `Contact — Desktop` (inner pages concept); `Projects — <name> dialog` ×4; `Note — click transition`.
+  `Contact — Desktop` (inner pages concept; Contact reworked Dec 14 with the form, decision 19), `Contact — form states`
+  (under it: step 2, step 3 with an error, sent); `Projects — <name> dialog` ×4; `Note — click transition`.
 - **Delivery** (Dec 13) → the finished, approved boards only, as detached copies: `Home — Desktop`,
   `Projects — Desktop` and `Projects — Mobile` (the v2: chapters + the line), `Home — iPad portrait`, `Home — Mobile`,
   `Home — Phone landscape`, `Logo — final`. The working boards stay where they are; when one is
@@ -490,6 +525,7 @@ Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-800
 | `concepts/projects-mobile.png`, `experience-mobile.png`, `contact-mobile.png`, `project-sheet-mobile.png` | Inner pages and the project sheet on phone |
 | `concepts/states-interactions.png`, `menu-mobile.png` | Hover/focus/press states and the phone menu |
 | `concepts/projects-desktop.png`, `experience-desktop.png`, `contact-desktop.png`, `project-dialog-{kintrae,cobalt,jitt,proverbios}.png`, `transition-note.png` | Previews of the inner-pages concept |
+| `concepts/contact-form-states.png` | The contact form's step 2, step 3 with an error, and sent |
 
 ## Logo (final spec)
 
