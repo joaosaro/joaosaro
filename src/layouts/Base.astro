@@ -12,7 +12,7 @@ import frauncesLatin from '@fontsource-variable/fraunces/files/fraunces-latin-st
 interface Props {
 	title: string;
 	description?: string;
-	/** Hide from search engines (the /lab workbench). */
+	/** Keep out of search results, with no canonical URL (the /lab workbench, the 404 page). */
 	noindex?: boolean;
 	/** The design-taste kind of page (`data-type`, `page-type`), read by its checks. */
 	pageType?: string;
@@ -26,8 +26,11 @@ const {
 } = Astro.props;
 
 // No trailing slash, to match the site's links and the dialog URLs (/projects/kintrae).
+// A noindex page (/lab, the 404) names no canonical URL: it isn't one.
 const path = Astro.url.pathname.replace(/(.)\/$/, '$1');
-const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
+const canonical = Astro.site && !noindex ? new URL(path, Astro.site).href : undefined;
+// The share image: the home hero at 1200 × 630, a still of the real page (public/share.jpg, design/README.md decision 23).
+const shareImage = Astro.site ? new URL('/share.jpg', Astro.site).href : '/share.jpg';
 ---
 
 <!doctype html>
@@ -46,8 +49,16 @@ const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		{canonical && <meta property="og:url" content={canonical} />}
-		<meta name="twitter:card" content="summary" />
-		{noindex && <meta name="robots" content="noindex, nofollow" />}
+		<meta property="og:site_name" content="João Saro" />
+		<meta property="og:image" content={shareImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta
+			property="og:image:alt"
+			content="João Saro's pen portrait beside the words: Just a maker with a twist of lemon."
+		/>
+		<meta name="twitter:card" content="summary_large_image" />
+		{noindex && <meta name="robots" content="noindex" />}
 		<meta name="theme-color" content="#FBFAF5" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" sizes="48x48" />

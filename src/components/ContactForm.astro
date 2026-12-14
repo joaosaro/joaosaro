@@ -776,18 +776,19 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 	}
 
 	.ask__question {
-		float: inline-start; /* a legend only joins the grid when floated */
 		inline-size: 100%;
 		padding: 0;
-	}
-
-	.ask__question + * {
-		clear: both;
 	}
 
 	.ask__hint {
 		display: block;
 		margin-block-start: calc(-1 * var(--space-2xs));
+	}
+
+	/* A step's legend stays outside the fieldset's grid (WebKit never floats a legend, so it can't join
+	   the grid in every browser), so the hint under it sets the space itself: the grid gap less 2xs. */
+	.ask__step > .ask__hint {
+		margin-block-start: calc(var(--space-s) - var(--space-2xs));
 	}
 
 	.ask__choices {

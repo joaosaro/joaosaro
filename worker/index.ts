@@ -39,12 +39,59 @@ const maxBody = 20_000; // bytes
 
 const oneLine = (value: string) => value.replace(/[\r\n]+/g, ' ').trim();
 
-async function readBody(request: Request): Promise<Record<string, unknown> | null> {
+/** The body's bytes, read up to `max`: null past it. Content-Length can be absent (a chunked post) or
+ * wrong, so the limit holds while reading, not only on the header. */
+async function readLimited(request: Request, max: number): Promise<Uint8Array<ArrayBuffer> | null> {
+	if (!request.body) {
+		return new Uint8Array();
+	}
+
+	const reader = request.body.getReader();
+	const chunks: Uint8Array[] = [];
+	let size = 0;
+
+	for (;;) {
+		const { done, value } = await reader.read();
+
+		if (done) {
+			break;
+		}
+
+		size += value.byteLength;
+
+		if (size > max) {
+			await reader.cancel();
+
+			return null;
+		}
+
+		chunks.push(value);
+	}
+
+	const bytes = new Uint8Array(size);
+	let at = 0;
+
+	for (const chunk of chunks) {
+		bytes.set(chunk, at);
+		at += chunk.byteLength;
+	}
+
+	return bytes;
+}
+
+type Body = Record<string, unknown> | 'too-big' | null;
+
+async function readBody(request: Request): Promise<Body> {
 	const type = request.headers.get('Content-Type') ?? '';
+	const bytes = await readLimited(request, maxBody);
+
+	if (!bytes) {
+		return 'too-big';
+	}
 
 	try {
 		if (type.includes('application/json')) {
-			const body: unknown = await request.json();
+			const body: unknown = JSON.parse(new TextDecoder().decode(bytes));
 
 			return body && typeof body === 'object' ? (body as Record<string, unknown>) : null;
 		}
@@ -53,7 +100,10 @@ async function readBody(request: Request): Promise<Record<string, unknown> | nul
 			type.includes('application/x-www-form-urlencoded') ||
 			type.includes('multipart/form-data')
 		) {
-			return Object.fromEntries(await request.formData());
+			// formData() parses both encodings; it needs the original Content-Type (multipart's boundary).
+			const form = await new Response(bytes, { headers: { 'Content-Type': type } }).formData();
+
+			return Object.fromEntries(form);
 		}
 	} catch {
 		return null;
@@ -126,6 +176,10 @@ async function handleContact(request: Request, env: Env): Promise<Outcome> {
 	}
 
 	const body = await readBody(request);
+
+	if (body === 'too-big') {
+		return { ok: false, status: 413 };
+	}
 
 	if (!body) {
 		return { ok: false, status: 400 };

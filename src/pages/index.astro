@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import strokes from '../assets/option-strokes.json';
+import { links } from '../data/contact';
+import { sectionLine } from '../data/site';
 
 /*
  * Hero, from Penpot board "Home — Desktop" (+ "Home — iPad portrait", "Home — Mobile").
@@ -14,7 +16,7 @@ const options = [
 		key: 'projects',
 		num: '01',
 		title: 'Projects',
-		desc: "Products I've helped build, and side projects",
+		desc: sectionLine('projects'),
 		href: '/projects',
 		dotY: 242.62,
 		faceX: 0.86, // portrait and short landscape: where the line leaves the face's outline
@@ -24,7 +26,7 @@ const options = [
 		key: 'experience',
 		num: '02',
 		title: 'Experience',
-		desc: 'From business school to software · full CV',
+		desc: sectionLine('experience'),
 		href: '/experience',
 		dotY: 399.74,
 		faceX: 0.957,
@@ -34,7 +36,7 @@ const options = [
 		key: 'contact',
 		num: '03',
 		title: 'Contact',
-		desc: 'Email, GitHub, LinkedIn',
+		desc: sectionLine('contact'),
 		href: '/contact',
 		dotY: 557.63,
 		faceX: 0.864,
@@ -104,9 +106,21 @@ function penLine(seed: number) {
 
 	return `M${top.join('L')}L${bottom.join('L')}Z`;
 }
+
+/* Who the site is about, for search engines (schema.org Person). No job title: the site names no role. */
+const person = {
+	'@context': 'https://schema.org',
+	'@type': 'Person',
+	name: 'João Saro',
+	url: Astro.site ? new URL('/', Astro.site).href : '/',
+	image: Astro.site ? new URL('/portrait.svg', Astro.site).href : '/portrait.svg',
+	description: 'João Saro helps product teams build things people like to use.',
+	sameAs: links.filter((l) => l.profile).map((l) => l.href),
+};
 ---
 
 <Base title="João Saro — Just a maker with a twist of lemon">
+	<script type="application/ld+json" slot="head" set:html={JSON.stringify(person)} />
 	<SiteHeader />
 
 	<main id="main" tabindex="-1">

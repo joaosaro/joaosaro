@@ -1,0 +1,5 @@
+# Cloudflare prepends its managed content signals to this file when they are on.
+User-agent: *
+Allow: /
+
+Sitemap: https://joaosaro.com/sitemap-index.xml

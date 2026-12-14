@@ -1,0 +1,177 @@
+---
+/**
+ * The 404 page (dist/404.html, served by wrangler's not_found_handling: "404-page").
+ * Penpot boards "404 — Desktop" / "404 — Mobile" (design/README.md, decision 23).
+ * One screen: what happened in a line, the three sections as the Contact page's rows (each with the
+ * pen mark), the way home, and "404" set large in the line colour beside it from 1200 px (at 1024 it would touch the rows).
+ */
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Button from '../components/Button.astro';
+import Arrow from '../components/Arrow.astro';
+import { sections } from '../data/site';
+---
+
+<Base
+	title="Not found — João Saro"
+	description="There's no page at this address. Projects, experience and contact are one click away."
+	noindex
+	pageType="service"
+>
+	<SiteHeader nav />
+
+	<main id="main" tabindex="-1" class="lost wrap">
+		<section class="intro" aria-labelledby="lost-title" data-enter>
+			<p class="t-label">404 — Not found</p>
+			<h1 id="lost-title" class="t-h1">
+				Nothing at this address.
+			</h1>
+			<p class="intro__lead t-lead t-muted">
+				The link may be old or mistyped. Everything on the site lives in one of these three:
+			</p>
+
+			<ul class="ways" role="list">
+				{sections.map((s) => (
+					<li class="ways__item">
+						<a class="ways__link t-h4" href={s.href}>
+							<span class="ways__label">{s.title}</span>
+							<Arrow class="ways__arrow" />
+						</a>
+						<p class="ways__line t-body t-muted">{s.line}</p>
+					</li>
+				))}
+			</ul>
+
+			<Button href="/">Back to the home page</Button>
+		</section>
+
+		<!-- Decoration (WCAG 1.4.3 exempts it): drawn by CSS, so it is never read or picked as text. -->
+		<div class="numeral" aria-hidden="true"></div>
+	</main>
+</Base>
+
+<style>
+	.lost {
+		display: grid;
+		align-items: center;
+		min-block-size: 100svh;
+		padding-block: calc(var(--nav-h) + var(--space-l)) var(--space-xl);
+	}
+
+	.intro {
+		display: grid;
+		gap: var(--space-s);
+		justify-items: start;
+		max-inline-size: 35rem; /* 560 px, as on the board */
+		container-type: inline-size;
+	}
+
+	.intro__lead {
+		margin-block-end: var(--space-s);
+	}
+
+	/* ---------- The three sections: the Contact page's rows ---------- */
+	.ways {
+		justify-self: stretch;
+		margin: 0 0 var(--space-m);
+		padding: 0;
+		list-style: none;
+		border-block-start: 1px solid var(--color-line);
+	}
+
+	.ways__item {
+		display: grid;
+		gap: var(--space-3xs);
+		padding-block: var(--space-s);
+		border-block-end: 1px solid var(--color-line);
+	}
+
+	.ways__link {
+		display: inline-flex;
+		align-items: center;
+		justify-self: start;
+		gap: 0.4em;
+		min-block-size: var(--control-height-compact);
+	}
+
+	.ways__label {
+		background: linear-gradient(currentcolor, currentcolor) no-repeat 0 100% / 0 var(--pen-line);
+		padding-block-end: 0.1em;
+		transition: background-size var(--duration-hover) var(--ease-out);
+	}
+
+	.ways :global(.ways__arrow) {
+		font-size: var(--text-button);
+		transition: translate var(--duration-hover) var(--ease-out);
+	}
+
+	@media (hover: hover) {
+		.ways__link:hover .ways__label {
+			background-size: 100% var(--pen-line);
+		}
+
+		.ways__link:hover :global(.ways__arrow) {
+			translate: 3px 0;
+		}
+	}
+
+	@container (width >= 30rem) {
+		.ways__item {
+			grid-template-columns: auto minmax(0, 1fr);
+			align-items: center;
+			gap: var(--space-s);
+		}
+
+		.ways__line {
+			text-align: end;
+		}
+	}
+
+	/* ---------- "404", set large: only where there is room beside the words ---------- */
+	.numeral {
+		display: none;
+	}
+
+	@media (width >= 1200px) {
+		.lost {
+			grid-template-columns: minmax(0, 35rem) minmax(0, 1fr);
+			gap: var(--space-xl);
+		}
+
+		.numeral {
+			display: block;
+			justify-self: end;
+			margin: 0;
+			font-family: var(--font-serif);
+			font-size: clamp(12rem, 19vw, 17.5rem);
+			line-height: 1;
+			letter-spacing: -0.02em;
+			color: var(--color-line);
+		}
+
+		.numeral::before {
+			content: '404';
+		}
+	}
+
+	/* Phone: the button full width, like the board. */
+	@media (width < 600px) {
+		.intro :global(.button) {
+			justify-self: stretch;
+		}
+	}
+
+	/* The words enter once on load, like the other pages' headings. */
+	@media (prefers-reduced-motion: no-preference) {
+		[data-enter] {
+			animation: lost-enter var(--duration-draw) var(--ease-out) both;
+		}
+
+		@keyframes lost-enter {
+			from {
+				opacity: 0;
+				translate: 0 8px;
+			}
+		}
+	}
+</style>

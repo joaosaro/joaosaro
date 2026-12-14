@@ -14,16 +14,18 @@ import { sections, type SectionKey } from '../data/site';
 interface Props {
 	/** The section this page belongs to. Omit on the home, which shows no nav (its options are the nav). */
 	current?: SectionKey;
+	/** Show the nav with no section current (the 404 page). */
+	nav?: boolean;
 	class?: string;
 }
 
-const { current, class: className } = Astro.props;
+const { current, nav = Boolean(current), class: className } = Astro.props;
 ---
 
 <header class:list={['site-header', 'nav', className]}>
 	<div class="site-header__inner wrap">
 		<Wordmark />
-		{current && (
+		{nav && (
 			<nav class="site-nav" aria-label="Sections">
 				{sections.map((s) => (
 					<a

@@ -14,17 +14,18 @@ static HTML and CSS, then served by Cloudflare Workers.
 
 ## Commands
 
-| Command              | What it does                                                       |
-| :------------------- | :----------------------------------------------------------------- |
-| `npm run dev:bg`     | Starts the dev server in the background at `localhost:4321`        |
-| `npm run dev:status` | Shows whether the background server is running                     |
-| `npm run dev:logs`   | Prints its logs                                                    |
-| `npm run dev:stop`   | Stops it                                                           |
-| `npm run dev`        | Starts the dev server in the foreground                            |
-| `npm run build`      | Builds the site to `dist/`                                         |
-| `npm run preview`    | Serves the build locally                                           |
-| `npm run lint`       | Checks only: Prettier, Stylelint, ESLint and `astro check` (types) |
-| `npm run format`     | Fixes what it can: Stylelint, then ESLint, then Prettier           |
+| Command                 | What it does                                                       |
+| :---------------------- | :----------------------------------------------------------------- |
+| `npm run dev:bg`        | Starts the dev server in the background at `localhost:4321`        |
+| `npm run dev:status`    | Shows whether the background server is running                     |
+| `npm run dev:logs`      | Prints its logs                                                    |
+| `npm run dev:stop`      | Stops it                                                           |
+| `npm run dev`           | Starts the dev server in the foreground                            |
+| `npm run build`         | Builds the site to `dist/`                                         |
+| `npm run preview`       | Serves the build locally                                           |
+| `npm run lint`          | Checks only: Prettier, Stylelint, ESLint and `astro check` (types) |
+| `npm run format`        | Fixes what it can: Stylelint, then ESLint, then Prettier           |
+| `npm run smoke:contact` | Checks the contact Worker on `wrangler dev` (never sends mail)     |
 
 ## Where things are
 
@@ -52,6 +53,10 @@ It needs two secrets, kept out of the repo: `RESEND_API_KEY` and `CONTACT_TO` (t
 - **Production:** `npx wrangler secret put RESEND_API_KEY`, then the same for `CONTACT_TO`.
 - **Locally:** put both in `.dev.vars` (ignored by git), run `npm run build`, then `npx wrangler dev`. The Astro dev
   server doesn't run the Worker, so the form can't send from `npm run dev`.
+- **Smoke test:** with `npx wrangler dev` running, `npm run smoke:contact` (or `npm run smoke:contact -- <base URL>`)
+  checks each encoding, bodies that don't parse, the 413 limit (with and without Content-Length), the honeypot,
+  the origin check and GET. It only posts what the Worker refuses, and checks that with the site's own
+  `validateContact` before posting, so it never sends an email.
 - **Previews:** Workers Builds uploads a preview version for each pushed branch. Secrets set with
   `wrangler versions secret put` carry forward to later versions, but if a preview has no secrets the form says
   "That didn't send". That's the setup, not the code: test on production after the deploy. While preview
