@@ -1,0 +1,43 @@
+---
+/** A project's two buttons, the live site and the code: in its dialog and on its page. */
+import Button from './Button.astro';
+import type { Project } from '../data/projects';
+
+interface Props {
+	project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<div class="project-actions">
+	{project.url && (
+		<Button href={project.url.href} arrow="external">
+			{project.url.label ? `Visit ${project.url.label}` : 'Visit the website'}
+		</Button>
+	)}
+	{project.code && (
+		<Button href={project.code} variant={project.url ? 'outline' : 'solid'} arrow="external">
+			See the code
+		</Button>
+	)}
+</div>
+
+<style>
+	.project-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-s);
+		margin-block-start: var(--space-xs);
+	}
+
+	@media (width < 600px) {
+		.project-actions {
+			flex-direction: column;
+		}
+
+		.project-actions :global(.button) {
+			inline-size: 100%;
+		}
+	}
+</style>

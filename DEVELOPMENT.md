@@ -33,6 +33,7 @@ static HTML and CSS, then served by Cloudflare Workers.
 ```text
 src/
 ├── pages/          index.astro (home) · projects/ · experience.astro · contact.astro · lab.astro (/lab, the workbench)
+├── content/        the copy of each project's own page, /projects/<slug> (Markdown)
 ├── data/           site facts and each page's content (projects, experience, contact: copy and form rules)
 ├── layouts/        Base.astro: the head, fonts and global styles every page shares
 ├── components/     Arrow, Button, Dot, Wordmark

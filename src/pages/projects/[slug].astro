@@ -1,26 +1,49 @@
 ---
-/** /projects/<slug>: the projects page with that project's dialog open, so each one can be shared. */
+/**
+ * /projects/<slug>: the project's own page when it has one (src/content/projects/<slug>.md), else the
+ * projects page with that project's dialog open, so each one can be shared.
+ */
+import type { CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import MomentsHead from '../../components/MomentsHead.astro';
+import ProjectPage from '../../components/ProjectPage.astro';
 import ProjectsView from '../../components/ProjectsView.astro';
-import { projects, type Project } from '../../data/projects';
+import { projectPages, projects, type Project } from '../../data/projects';
+import { projectSchema } from '../../data/schema';
 
-export function getStaticPaths() {
-	return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+export async function getStaticPaths() {
+	const pages = await projectPages();
+
+	return projects.map((project) => ({
+		params: { slug: project.slug },
+		props: { project, page: pages.find((p) => p.project === project)?.page },
+	}));
 }
 
 interface Props {
 	project: Project;
+	page?: CollectionEntry<'projects'>;
 }
 
-const { project } = Astro.props;
+const { project, page } = Astro.props;
 ---
 
-<Base
-	title={`${project.name} — Projects — João Saro`}
-	description={project.lead}
-	pageType="service"
->
-	<MomentsHead slot="head" moment="photo-chapters" />
-	<ProjectsView open={project.slug} />
-</Base>
+{page ? (
+	<Base title={`${project.name} — João Saro`} description={project.lead} pageType="service">
+		<script
+			type="application/ld+json"
+			slot="head"
+			set:html={JSON.stringify(projectSchema(project, page.data.schemaType))}
+		/>
+		<ProjectPage project={project} page={page} />
+	</Base>
+) : (
+	<Base
+		title={`${project.name} — Projects — João Saro`}
+		description={project.lead}
+		pageType="service"
+	>
+		<MomentsHead slot="head" moment="photo-chapters" />
+		<ProjectsView open={project.slug} />
+	</Base>
+)}

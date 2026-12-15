@@ -11,18 +11,20 @@
  */
 import { Image } from 'astro:assets';
 import CloseIcon from '../assets/icons/close.svg';
-import Button from './Button.astro';
-import Dot from './Dot.astro';
-import ToolIcon from './ToolIcon.astro';
+import Arrow from './Arrow.astro';
+import ProjectActions from './ProjectActions.astro';
+import ProjectStack from './ProjectStack.astro';
 import type { Project } from '../data/projects';
 
 interface Props {
 	project: Project;
 	number: number;
 	open?: boolean;
+	/** The project has a page of its own: link to it. */
+	hasPage?: boolean;
 }
 
-const { project, number, open = false } = Astro.props;
+const { project, number, open = false, hasPage = false } = Astro.props;
 const id = `project-${project.slug}`;
 const num = String(number).padStart(2, '0');
 ---
@@ -63,36 +65,20 @@ const num = String(number).padStart(2, '0');
 					loading="lazy"
 				/>
 			</figure>
-			<div class="pd__actions">
-				{project.url && (
-					<Button href={project.url.href} arrow="external">
-						{project.url.label ? `Visit ${project.url.label}` : 'Visit the website'}
-					</Button>
-				)}
-				{project.code && (
-					<Button href={project.code} variant={project.url ? 'outline' : 'solid'} arrow="external">
-						See the code
-					</Button>
-				)}
-			</div>
+			<ProjectActions project={project} />
+			{hasPage && (
+				<a class="pd__more t-button" href={`/projects/${project.slug}`}>
+					<span class="link-draw">More about {project.name}</span>
+					<Arrow />
+				</a>
+			)}
 		</div>
 
 		<section class="pd__stack" aria-labelledby={`${id}-stack`}>
 			<h3 id={`${id}-stack`} class="t-label">
 				How it's built
 			</h3>
-			<ol class="pd__tools">
-				{project.stack.map((tool) => (
-					<li class="pd__tool">
-						<Dot class="pd__dot" />
-						<ToolIcon icon={tool.icon} />
-						<p class="pd__category t-label">{tool.category}</p>
-						<h4 class="pd__tool-name t-h4">{tool.name}</h4>
-						<p class="pd__tool-line t-muted">{tool.line}</p>
-					</li>
-				))}
-			</ol>
-			{project.also.length > 0 && <p class="pd__also t-label">Also: {project.also.join(' · ')}</p>}
+			<ProjectStack project={project} headingLevel={4} />
 		</section>
 	</div>
 </dialog>
@@ -247,97 +233,22 @@ const num = String(number).padStart(2, '0');
 		object-position: top;
 	}
 
-	.pd__actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-s);
-		margin-block-start: var(--space-xs);
+	.pd__more {
+		--arrow-ring: var(--color-ink);
+
+		display: inline-flex;
+		align-items: center;
+		justify-self: start;
+		gap: 0.75em;
+		min-block-size: var(--control-height-compact);
 	}
 
-	/* ---------- How it's built: the pen line runs down the stack, a lemon dot per tool ---------- */
+	/* ---------- How it's built ---------- */
 	.pd__stack {
 		grid-area: stack;
 		display: grid;
 		gap: var(--space-m);
 		align-content: start;
-	}
-
-	.pd__tools {
-		--rail: 1.25rem;
-		--dot-top: calc(
-			var(--text-label) * var(--leading-label) + var(--space-3xs) + var(--text-h4) *
-				var(--leading-heading) / 2
-		);
-
-		padding: 0;
-		list-style: none;
-	}
-
-	.pd__tool {
-		position: relative;
-		display: grid;
-		grid-template-columns: var(--rail) 1.75rem 1fr;
-		grid-template-areas:
-			'rail . category'
-			'rail icon name'
-			'rail . line';
-		gap: var(--space-3xs) var(--space-xs);
-		padding-block-end: var(--space-m);
-	}
-
-	/* The line: through every tool, in from above the first, ending at the last dot. */
-	.pd__tool::before {
-		content: '';
-		position: absolute;
-		inset-block: 0;
-		inset-inline-start: calc(var(--rail) / 2 - var(--pen-line) / 2);
-		inline-size: var(--pen-line);
-		background: var(--color-ink);
-	}
-
-	.pd__tool:first-child::before {
-		inset-block-start: calc(-1 * var(--space-m));
-	}
-
-	.pd__tool:last-child {
-		padding-block-end: 0;
-	}
-
-	.pd__tool:last-child::before {
-		inset-block-end: auto;
-		block-size: var(--dot-top);
-	}
-
-	.pd__tool :global(.pd__dot) {
-		position: absolute;
-		inset-block-start: var(--dot-top);
-		inset-inline-start: calc(var(--rail) / 2);
-		translate: -50% -50%;
-		--dot-size: 0.75rem;
-	}
-
-	.pd__tool :global(.tool-icon) {
-		grid-area: icon;
-		align-self: center;
-	}
-
-	.pd__category {
-		grid-area: category;
-	}
-
-	.pd__tool-name {
-		grid-area: name;
-	}
-
-	.pd__tool-line {
-		grid-area: line;
-		font-size: var(--text-small);
-	}
-
-	.pd__also {
-		padding-block-start: var(--space-s);
-		border-block-start: 1px solid var(--color-line);
-		color: var(--color-ink);
 	}
 
 	/* ---------- Desktop: two columns ---------- */
@@ -407,14 +318,6 @@ const num = String(number).padStart(2, '0');
 
 		.pd__close {
 			margin-block: var(--space-2xs);
-		}
-
-		.pd__actions {
-			flex-direction: column;
-		}
-
-		.pd__actions :global(.button) {
-			inline-size: 100%;
 		}
 	}
 </style>

@@ -4,6 +4,7 @@
  * Pictures: design/tools/project-shots.mjs. Marks: each project's own favicon.
  */
 import type { ImageMetadata } from 'astro';
+import { getCollection } from 'astro:content';
 import {
 	siAstro,
 	siCloudflareworkers,
@@ -229,3 +230,14 @@ export const projects: Project[] = [
 		also: ['TypeScript', 'Fraunces', 'JetBrains Mono', 'Stylelint', 'ESLint'],
 	},
 ];
+
+/** The projects with a page of their own, and its copy: one file each in src/content/projects. */
+export async function projectPages() {
+	const pages = await getCollection('projects');
+
+	return projects.flatMap((project) => {
+		const page = pages.find((p) => p.id === project.slug);
+
+		return page ? [{ project, page }] : [];
+	});
+}

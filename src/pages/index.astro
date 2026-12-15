@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import strokes from '../assets/option-strokes.json';
-import { links } from '../data/contact';
+import { projectPages } from '../data/projects';
+import { person } from '../data/schema';
 import { sectionLine } from '../data/site';
 
 /*
@@ -107,16 +108,7 @@ function penLine(seed: number) {
 	return `M${top.join('L')}L${bottom.join('L')}Z`;
 }
 
-/* Who the site is about, for search engines (schema.org Person). No job title: the site names no role. */
-const person = {
-	'@context': 'https://schema.org',
-	'@type': 'Person',
-	name: 'João Saro',
-	url: Astro.site ? new URL('/', Astro.site).href : '/',
-	image: Astro.site ? new URL('/portrait.svg', Astro.site).href : '/portrait.svg',
-	description: 'João Saro helps product teams build things people like to use.',
-	sameAs: links.filter((l) => l.profile).map((l) => l.href),
-};
+const pages = await projectPages();
 ---
 
 <Base title="João Saro — Just a maker with a twist of lemon">
@@ -146,6 +138,15 @@ const person = {
 					Just a maker with a twist of <em>lemon.</em>
 				</h1>
 				<p class="intro__fact t-muted">I help product teams build things people like to use.</p>
+				<ul class="intro__projects t-label" aria-label="Projects">
+					{pages.map(({ project }) => (
+						<li>
+							<a href={`/projects/${project.slug}`}>
+								<span class="link-draw">{project.name}</span>
+							</a>
+						</li>
+					))}
+				</ul>
 			</div>
 
 			<div class="hero__stage">
@@ -157,10 +158,10 @@ const person = {
 							href={o.href}
 							style={`--dot-y: ${o.dotY}; --face-x: ${o.faceX}; --face-y: ${o.faceY}`}
 						>
-							<span class="option__head">
+							<div class="option__head">
 								<span class="option__num t-label">{o.num}</span>
-								<span class="option__title t-option">{o.title}</span>
-							</span>
+								<h2 class="option__title t-option">{o.title}</h2>
+							</div>
 							<span class="option__line" aria-hidden="true">
 								<svg viewBox="0 -4 100 8" preserveAspectRatio="none">
 									<path d={penLine(i + 1)} />
@@ -270,6 +271,35 @@ const person = {
 	.intro__fact {
 		font-size: var(--text-lead);
 		line-height: var(--leading-heading);
+	}
+
+	/* Hangs in the free space under the lead, out of the flow: the art and the menu keep their places. */
+	.intro__projects {
+		position: absolute;
+		inset-block-start: 100%;
+		display: flex;
+		inline-size: max-content;
+		max-inline-size: calc(100vw - 2 * var(--gutter));
+		flex-wrap: wrap;
+		padding: 0;
+		list-style: none;
+	}
+
+	.intro__projects li + li::before {
+		content: '·';
+		margin-inline: 0.5em;
+	}
+
+	.intro__projects a {
+		display: inline-block;
+		padding-block: var(--space-2xs);
+	}
+
+	/* Two lines here, more than the space under the lead: back in the flow. */
+	@media (width < 360px) {
+		.intro__projects {
+			position: static;
+		}
 	}
 
 	/*

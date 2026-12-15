@@ -19,7 +19,7 @@ import Button from './Button.astro';
 import Dot from './Dot.astro';
 import Arrow from './Arrow.astro';
 import ToolIcon from './ToolIcon.astro';
-import { projects, type Tool } from '../data/projects';
+import { projectPages, projects, type Tool } from '../data/projects';
 import PenPath from '../assets/icons/pen-path.svg'; // the script below sets its viewBox, path and end dot
 
 interface Props {
@@ -28,6 +28,7 @@ interface Props {
 }
 
 const { open } = Astro.props;
+const withPage = new Set((await projectPages()).map(({ project }) => project.slug));
 
 // Every tool once, in the order the projects first use it.
 const tools = [
@@ -151,7 +152,12 @@ const tools = [
 </main>
 
 {projects.map((project, i) => (
-	<ProjectDialog project={project} number={i + 1} open={project.slug === open} />
+	<ProjectDialog
+		project={project}
+		number={i + 1}
+		open={project.slug === open}
+		hasPage={withPage.has(project.slug)}
+	/>
 ))}
 
 <script>

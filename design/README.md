@@ -161,7 +161,8 @@ iPad landscape and up: the desktop designs.
 - **Marks and icons:** each project's own favicon is its dialog mark; tools use `simple-icons` in their
   brand colour (a colour under 2:1 on white, TanStack and Vitest, sits on an ink tile), and Playwright,
   missing from simple-icons, uses its official logo (`src/assets/icons/tools/playwright.svg`).
-- **Dialog URLs:** every `/projects/<slug>` is a static page: the page with that dialog already open.
+- **Dialog URLs:** a dialog's URL is its project's own page (decision 27); "This site" has none, so its
+  URL is the projects page with the dialog already open.
   A click on an index row opens the native `<dialog>` as a modal and pushes its URL; Esc, ×, the
   backdrop and browser back close it (back if we opened it, else the URL is replaced by `/projects`).
   Without JavaScript the index rows and × are plain links, so it still works. Opening moves focus to the
@@ -350,7 +351,7 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     inside an imported SVG without `:global()`. Exception (Dec 13, PR review): the page-wide pen line on
     /projects and /experience is `src/assets/icons/pen-path.svg` (an empty path and end dot; each page's
     script sets the viewBox, the path and the dot), styled from the page with `:global(.pen-path …)`.
-17. **Project dialog as static pages (Dec 13)**: each `/projects/<slug>` is built as the projects page
+17. **Project dialog as static pages (Dec 13; three got pages of their own on Dec 15, decision 27)**: each `/projects/<slug>` is built as the projects page
     with its dialog open, and a small script turns card clicks into a modal plus `pushState`. Shareable, indexed,
     back works, and nothing breaks without JavaScript. Not chosen: separate detail pages (drops the
     overlay design) and a client-side router (weight for four dialogs). Project data lives in a typed
@@ -467,7 +468,7 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
       share them). A noindex page (404, /lab) now names no canonical URL.
     - **SEO**: `@astrojs/sitemap` (`/sitemap-index.xml`, /lab left out), `public/robots.txt` names it
       (Cloudflare prepends its managed content signals), and a schema.org `Person` on the home (name, site,
-      portrait, GitHub and LinkedIn; no job title).
+      portrait, GitHub and LinkedIn; a job title since decision 27).
     - **Audited, nothing to change**: all 52 links land; the copy names no role (the struck titles are the
       point); no third-party requests, cookies or analytics. `npm audit`'s four moderate notes are `svgo`, run
       at build on our own SVGs; its "fix" is a downgrade to Astro 5.
@@ -502,6 +503,18 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
       stands in its place.
     - Not chosen: an AI filter (another service reading visitors' messages; worth trying if pitches get
       past the phrases) and puzzle CAPTCHAs (they annoy real visitors).
+27. **Project pages and structured data (Dec 15, João, for search)**: Kintrae, AtlasGuess and A Bunch of Dados
+    each have a page at `/projects/<slug>`, the URL their dialog already had.
+    - **The dialog stays** (João's pick over dropping it): a click on `/projects` still opens it, now with "More
+      about <name>" under its buttons; the URL opened directly or reloaded is the page. The two can share a
+      history entry, so the page reloads when Back changes its URL (`ProjectPage.astro`).
+    - **Copy in `src/content/projects/<slug>.md`**, a content collection: long text reads better in Markdown. The
+      rest stays in `src/data/projects.ts` (decision 17). A project gets a page by getting a file there.
+    - **The home names the three** in a small line under the lead (João's pick over no links). It hangs out of
+      the flow, so the art and the menu didn't move; under 360 px it takes two lines, in the flow.
+      The three options' titles are now h2s, looking the same.
+    - **schema.org** (`src/data/schema.ts`): the `Person` gains the job title "Software Engineer", in the data
+      only (the visible copy still names no role); each project page has its own entry, by that Person.
 
 ## Copy (current)
 
@@ -576,6 +589,7 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
    `npx wrangler secret put CONTACT_TO` (the inbox). Confirm the GitHub and LinkedIn handles in `src/data/contact.ts`.
 7. Turnstile go-live (decision 26): create the widget, set `turnstileSiteKey` and the `TURNSTILE_SECRET` secret
    (steps in `DEVELOPMENT.md`). The build stops until the site key is in.
+8. Write the project pages' copy: the TODOs in `src/content/projects/*.md` show on the live pages until then.
 
 ## Penpot map (file "New File 3")
 
@@ -624,9 +638,10 @@ Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-800
 | `../src/assets/option-strokes.json` | The three desktop option lines (ink shapes in the art box). Made by `tools/hero-art.py` |
 | `tools/hero-art.py` | Writes the two files above from a Penpot SVG export of "Hero art (portrait + lines)" on `Home — Desktop`: `python3 design/tools/hero-art.py <export.svg>`. Prints the numbers `index.astro` hard-codes (dot heights, stroke tips, outline anchors) so you can check them after the art changes |
 | `tools/project-shots.mjs` | Shoots the live project sites into `../src/assets/projects/<slug>.png` (headless Chrome over the DevTools protocol, no packages): `node design/tools/project-shots.mjs [slug …]`. Shoot `joaosaro` with `npx astro preview` running |
+| `../src/content/projects/` | The copy of each project's own page (decision 27) |
 | `../src/data/projects.ts`, `../src/data/site.ts` | Project content (copy, links, stack, pictures, marks) and site-wide facts (email, sections) |
 | `../src/assets/projects/` | Project screenshots and `marks/` (each project's own favicon) |
-| `../src/components/SiteHeader.astro`, `ProjectDialog.astro`, `ProjectsView.astro`, `ToolIcon.astro`, `MomentsHead.astro` | Header and the Projects page parts |
+| `../src/components/SiteHeader.astro`, `ProjectDialog.astro`, `ProjectPage.astro`, `ProjectActions.astro`, `ProjectStack.astro`, `ProjectsView.astro`, `ToolIcon.astro`, `MomentsHead.astro` | Header and the Projects page parts |
 | `concepts/projects-mobile.png`, `experience-mobile.png`, `contact-mobile.png`, `project-sheet-mobile.png` | Inner pages and the project sheet on phone |
 | `concepts/states-interactions.png`, `menu-mobile.png` | Hover/focus/press states and the phone menu |
 | `concepts/projects-desktop.png`, `experience-desktop.png`, `contact-desktop.png`, `project-dialog-{kintrae,cobalt,jitt,proverbios}.png`, `transition-note.png` | Previews of the inner-pages concept |
