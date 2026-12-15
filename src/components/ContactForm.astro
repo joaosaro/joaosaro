@@ -5,12 +5,14 @@
  * Progress is a short pen line with a dot per step: done dots turn lemon and go back to their step.
  * Earlier answers sit above the question as chips. Picking a topic moves on; Enter = next, Esc = back.
  *
- * Without JavaScript it is one ordinary form (native validation) that posts to the Worker
- * (worker/index.ts), which answers with /contact#sent, #not-valid or #not-sent; :target shows the result.
+ * Turnstile checks the visitor on step 3, unseen unless it needs a click; its script loads once the form
+ * is used. It needs JavaScript: without it, a line with the email address stands in for the form. If this
+ * script fails to load, the form is a plain one that posts to the Worker (worker/index.ts), which answers
+ * with /contact#sent, #not-valid or #not-sent; :target shows the result.
  */
 import Button from './Button.astro';
 import Dot from './Dot.astro';
-import { emailPattern, limits, topics } from '../data/contact';
+import { emailPattern, limits, topics, turnstileSiteKey } from '../data/contact';
 
 interface Props {
 	/** The address offered when sending fails. */
@@ -20,12 +22,33 @@ interface Props {
 
 const { email, class: className } = Astro.props;
 
+// Cloudflare's always-passing test key, for the dev server only.
+const testKey = '1x00000000000000000000AA';
+
+const siteKey: string =
+	(import.meta.env.PUBLIC_TURNSTILE_SITEKEY as string | undefined) ??
+	(import.meta.env.DEV ? testKey : turnstileSiteKey);
+
+if (!siteKey) {
+	throw new Error('Contact form: set turnstileSiteKey in src/data/contact.ts (see DEVELOPMENT.md)');
+}
+
 const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 ---
 
 <div class:list={['ask', className]} data-ask>
+	<noscript>
+		<p class="ask__no-script t-body">
+			The form needs JavaScript. Without it, write to{' '}
+			<a class="ask__mail" href={`mailto:${email}`}>
+				{email}
+			</a>
+			.
+		</p>
+	</noscript>
+
 	<form class="ask__form" method="post" action="/api/contact" data-ask-form>
-		<div class="ask__top" data-js-only>
+		<div class="ask__top">
 			<p class="ask__count t-label" aria-live="polite" data-ask-count>
 				Step 1 of 3
 			</p>
@@ -45,7 +68,7 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 			</ol>
 		</div>
 
-		<ul class="ask__chips" role="list" data-js-only data-ask-chips hidden></ul>
+		<ul class="ask__chips" role="list" data-ask-chips hidden></ul>
 
 		<fieldset class="ask__step is-current" data-ask-step="0">
 			<legend class="ask__question t-h2">{steps[0]}</legend>
@@ -70,9 +93,7 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 				))}
 			</div>
 			<p class="ask__error t-body" id="ask-topic-error" data-ask-error="topic" hidden></p>
-			<p class="ask__keys t-label" data-js-only>
-				Enter ↵ to pick · Esc to go back
-			</p>
+			<p class="ask__keys t-label">Enter ↵ to pick · Esc to go back</p>
 		</fieldset>
 
 		<fieldset class="ask__step" data-ask-step="1">
@@ -92,10 +113,8 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 				placeholder="A few lines are plenty."
 			></textarea>
 			<p class="ask__error t-body" id="ask-message-error" data-ask-error="message" hidden></p>
-			<p class="ask__keys t-label" data-js-only>
-				Shift + Enter for a new line
-			</p>
-			<div class="ask__nav" data-js-only>
+			<p class="ask__keys t-label">Shift + Enter for a new line</p>
+			<div class="ask__nav">
 				<button class="ask__back t-label" type="button" data-ask-back>
 					← Back
 				</button>
@@ -140,8 +159,9 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 				/>
 				<p class="ask__error t-body" id="ask-email-error" data-ask-error="email" hidden></p>
 			</div>
+			<div class="ask__check" data-ask-check data-sitekey={siteKey}></div>
 			<div class="ask__nav">
-				<button class="ask__back t-label" type="button" data-js-only data-ask-back>
+				<button class="ask__back t-label" type="button" data-ask-back>
 					← Back
 				</button>
 				<Button type="submit" data-ask-send>
@@ -206,10 +226,18 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 <script>
 	import {
 		topicLabel,
+		turnstileAction,
 		validateContact,
 		type ContactField,
 		type ContactFields,
 	} from '../data/contact';
+
+	interface Turnstile {
+		render: (container: HTMLElement, options: Record<string, unknown>) => string | undefined;
+		remove: (id: string) => void;
+	}
+
+	const turnstile = () => (window as Window & { turnstile?: Turnstile }).turnstile;
 
 	const root = document.querySelector<HTMLElement>('[data-ask]');
 	const form = root?.querySelector<HTMLFormElement>('[data-ask-form]');
@@ -225,6 +253,7 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		const done = root.querySelector<HTMLElement>('[data-ask-done]');
 		const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 		const fieldsByStep: ContactField[][] = [['topic'], ['message'], ['name', 'email']];
+		const lastStep = stepEls.length - 1;
 		let current = 0;
 		let reached = 0;
 		let arrowKey = false; // arrow keys move through radios and fire click: don't move on then
@@ -387,10 +416,112 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 
 			renderChips();
 
+			if (step === lastStep) {
+				startCheck();
+			}
+
 			if (focus) {
 				focusStep(step);
 			}
 		}
+
+		/* Turnstile: a token works once and for five minutes, so each send gets a fresh widget. */
+		const check = form.querySelector<HTMLElement>('[data-ask-check]');
+		const checkWait = 20_000; // ms a send waits for the token
+		let script: Promise<void> | undefined;
+		let widget: string | undefined;
+		let token = '';
+		let onToken: (() => void) | undefined;
+
+		const loadScript = () => {
+			script ??= new Promise<void>((resolve, reject) => {
+				const el = document.createElement('script');
+
+				el.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+				el.async = true;
+				el.addEventListener('load', () => {
+					resolve();
+				});
+				el.addEventListener('error', () => {
+					el.remove();
+					script = undefined; // the next try loads it again
+					reject(new Error('Turnstile did not load'));
+				});
+				document.head.append(el);
+			});
+
+			return script;
+		};
+
+		const renderCheck = () => {
+			if (!check || widget !== undefined || current !== lastStep) {
+				return;
+			}
+
+			widget = turnstile()?.render(check, {
+				sitekey: check.dataset.sitekey,
+				action: turnstileAction,
+				appearance: 'interaction-only',
+				size: form.clientWidth < 300 ? 'compact' : 'flexible', // flexible is 300 px at least
+				theme: 'light',
+				'response-field': false,
+				callback: (value: string) => {
+					token = value;
+					onToken?.();
+				},
+				'expired-callback': () => {
+					token = ''; // it renews itself
+				},
+				'before-interactive-callback': () => {
+					check.classList.add('is-asking');
+				},
+			});
+		};
+
+		function startCheck() {
+			// A failed load shows when sending, which tries again.
+			loadScript().then(renderCheck, () => undefined);
+		}
+
+		const clearCheck = () => {
+			if (widget !== undefined) {
+				turnstile()?.remove(widget);
+			}
+
+			widget = undefined;
+			token = '';
+			check?.classList.remove('is-asking');
+		};
+
+		const getToken = async () => {
+			await loadScript();
+			renderCheck();
+
+			if (!token) {
+				await new Promise<void>((resolve, reject) => {
+					const timer = window.setTimeout(() => {
+						onToken = undefined;
+						reject(new Error('Turnstile gave no token'));
+					}, checkWait);
+
+					onToken = () => {
+						window.clearTimeout(timer);
+						onToken = undefined;
+						resolve();
+					};
+				});
+			}
+
+			return token;
+		};
+
+		form.addEventListener(
+			'focusin',
+			() => {
+				loadScript().catch(() => undefined);
+			},
+			{ once: true },
+		);
 
 		const forward = () => {
 			if (!checkStep(current)) {
@@ -548,12 +679,25 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 			const trap = form.querySelector<HTMLInputElement>('[name="website"]');
 
 			setSending(true);
-			void fetch(form.action, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-				body: JSON.stringify({ ...fields, website: trap?.value ?? '' }),
-			})
+			let posted = false;
+
+			void getToken()
+				.then((value) => {
+					posted = true;
+
+					return fetch(form.action, {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+						body: JSON.stringify({
+							...fields,
+							website: trap?.value ?? '',
+							'cf-turnstile-response': value,
+						}),
+					});
+				})
 				.then(async (response) => {
+					clearCheck(); // the token is used up
+
 					const result = (await response.json().catch(() => ({}))) as {
 						ok?: boolean;
 						errors?: Partial<Record<ContactField, string>>;
@@ -595,6 +739,12 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 				})
 				.finally(() => {
 					setSending(false);
+
+					// A used token can't go again: get the next one ready if the visitor is still on the form.
+					if (posted && !root.classList.contains('is-sent')) {
+						clearCheck();
+						startCheck();
+					}
 				});
 		});
 
@@ -771,8 +921,8 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		display: none;
 	}
 
-	:global(html:not(.js)) [data-js-only] {
-		display: none;
+	.ask__no-script {
+		margin-block-end: var(--space-xl);
 	}
 
 	.ask__question {
@@ -924,8 +1074,9 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		margin-block-start: var(--space-2xs);
 	}
 
-	:global(html:not(.js)) .ask__nav {
-		justify-content: flex-end;
+	/* Turnstile's widget: out of the grid, so it leaves no gap, until it asks for a click. */
+	.ask__check:not(:global(.is-asking)) {
+		position: absolute;
 	}
 
 	.ask__back {
@@ -964,6 +1115,10 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 	.ask__form,
 	.ask__done {
 		margin-block-end: var(--space-xl);
+	}
+
+	:global(html:not(.js)) .ask__form {
+		display: none;
 	}
 
 	.ask__done {

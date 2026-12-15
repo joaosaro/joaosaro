@@ -388,7 +388,7 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
       current = ink ring, done dots go back); earlier answers show as chips that also go back. Enter = next,
       Shift + Enter = new line, Esc = back. Steps slide 12 px and fade (200 ms; none with reduced motion).
       Errors sit under their field (rose ground, ink outline: the palette has no red). Sent: "Thanks, Ana."
-      and the reply address, ending in the line's lemon dot. Without JavaScript it is one plain form that
+      and the reply address, ending in the line's lemon dot. Without JavaScript (until decision 26) it was one plain form that
       posts and lands on `/contact#sent`, `#not-valid` (wrong input) or `#not-sent` (shown with `:target`); the
       email input's `pattern` is the same rule the Worker uses, so the browser catches `me@gmail` first.
     - **Card in white, not sand**: muted text is only 4.35:1 on sand.
@@ -488,6 +488,16 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     dialog is modal, so never side by side. 16:10 frame held from the top, the chapters' hairline edge, no
     caption; lazy, so a closed dialog loads nothing. The body grid's first column is `minmax(0, 1fr)` so the
     picture can't widen the sheet.
+26. **Contact form: Turnstile, and pitches marked (Dec 15, João)**: SEO spam was getting past the honeypot and
+    the rate limit.
+    - **Turnstile for bots**: unseen unless it needs a click, then its box sits above Send (step 3). The Worker
+      checks each token and sends nothing without a good one. Its script, the site's only third-party request,
+      loads once someone uses the form, not with the page.
+    - **Pitches from people are marked, not blocked**: `worker/spam.ts` scores phrases and links, and the email's
+      subject starts with `[Possible spam]`, so a real message with an unlucky word still arrives.
+    - **The form now needs JavaScript**: without it, a line with the email address stands in its place.
+    - Not chosen: an AI filter (another service reading visitors' messages; worth trying if pitches get
+      past the phrases) and puzzle CAPTCHAs (they annoy real visitors).
 
 ## Copy (current)
 
@@ -560,6 +570,8 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
 6. Contact form go-live: verify `joaosaro.com` in Resend (or change
    `CONTACT_FROM` in `wrangler.jsonc` to a verified domain); then `npx wrangler secret put RESEND_API_KEY` and
    `npx wrangler secret put CONTACT_TO` (the inbox). Confirm the GitHub and LinkedIn handles in `src/data/contact.ts`.
+7. Turnstile go-live (decision 26): create the widget, set `turnstileSiteKey` and the `TURNSTILE_SECRET` secret
+   (steps in `DEVELOPMENT.md`). The build stops until the site key is in.
 
 ## Penpot map (file "New File 3")
 

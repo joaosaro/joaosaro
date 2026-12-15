@@ -13,10 +13,12 @@
 		"not_found_handling": "404-page",
 		"run_worker_first": ["/api/*"],
 	},
-	// The contact form's sender; the domain must be verified in Resend. The key (RESEND_API_KEY) and the
-	// inbox (CONTACT_TO) are secrets: `npx wrangler secret put <NAME>`, or .dev.vars locally.
+	// The contact form's sender; the domain must be verified in Resend. The key (RESEND_API_KEY), the
+	// inbox (CONTACT_TO) and Turnstile's secret (TURNSTILE_SECRET) are secrets: `npx wrangler secret put <NAME>`, or .dev.vars locally.
 	"vars": {
 		"CONTACT_FROM": "joaosaro.com <contact@joaosaro.com>",
+		// The sites whose Turnstile tokens the Worker accepts. Never localhost here: .dev.vars sets its own.
+		"TURNSTILE_HOSTNAMES": "joaosaro.com",
 	},
 	// Five sends a minute per visitor, more than a person ever needs.
 	"ratelimits": [
