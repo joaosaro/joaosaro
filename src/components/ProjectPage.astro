@@ -1,12 +1,14 @@
 ---
 /**
  * A project's own page, /projects/<slug>: its name, lead, buttons and screenshot, then its copy
- * (src/content/projects/<slug>.md) beside the stack. Narrow: one column, the stack last.
+ * (src/content/projects/<slug>.md) beside the stack, and its workflow, if any, across the page below.
+ * Narrow: one column, the stack last.
  */
 import { Image } from 'astro:assets';
 import { render, type CollectionEntry } from 'astro:content';
 import ProjectActions from './ProjectActions.astro';
 import ProjectStack from './ProjectStack.astro';
+import ProjectWorkflow from './ProjectWorkflow.astro';
 import SiteHeader from './SiteHeader.astro';
 import type { Project } from '../data/projects';
 
@@ -46,6 +48,11 @@ const { Content } = await render(page);
 		<div class="project__copy">
 			<Content />
 		</div>
+		{page.data.workflow && (
+			<div class="project__workflow">
+				<ProjectWorkflow workflow={page.data.workflow} />
+			</div>
+		)}
 		<section class="project__stack" aria-labelledby="stack-title">
 			<h2 id="stack-title" class="t-h3">
 				The stack
@@ -138,6 +145,13 @@ const { Content } = await render(page);
 		.project__intro,
 		.project__body {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		/* Under the copy and the stack, across both columns. */
+		.project__workflow {
+			grid-row: 2;
+			grid-column: 1 / -1;
+			padding-block-start: var(--space-xl);
 		}
 	}
 

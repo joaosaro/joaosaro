@@ -11,6 +11,23 @@ const projects = defineCollection({
 	schema: z.object({
 		/** What the project is to search engines (schema.org). */
 		schemaType: z.enum(['SoftwareApplication', 'CreativeWork']),
+		/** An agentic workflow, drawn on the page as a pen line (ProjectWorkflow.astro). */
+		workflow: z
+			.object({
+				title: z.string(),
+				text: z.array(z.string()),
+				stages: z.array(
+					z.object({
+						/** Who does it: the orchestrator, a skill, an agent. */
+						by: z.string(),
+						name: z.string(),
+						line: z.string(),
+						/** The decision a person takes before the next stage: a lemon dot. */
+						decision: z.string().optional(),
+					}),
+				),
+			})
+			.optional(),
 	}),
 });
 
