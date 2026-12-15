@@ -5,8 +5,9 @@
  * POST /api/contact: checks the form (the same rules as the page, src/data/contact.ts), drops bots
  * (honeypot), limits each visitor to a few sends a minute, checks the page's Turnstile token, then emails
  * João through Resend with the visitor's address as reply-to. A sales pitch is sent too, with its subject
- * marked (spam.ts). JSON in → JSON out (the page's script); a plain form post (no
- * JavaScript) is answered with a redirect to /contact#sent, #not-valid (wrong input) or #not-sent.
+ * marked (spam.ts). JSON in → JSON out (the page's script). A plain form post (sent before that script is
+ * ready) has no token, so it never sends: it is answered with a redirect to /contact#not-valid (wrong input)
+ * or #not-sent.
  *
  * Secrets (never in the repo): RESEND_API_KEY, CONTACT_TO and TURNSTILE_SECRET, set with `wrangler secret put`, or in
  * .dev.vars for `wrangler dev`. CONTACT_FROM is a plain var; its domain must be verified in Resend.

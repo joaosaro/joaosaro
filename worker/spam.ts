@@ -12,32 +12,66 @@ interface Sign {
 
 const threshold = 2;
 
+// What tells a pitch from a client is who offers: "we can boost your traffic", not "we need more traffic".
+// So SEO, traffic or rankings alone are no sign; the writer offering them is.
+const site = String.raw`(?:web ?site|site|page|business|company|shop|store)`;
+// Not a question ("how can we improve…").
+const offer = String.raw`(?<!\b(?:how|so|can|could|should) )\b(?:we|i|our (?:team|agency|company))(?:'ll| can| will| could|'d like to| would like to)?(?: also)?(?: help(?: you| your ${site}| businesses| companies)?(?: to)?)? (?:offer(?:s|ing)?|provides?|speciali[sz]es?|sells?|boost|increase|improve|bring|drive|guarantee|get you|rank)\b`;
+// What is offered, in the same sentence, and not the writer's own ("we sell shoes and need more traffic").
+const gap = String.raw`(?:(?!\b(?:our|my|need|needs|want)\b)[^.!?]){0,60}`;
+
 // 2 points: hardly ever in a real message. 1 point: needs a second sign. Text is lowercased first.
 const signs: Sign[] = [
 	{
 		name: 'search ranking',
 		points: 2,
-		pattern:
-			/\b(?:first|1st|top) page (?:of|on|in) google\b|\brank(?:ing|ings|ed)?\b.{0,40}\b(?:google|search engines?|search results)\b|\bgoogle rankings?\b|\bprimeira p[áa]gina do google\b/u,
+		pattern: new RegExp(
+			[
+				String.raw`(?:${offer}|\byour ${site}\b)${gap}\b(?:first|1st|top) page (?:of|on|in) google\b`,
+				String.raw`${offer} (?:on|in|at)\b${gap}\bgoogle\b`,
+				String.raw`${offer}${gap}\b(?:google|search) rankings?\b`,
+				String.raw`\b(?:we|i)\b.{0,30}\brank (?:#|number |no\.? ?)?(?:1|one|higher|first)\b.{0,20}\b(?:google|search)\b`,
+				String.raw`\brank your ${site}\b`,
+				String.raw`\byour ${site}\b.{0,30}\brank(?:s|ed|ing|ings)?\b.{0,40}\b(?:google|search)\b`,
+				String.raw`\b(?:improve|boost|increase) your (?:google |search )?rankings?\b`,
+				String.raw`\b(?:google|search) rankings? (?:for|of) your ${site}\b`,
+				String.raw`\bprimeira p[áa]gina do google\b`,
+			].join('|'),
+			'u',
+		),
 	},
 	{
 		name: 'links for sale',
 		points: 2,
 		pattern:
-			/\bback-?links?\b|\blink[- ]building\b|\bguest[- ]post(?:s|ing)?\b|\bsponsored (?:post|article)s?\b|\bdomain authority\b/u,
+			/\bback-?links?\b|\bback links\b|\blink[- ]building\b|\bguest[- ]post(?:s|ing)?\b|\bsponsored (?:post|article)s?\b|\bdomain authority\b/u,
 	},
 	{
-		name: 'SEO offer',
+		name: 'SEO or traffic offer',
 		points: 2,
-		pattern:
-			/\bseo (?:services?|packages?|audits?|experts?|company|proposal|report)\b|\bservi[çc]os de seo\b/u,
+		pattern: new RegExp(
+			[
+				String.raw`${offer}${gap}\b(?:seo|search engine optimi[sz]ation|traffic|leads)\b`,
+				String.raw`\band can (?:boost|increase|improve|bring|drive)\b.{0,40}\b(?:seo|traffic|leads)\b`,
+				String.raw`\b(?:traffic|leads|visitors) (?:to|for) your ${site}\b`,
+				String.raw`\b(?:free|affordable|cheap|professional) seo\b`,
+				String.raw`\b(?:our|offering|offer|offers) seo (?:services|packages)\b`,
+				String.raw`\b(?:i am|i'm|we are|we're) an? seo (?:experts?|company|agency|specialists?|consultant)\b`,
+				String.raw`\b(?:somos|empresa de) .{0,20}servi[çc]os de seo\b`,
+				String.raw`\byour ${site}\b.{0,50}\bseo (?:issues|errors|problems)\b`,
+				String.raw`\boferecemos\b.{0,40}\b(?:seo|tr[áa]fego)\b`,
+				String.raw`\bmais (?:tr[áa]fego|visitas|clientes) para o (?:seu|teu)\b`,
+			].join('|'),
+			'u',
+		),
 	},
-	{ name: 'mentions SEO', points: 1, pattern: /\bseo\b|\bsearch engine optimi[sz]ation\b/u },
 	{
-		name: 'traffic or leads',
+		name: 'web or marketing services',
 		points: 1,
-		pattern:
-			/\b(?:more|increase|boost|drive|organic|targeted)\b.{0,30}\b(?:traffic|leads|visitors)\b|\bmais (?:tr[áa]fego|visitas|clientes)\b/u,
+		pattern: new RegExp(
+			String.raw`${offer}${gap}\b(?:web ?(?:site )?(?:design|development)|(?:re)?design(?:ing)? (?:services|web ?sites)|redesigns?|app development|marketing (?:services|packages))\b`,
+			'u',
+		),
 	},
 	{
 		name: 'cold opening',
@@ -46,10 +80,10 @@ const signs: Sign[] = [
 			/\b(?:came across|visited|visiting|reviewed|reviewing|checked|looking at|found) your (?:web ?site|site|page)\b|\b(?:errors|issues|problems) (?:on|with|in) your (?:web ?site|site)\b/u,
 	},
 	{
-		name: 'sales offer',
+		name: 'sales terms',
 		points: 1,
 		pattern:
-			/\bfree (?:audit|quote|consultation|proposal|report|analysis)\b|\baffordable (?:price|rate|cost|package)s?\b|\bwe (?:offer|provide|speciali[sz]e)\b|\bour (?:packages|price list)\b|\bdigital marketing\b/u,
+			/\b(?:we|i) (?:can )?(?:offer|provide) (?:you )?(?:a )?free (?:audit|quote|consultation|proposal|report|analysis)\b|\bfree (?:web ?site|site) (?:audit|report|analysis)\b|\baffordable (?:price|rate|cost|package)s?\b|\bour (?:packages|price list)\b/u,
 	},
 	{ name: 'opt-out line', points: 1, pattern: /\bunsubscribe\b|\bopt[- ]out\b/u },
 ];
@@ -58,14 +92,15 @@ const signs: Sign[] = [
 export function spamSigns(name: string, message: string): string[] {
 	const text = `${name}\n${message}`
 		.normalize('NFKC')
-		.replace(/[\u00AD\u200B\u2060\uFEFF]/gu, '') // invisible characters that split words
+		.replace(/\p{Cf}/gu, '') // invisible characters that split words
 		.replace(/\s+/gu, ' ')
+		.replace(/’/gu, "'")
 		.toLowerCase();
 
 	const found = signs.filter((sign) => sign.pattern.test(text));
 	let points = found.reduce((sum, sign) => sum + sign.points, 0);
 	const reasons = found.map((sign) => sign.name);
-	const links = text.match(/\bhttps?:\/\/|\bwww\./gu)?.length ?? 0;
+	const links = text.match(/\bhttps?:\/\/(?:www\.)?|\bwww\./gu)?.length ?? 0;
 
 	// One or two links are normal (a project, a job post).
 	if (links > 2) {

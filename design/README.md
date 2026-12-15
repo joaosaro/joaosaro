@@ -416,7 +416,7 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     - **Fraunces Latin preloaded** (`Base.astro`): found with the HTML, not after the CSS. Measured on a local
       Worker, LCP on /contact went from 1.8 to 0.9 s and on /projects from 2.4 to 0.9 s (two of three runs).
     - **Contact steps from the first paint**: `html.js`, set in `<head>`, hides steps 2–3 before layout (CLS
-      0.024 → 0). Without JavaScript the form is still one plain form.
+      0.024 → 0).
     - **Projects screenshots**: all lazy (they start below the first screen), and `sizes` measured: upright
       the picture covers about one screen height on a phone, 1.3 on a tablet.
     - Not chosen: Fraunces italic `wght` only (46 KB, not 82 KB) for "lemon.": without the opsz axis it is set
@@ -493,9 +493,13 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     - **Turnstile for bots**: unseen unless it needs a click, then its box sits above Send (step 3). The Worker
       checks each token and sends nothing without a good one. Its script, the site's only third-party request,
       loads once someone uses the form, not with the page.
-    - **Pitches from people are marked, not blocked**: `worker/spam.ts` scores phrases and links, and the email's
+    - **While it sends**: name and email are read-only, and going back calls the send off. It waits 20 s for the
+      check, 2 min once there is a box to click (a line above the box says so), then offers the email address.
+    - **Pitches from people are marked, not blocked**: `worker/spam.ts` scores phrases and links (what is offered,
+      not the topic: a client may ask about SEO too), and the email's
       subject starts with `[Possible spam]`, so a real message with an unlucky word still arrives.
-    - **The form now needs JavaScript**: without it, a line with the email address stands in its place.
+    - **The form now needs JavaScript**: without it, or if its script fails to load, a line with the email address
+      stands in its place.
     - Not chosen: an AI filter (another service reading visitors' messages; worth trying if pitches get
       past the phrases) and puzzle CAPTCHAs (they annoy real visitors).
 
