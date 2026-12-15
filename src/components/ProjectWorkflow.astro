@@ -1,0 +1,196 @@
+---
+/**
+ * A project's agentic workflow, on its page: one pen line through the stages. Ink dots are the stages
+ * the agents run; lemon dots are where a person decides.
+ *
+ *   ≥ 900    the line runs across: decisions above it, stages below
+ *   narrower the line runs down, stages and decisions in order
+ */
+import type { CollectionEntry } from 'astro:content';
+import Dot from './Dot.astro';
+
+interface Props {
+	workflow: NonNullable<CollectionEntry<'projects'>['data']['workflow']>;
+}
+
+const { workflow } = Astro.props;
+---
+
+<section class="workflow" aria-labelledby="workflow-title">
+	<div class="workflow__intro">
+		<h2 id="workflow-title" class="t-h3">
+			{workflow.title}
+		</h2>
+		{workflow.text.map((paragraph) => (
+			<p>{paragraph}</p>
+		))}
+	</div>
+
+	<ol class="flow" style={`--stages:${workflow.stages.length}`}>
+		{workflow.stages.map((stage, i) => (
+			<>
+				<li class="flow__stage" style={`--stage:${i}`}>
+					<Dot class="flow__dot" filled />
+					<p class="t-label">{stage.by}</p>
+					<h3 class="t-h4">{stage.name}</h3>
+					<p class="flow__line t-muted">{stage.line}</p>
+				</li>
+				{stage.decision && (
+					<li
+						class:list={[
+							'flow__decision',
+							{ 'flow__decision--last': i === workflow.stages.length - 1 },
+						]}
+						style={`--stage:${i}`}
+					>
+						<Dot class="flow__dot" />
+						<p>{stage.decision}</p>
+					</li>
+				)}
+			</>
+		))}
+	</ol>
+</section>
+
+<style>
+	.workflow {
+		display: grid;
+		gap: var(--space-l);
+	}
+
+	.workflow__intro {
+		display: grid;
+		gap: var(--space-s);
+		max-inline-size: 60ch;
+	}
+
+	/* ---------- The line runs down ---------- */
+	.flow {
+		--rail: 1.25rem;
+
+		padding: 0;
+		list-style: none;
+	}
+
+	.flow__stage,
+	.flow__decision {
+		--dot-top: calc(var(--text-label) * var(--leading-label) / 2);
+
+		position: relative;
+		display: grid;
+		gap: var(--space-3xs);
+		padding-inline-start: calc(var(--rail) + var(--space-xs));
+		padding-block-end: var(--space-m);
+	}
+
+	.flow__decision {
+		--dot-top: calc(var(--text-body) * var(--leading-body) / 2);
+
+		font-weight: var(--weight-medium);
+	}
+
+	.flow__line {
+		font-size: var(--text-small);
+	}
+
+	/* Each item draws the line from its own dot to the next one's. */
+	.flow > li::before {
+		content: '';
+		position: absolute;
+		inset-block: var(--dot-top) calc(-1 * var(--text-body));
+		inset-inline-start: calc(var(--rail) / 2 - var(--pen-line) / 2);
+		inline-size: var(--pen-line);
+		background: var(--color-ink);
+	}
+
+	.flow > li:last-child {
+		padding-block-end: 0;
+	}
+
+	.flow > li:last-child::before {
+		content: none;
+	}
+
+	.flow :global(.flow__dot) {
+		--dot-size: 0.5rem;
+
+		position: absolute;
+		z-index: 1;
+		inset-block-start: var(--dot-top);
+		inset-inline-start: calc(var(--rail) / 2);
+		translate: -50% -50%;
+	}
+
+	.flow__decision :global(.flow__dot) {
+		--dot-size: 0.875rem;
+	}
+
+	/* ---------- The line runs across ----------
+	   Two tracks a stage: a stage starts on its first, its decision on its second, above the line. */
+	@media (width >= 900px) {
+		.flow {
+			display: grid;
+			grid-template-columns: repeat(calc(var(--stages) * 2), minmax(0, 1fr));
+		}
+
+		.flow::before {
+			content: '';
+			grid-row: 1;
+			grid-column: 1 / -1;
+			align-self: end;
+			block-size: var(--pen-line);
+			margin-block-end: -1px;
+			background: var(--color-ink);
+		}
+
+		.flow > li::before {
+			content: none;
+		}
+
+		.flow__stage,
+		.flow__decision {
+			padding: 0;
+		}
+
+		.flow__stage {
+			grid-row: 2;
+			grid-column: calc(var(--stage) * 2 + 1) / span 2;
+		}
+
+		.flow > li.flow__stage {
+			padding-block: var(--space-m) 0;
+			padding-inline-end: var(--space-s);
+			align-content: start;
+		}
+
+		.flow__decision {
+			grid-row: 1;
+			grid-column: calc(var(--stage) * 2 + 2) / span 3;
+			align-self: end;
+		}
+
+		.flow > li.flow__decision,
+		.flow > li.flow__decision:last-child {
+			padding-block-end: var(--space-s);
+		}
+
+		.flow__decision--last {
+			grid-column: -3 / -1;
+			text-align: end;
+		}
+
+		.flow :global(.flow__dot) {
+			inset-block-start: 0;
+			inset-inline-start: 0;
+			translate: 0 -50%;
+		}
+
+		.flow__decision :global(.flow__dot) {
+			inset-block-start: 100%;
+		}
+
+		.flow__decision--last :global(.flow__dot) {
+			inset-inline: auto 0;
+		}
+	}
+</style>

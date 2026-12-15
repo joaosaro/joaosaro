@@ -7,6 +7,7 @@ import type { ImageMetadata } from 'astro';
 import { getCollection } from 'astro:content';
 import {
 	siAstro,
+	siClaudecode,
 	siCloudflareworkers,
 	siD3,
 	siLeaflet,
@@ -191,6 +192,12 @@ export const projects: Project[] = [
 				name: 'Python',
 				line: 'Scripts that fetch the official data.',
 				icon: glyph(siPython),
+			},
+			{
+				category: 'AI orchestration',
+				name: 'Claude Code',
+				line: 'Agent skills and subagents, with a person in the loop.',
+				icon: glyph(siClaudecode),
 			},
 			hosting,
 		],

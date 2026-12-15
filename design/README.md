@@ -519,6 +519,16 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
       The three options' titles are now h2s, looking the same.
     - **schema.org** (`src/data/schema.ts`): the `Person` gains the job title "Software Engineer", in the data
       only (the visible copy still names no role); each project page has its own entry, by that Person.
+28. **How the agents work, on A Bunch of Dados (Dec 15, João)**: the project's editorial workflow (its repo's
+    `docs/editorial/article-workflow.md`, version 5.0) is shown in both places.
+    - **Dialog and page**: one stack entry, "AI orchestration: Claude Code".
+    - **Page only**: a section with the five stages on a pen line (`ProjectWorkflow.astro`). Ink dots are
+      the agents' stages, lemon dots the three points where João decides. From 900 px the line runs across the
+      page, decisions above it; narrower, it runs down the page, before the stack (which stays last).
+    - **Content** in the `workflow` field of the project's Markdown file; any project page can have one.
+    - **Words**: agentic workflow, orchestrator, skills, subagents, reviewer agent, in the loop. Not "agent
+      team" or "swarm" (the agents don't talk to each other), nor "autonomous" (João decides).
+    - Not chosen: text only (the flow is described, not seen). No Penpot board: designed in the browser.
 
 ## Copy (current)
 
