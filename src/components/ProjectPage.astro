@@ -1,0 +1,153 @@
+---
+/**
+ * A project's own page, /projects/<slug>: its name, lead, buttons and screenshot, then its copy
+ * (src/content/projects/<slug>.md) beside the stack. Narrow: one column, the stack last.
+ */
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import ProjectActions from './ProjectActions.astro';
+import ProjectStack from './ProjectStack.astro';
+import SiteHeader from './SiteHeader.astro';
+import type { Project } from '../data/projects';
+
+interface Props {
+	project: Project;
+	page: CollectionEntry<'projects'>;
+}
+
+const { project, page } = Astro.props;
+const { Content } = await render(page);
+---
+
+<SiteHeader current="projects" />
+
+<main id="main" tabindex="-1" class="project wrap">
+	<div class="project__intro">
+		<div class="project__text">
+			<a class="project__back t-label" href="/projects">
+				<span class="link-draw">01 — Projects</span>
+			</a>
+			<h1 class="t-h1">{project.name}</h1>
+			<p class="t-lead">{project.lead}</p>
+			<ProjectActions project={project} />
+		</div>
+		<Image
+			class="project__pic"
+			src={project.picture}
+			alt={project.pictureAlt}
+			widths={[480, 640, 960, 1440]}
+			sizes="(width >= 1440px) 588px, (width >= 900px) 42vw, 92vw"
+			loading="eager"
+			fetchpriority="high"
+		/>
+	</div>
+
+	<div class="project__body">
+		<div class="project__copy">
+			<Content />
+		</div>
+		<section class="project__stack" aria-labelledby="stack-title">
+			<h2 id="stack-title" class="t-h3">
+				The stack
+			</h2>
+			<ProjectStack project={project} headingLevel={3} />
+		</section>
+	</div>
+</main>
+
+<script>
+	/* Reached from its dialog on /projects (More about…, or a reload), this page shares its history entry
+	   with the list's: Back then changes only the URL, so load the page it names, from its top (a reload
+	   would keep this page's scroll position). */
+	const { pathname } = location;
+
+	window.addEventListener('popstate', () => {
+		if (location.pathname !== pathname) {
+			scrollTo({ top: 0, behavior: 'instant' });
+			location.reload();
+		}
+	});
+</script>
+
+<style>
+	.project {
+		display: grid;
+		gap: var(--section-space);
+		padding-block: calc(var(--nav-h) + var(--space-xl)) var(--section-space);
+	}
+
+	.project__intro,
+	.project__body {
+		display: grid;
+		gap: var(--space-xl) 1.5rem;
+		align-items: start;
+	}
+
+	.project__text {
+		display: grid;
+		gap: var(--space-s);
+		justify-items: start;
+	}
+
+	.project__text .t-lead {
+		max-inline-size: 34ch;
+	}
+
+	.project__back {
+		padding-block: var(--space-xs);
+	}
+
+	/* The screenshot, with the dialog's hairline edge. */
+	.project__pic {
+		inline-size: 100%;
+		block-size: auto;
+		border-radius: var(--radius-md);
+		outline: 1px solid var(--color-line);
+		outline-offset: -1px;
+	}
+
+	/* The copy comes from Markdown: its elements carry no class. */
+	.project__copy {
+		max-inline-size: 60ch;
+	}
+
+	.project__copy :global(h2) {
+		font-size: var(--text-h3);
+		line-height: var(--leading-heading);
+		letter-spacing: var(--tracking-heading);
+	}
+
+	.project__copy :global(* + *) {
+		margin-block-start: var(--space-s);
+	}
+
+	.project__copy :global(* + h2) {
+		margin-block-start: var(--space-xl);
+	}
+
+	.project__copy :global(a) {
+		text-decoration: underline;
+	}
+
+	.project__stack {
+		display: grid;
+		gap: var(--space-m);
+	}
+
+	@media (width >= 900px) {
+		.project__intro,
+		.project__body {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (width < 600px) {
+		.project__text {
+			justify-items: stretch;
+		}
+
+		.project__back {
+			justify-self: start;
+		}
+	}
+</style>

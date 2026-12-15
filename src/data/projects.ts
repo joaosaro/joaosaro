@@ -4,6 +4,7 @@
  * Pictures: design/tools/project-shots.mjs. Marks: each project's own favicon.
  */
 import type { ImageMetadata } from 'astro';
+import { getCollection } from 'astro:content';
 import {
 	siAstro,
 	siCloudflareworkers,
@@ -49,12 +50,13 @@ export interface Project {
 	year: string;
 	/** One line on the card. */
 	summary: string;
-	/** The dialog's lead: a little more than the card line. */
+	/** The lead in the dialog and on the project's page, and its description for search engines. */
 	lead: string;
 	picture: ImageMetadata;
 	pictureAlt: string;
 	mark: ImageMetadata;
-	/** label: what the main button names ("Visit kintrae.org"); without it, "Visit the website". */
+	/** label: what the main button names ("Visit kintrae.org"); without it, "Visit the website".
+	 * None for this site: the visitor is already here. */
 	url?: { href: string; label?: string };
 	code?: string;
 	stack: Tool[];
@@ -76,8 +78,8 @@ export const projects: Project[] = [
 		name: 'Kintrae',
 		type: 'Side project',
 		year: '2026',
-		summary: 'A map of civic groups and community spaces in Lisbon, in Portuguese and English.',
-		lead: 'A map of civic groups and community spaces in Lisbon, in Portuguese and English.',
+		summary: "A map of Lisbon's communities and the spaces they share, in Portuguese and English.",
+		lead: "A map of Lisbon's communities and the spaces they share, in Portuguese and English.",
 		picture: shotKintrae,
 		pictureAlt: 'Kintrae: a list of communities beside a map of the Lisbon area',
 		mark: markKintrae,
@@ -204,7 +206,6 @@ export const projects: Project[] = [
 		picture: shotSite,
 		pictureAlt: 'The home page of this site: the unfinished pen portrait and its three lines',
 		mark: markSite,
-		url: { href: 'https://joaosaro.com', label: 'joaosaro.com' },
 		code: 'https://github.com/joaosaro/joaosaro',
 		stack: [
 			{
@@ -229,3 +230,27 @@ export const projects: Project[] = [
 		also: ['TypeScript', 'Fraunces', 'JetBrains Mono', 'Stylelint', 'ESLint'],
 	},
 ];
+
+/** The projects with a page of their own, and its copy: one file each in src/content/projects.
+ * A build stops on a file with no project, or with a TODO left in it (the dev server shows the TODOs). */
+export async function projectPages() {
+	const pages = await getCollection('projects');
+
+	for (const { id, body } of pages) {
+		if (!projects.some((project) => project.slug === id)) {
+			throw new Error(
+				`src/content/projects/${id}.md: no project in src/data/projects.ts has this slug`,
+			);
+		}
+
+		if (import.meta.env.PROD && body?.includes('TODO')) {
+			throw new Error(`src/content/projects/${id}.md: write the copy its TODOs stand for`);
+		}
+	}
+
+	return projects.flatMap((project) => {
+		const page = pages.find((p) => p.id === project.slug);
+
+		return page ? [{ project, page }] : [];
+	});
+}

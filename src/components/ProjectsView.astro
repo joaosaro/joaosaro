@@ -1,6 +1,7 @@
 ---
 /**
- * /projects, shared by /projects and /projects/<slug> (the same page with that project's dialog open).
+ * /projects, shared by /projects and the /projects/<slug> of a project without a page of its own (the
+ * same page with that project's dialog open).
  * Penpot boards "Projects — Desktop v2" / "Projects — Mobile v2" (design/README.md, "Projects page"):
  *   1. The opening screen: heading, a fact line, one button; beside it the four projects as an index
  *      panel (each one's own mark, a lemon dot), each opening its dialog.
@@ -19,7 +20,7 @@ import Button from './Button.astro';
 import Dot from './Dot.astro';
 import Arrow from './Arrow.astro';
 import ToolIcon from './ToolIcon.astro';
-import { projects, type Tool } from '../data/projects';
+import { projectPages, projects, type Tool } from '../data/projects';
 import PenPath from '../assets/icons/pen-path.svg'; // the script below sets its viewBox, path and end dot
 
 interface Props {
@@ -28,6 +29,7 @@ interface Props {
 }
 
 const { open } = Astro.props;
+const withPage = new Set((await projectPages()).map(({ project }) => project.slug));
 
 // Every tool once, in the order the projects first use it.
 const tools = [
@@ -151,7 +153,12 @@ const tools = [
 </main>
 
 {projects.map((project, i) => (
-	<ProjectDialog project={project} number={i + 1} open={project.slug === open} />
+	<ProjectDialog
+		project={project}
+		number={i + 1}
+		open={project.slug === open}
+		hasPage={withPage.has(project.slug)}
+	/>
 ))}
 
 <script>

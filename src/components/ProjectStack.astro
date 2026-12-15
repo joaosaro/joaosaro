@@ -1,0 +1,111 @@
+---
+/**
+ * A project's stack, in its dialog and on its page: the pen line runs down the tools, a lemon dot at
+ * each. The heading above it is the parent's, `--space-m` away: the line starts there.
+ */
+import Dot from './Dot.astro';
+import ToolIcon from './ToolIcon.astro';
+import type { Project } from '../data/projects';
+
+interface Props {
+	project: Project;
+	/** One below the parent's heading. */
+	headingLevel: 3 | 4;
+}
+
+const { project, headingLevel } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+---
+
+<ol class="tools">
+	{project.stack.map((tool) => (
+		<li class="tool">
+			<Dot class="tool__dot" />
+			<ToolIcon icon={tool.icon} />
+			<p class="tool__category t-label">{tool.category}</p>
+			<Heading class="tool__name t-h4">{tool.name}</Heading>
+			<p class="tool__line t-muted">{tool.line}</p>
+		</li>
+	))}
+</ol>
+{project.also.length > 0 && <p class="also t-label">Also: {project.also.join(' · ')}</p>}
+
+<style>
+	.tools {
+		--rail: 1.25rem;
+		--dot-top: calc(
+			var(--text-label) * var(--leading-label) + var(--space-3xs) + var(--text-h4) *
+				var(--leading-heading) / 2
+		);
+
+		padding: 0;
+		list-style: none;
+	}
+
+	.tool {
+		position: relative;
+		display: grid;
+		grid-template-columns: var(--rail) 1.75rem 1fr;
+		grid-template-areas:
+			'rail . category'
+			'rail icon name'
+			'rail . line';
+		gap: var(--space-3xs) var(--space-xs);
+		padding-block-end: var(--space-m);
+	}
+
+	/* The line: through every tool, in from above the first, ending at the last dot. */
+	.tool::before {
+		content: '';
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: calc(var(--rail) / 2 - var(--pen-line) / 2);
+		inline-size: var(--pen-line);
+		background: var(--color-ink);
+	}
+
+	.tool:first-child::before {
+		inset-block-start: calc(-1 * var(--space-m));
+	}
+
+	.tool:last-child {
+		padding-block-end: 0;
+	}
+
+	.tool:last-child::before {
+		inset-block-end: auto;
+		block-size: var(--dot-top);
+	}
+
+	.tool :global(.tool__dot) {
+		position: absolute;
+		inset-block-start: var(--dot-top);
+		inset-inline-start: calc(var(--rail) / 2);
+		translate: -50% -50%;
+		--dot-size: 0.75rem;
+	}
+
+	.tool :global(.tool-icon) {
+		grid-area: icon;
+		align-self: center;
+	}
+
+	.tool__category {
+		grid-area: category;
+	}
+
+	.tool__name {
+		grid-area: name;
+	}
+
+	.tool__line {
+		grid-area: line;
+		font-size: var(--text-small);
+	}
+
+	.also {
+		padding-block-start: var(--space-s);
+		border-block-start: 1px solid var(--color-line);
+		color: var(--color-ink);
+	}
+</style>
