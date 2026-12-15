@@ -76,7 +76,7 @@ const forbiddenChar = new RegExp(`[${listOrName}]`, 'u');
 export const turnstileAction = 'contact';
 
 /** The Turnstile widget's site key (public; its secret is the Worker's TURNSTILE_SECRET). A build needs it. */
-export const turnstileSiteKey = '';
+export const turnstileSiteKey = '0x4AAAAAAGwy0Ej8Vo24aDuM';
 
 export function topicLabel(value: string): string | undefined {
 	return topics.find((t) => t.value === value)?.label;
