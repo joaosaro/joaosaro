@@ -72,6 +72,12 @@ export const emailPattern = String.raw`${addressChar}+@${addressChar}+\.${addres
 const emailShape = new RegExp(`^${emailPattern}$`, 'u');
 const forbiddenChar = new RegExp(`[${listOrName}]`, 'u');
 
+/** Names the form in Turnstile: the page asks for a token with it, and the Worker accepts no other. */
+export const turnstileAction = 'contact';
+
+/** The Turnstile widget's site key (public; its secret is the Worker's TURNSTILE_SECRET). A build needs it. */
+export const turnstileSiteKey = '0x4AAAAAAGwy0Ej8Vo24aDuM';
+
 export function topicLabel(value: string): string | undefined {
 	return topics.find((t) => t.value === value)?.label;
 }

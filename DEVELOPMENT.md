@@ -25,6 +25,7 @@ static HTML and CSS, then served by Cloudflare Workers.
 | `npm run preview`       | Serves the build locally                                           |
 | `npm run lint`          | Checks only: Prettier, Stylelint, ESLint and `astro check` (types) |
 | `npm run format`        | Fixes what it can: Stylelint, then ESLint, then Prettier           |
+| `npm test`              | Tests the contact Worker's Turnstile check and spam marks          |
 | `npm run smoke:contact` | Checks the contact Worker on `wrangler dev` (never sends mail)     |
 
 ## Where things are
@@ -48,19 +49,32 @@ design/             concepts, brand assets and the generators behind them (see i
 ## The contact form's Worker
 
 Static pages are served straight from `dist/`; only `/api/*` runs `worker/index.ts` (`wrangler.jsonc`).
-It needs two secrets, kept out of the repo: `RESEND_API_KEY` and `CONTACT_TO` (the inbox).
+It needs three secrets, kept out of the repo: `RESEND_API_KEY`, `CONTACT_TO` (the inbox) and `TURNSTILE_SECRET`.
 
-- **Production:** `npx wrangler secret put RESEND_API_KEY`, then the same for `CONTACT_TO`.
-- **Locally:** put both in `.dev.vars` (ignored by git), run `npm run build`, then `npx wrangler dev`. The Astro dev
-  server doesn't run the Worker, so the form can't send from `npm run dev`.
+**Spam:** [Turnstile](https://developers.cloudflare.com/turnstile/) stops bots: the page gets a token, the Worker
+checks it, and without a good one nothing is sent. Pitches that still get through arrive with `[Possible spam]` in
+the subject and the reasons at the end of the email; the phrases are in `worker/spam.ts`. To set Turnstile up:
+
+1. In the Cloudflare dashboard, Turnstile → Add widget: hostname `joaosaro.com`, mode Managed.
+2. Put the site key (public) in `turnstileSiteKey`, `src/data/contact.ts`. The build stops without one.
+3. Set the secret key **before** the deploy: `npx wrangler secret put TURNSTILE_SECRET`. Without it nothing is sent.
+
+- **Production:** `npx wrangler secret put RESEND_API_KEY`, then the same for `CONTACT_TO` and `TURNSTILE_SECRET`.
+- **Locally:** put them in `.dev.vars` (ignored by git), with Turnstile's test secret and the hostname it answers with:
+  `TURNSTILE_SECRET=1x0000000000000000000000000000000AA` and `TURNSTILE_HOSTNAMES=example.com`. Then run
+  `PUBLIC_TURNSTILE_SITEKEY=1x00000000000000000000AA npm run build` and `npx wrangler dev`
+  (`3x00000000000000000000FF` shows the click challenge). The Astro dev server doesn't run the Worker, so the form
+  can't send from `npm run dev`.
+- **Tests:** `npm test` calls the Worker with a stand-in for `fetch`: the Turnstile check and the spam marks.
 - **Smoke test:** with `npx wrangler dev` running, `npm run smoke:contact` (or `npm run smoke:contact -- <base URL>`)
   checks each encoding, bodies that don't parse, the 413 limit (with and without Content-Length), the honeypot,
   the origin check and GET. It only posts what the Worker refuses, and checks that with the site's own
   `validateContact` before posting, so it never sends an email.
-- **Previews:** Workers Builds uploads a preview version for each pushed branch. Secrets set with
-  `wrangler versions secret put` carry forward to later versions, but if a preview has no secrets the form says
-  "That didn't send". That's the setup, not the code: test on production after the deploy. While preview
-  versions sit on top of the deployed one, plain `wrangler secret put` refuses; use `wrangler versions secret put`.
+- **Previews:** the form doesn't send there: Turnstile only accepts `joaosaro.com`. Workers Builds uploads a
+  preview version for each pushed branch. Secrets set with `wrangler versions secret put` carry forward to
+  later versions, but if a preview has no secrets the form says "That didn't send". That's the setup, not the
+  code: test on production after the deploy. While preview versions sit on top of the deployed one, plain
+  `wrangler secret put` refuses; use `wrangler versions secret put`.
 
 ## Code style
 

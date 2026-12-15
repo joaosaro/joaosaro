@@ -3,19 +3,24 @@
  * (`run_worker_first` in wrangler.jsonc).
  *
  * POST /api/contact: checks the form (the same rules as the page, src/data/contact.ts), drops bots
- * (honeypot), limits each visitor to a few sends a minute, then emails João through Resend with the
- * visitor's address as reply-to. JSON in → JSON out (the page's script); a plain form post (no
- * JavaScript) is answered with a redirect to /contact#sent, #not-valid (wrong input) or #not-sent.
+ * (honeypot), limits each visitor to a few sends a minute, checks the page's Turnstile token, then emails
+ * João through Resend with the visitor's address as reply-to. A sales pitch is sent too, with its subject
+ * marked (spam.ts). JSON in → JSON out (the page's script). A plain form post (sent before that script is
+ * ready) has no token, so it never sends: it is answered with a redirect to /contact#not-valid (wrong input)
+ * or #not-sent.
  *
- * Secrets (never in the repo): RESEND_API_KEY and CONTACT_TO, set with `wrangler secret put`, or in
+ * Secrets (never in the repo): RESEND_API_KEY, CONTACT_TO and TURNSTILE_SECRET, set with `wrangler secret put`, or in
  * .dev.vars for `wrangler dev`. CONTACT_FROM is a plain var; its domain must be verified in Resend.
+ * TURNSTILE_HOSTNAMES is one too: the sites, comma-separated, whose tokens count.
  */
 import {
 	topicLabel,
+	turnstileAction,
 	validateContact,
 	type ContactErrors,
 	type ContactFields,
-} from '../src/data/contact';
+} from '../src/data/contact.ts'; // the extension lets Node run the tests without a build
+import { spamSigns } from './spam.ts';
 
 interface AssetsBinding {
 	fetch: (request: Request) => Promise<Response>;
@@ -31,6 +36,8 @@ interface Env {
 	RESEND_API_KEY?: string;
 	CONTACT_TO?: string;
 	CONTACT_FROM?: string;
+	TURNSTILE_SECRET?: string;
+	TURNSTILE_HOSTNAMES?: string;
 }
 
 type Outcome = { ok: true } | { ok: false; status: number; errors?: ContactErrors };
@@ -118,6 +125,70 @@ const text = (body: Record<string, unknown>, key: string) => {
 	return typeof value === 'string' ? value : '';
 };
 
+interface TurnstileResult {
+	success?: boolean;
+	action?: string;
+	hostname?: string;
+	'error-codes'?: string[];
+	metadata?: { result_with_testing_key?: boolean };
+}
+
+/** Asks Turnstile whether the page's token is real. Anything unclear (no secret, no answer) is a no. */
+async function isHuman(env: Env, token: string, ip: string | null): Promise<boolean> {
+	const hostnames = (env.TURNSTILE_HOSTNAMES ?? '')
+		.split(',')
+		.map((hostname) => hostname.trim())
+		.filter(Boolean);
+
+	if (!env.TURNSTILE_SECRET || hostnames.length === 0) {
+		console.error('contact: TURNSTILE_SECRET or TURNSTILE_HOSTNAMES is not set');
+
+		return false;
+	}
+
+	if (!token || token.length > 2048) {
+		return false;
+	}
+
+	const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
+
+	if (ip) {
+		body.set('remoteip', ip);
+	}
+
+	let result: TurnstileResult;
+
+	try {
+		const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+			method: 'POST',
+			signal: AbortSignal.timeout(10_000),
+			body,
+		});
+
+		if (!response.ok) {
+			throw new Error(`Siteverify answered ${response.status}`);
+		}
+
+		result = (await response.json()) as TurnstileResult;
+	} catch (error) {
+		console.error('contact: could not check the Turnstile token', error);
+
+		return false;
+	}
+
+	// Cloudflare's test keys answer without an action; a real secret never sets this flag.
+	const rightAction =
+		result.action === turnstileAction || result.metadata?.result_with_testing_key === true;
+
+	if (result.success && rightAction && hostnames.includes(result.hostname ?? '')) {
+		return true;
+	}
+
+	console.warn('contact: Turnstile refused', result['error-codes'], result.action, result.hostname);
+
+	return false;
+}
+
 async function sendMail(env: Env, fields: ContactFields): Promise<boolean> {
 	if (!env.RESEND_API_KEY || !env.CONTACT_TO) {
 		console.error('contact: RESEND_API_KEY or CONTACT_TO is not set');
@@ -128,6 +199,9 @@ async function sendMail(env: Env, fields: ContactFields): Promise<boolean> {
 	const name = oneLine(fields.name);
 	const email = oneLine(fields.email);
 	const topic = topicLabel(fields.topic) ?? fields.topic;
+	const signs = spamSigns(name, fields.message);
+	const mark = signs.length > 0 ? '[Possible spam] ' : '';
+	const why = signs.length > 0 ? `\nMarked as possible spam: ${signs.join(', ')}` : '';
 
 	let response: Response;
 
@@ -143,8 +217,8 @@ async function sendMail(env: Env, fields: ContactFields): Promise<boolean> {
 				from: env.CONTACT_FROM ?? 'joaosaro.com <contact@joaosaro.com>',
 				to: [env.CONTACT_TO],
 				reply_to: email,
-				subject: `[joaosaro.com] ${topic} — ${name}`,
-				text: `${name} <${email}>\nAbout: ${topic}\n\n${fields.message.trim()}\n\n— Sent from joaosaro.com/contact`,
+				subject: `${mark}[joaosaro.com] ${topic} — ${name}`,
+				text: `${name} <${email}>\nAbout: ${topic}\n\n${fields.message.trim()}\n\n— Sent from joaosaro.com/contact${why}`,
 			}),
 		});
 	} catch (error) {
@@ -203,13 +277,19 @@ async function handleContact(request: Request, env: Env): Promise<Outcome> {
 		return { ok: false, status: 422, errors };
 	}
 
+	const ip = request.headers.get('CF-Connecting-IP');
+
 	if (env.CONTACT_LIMIT) {
-		const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-		const { success } = await env.CONTACT_LIMIT.limit({ key: ip });
+		const { success } = await env.CONTACT_LIMIT.limit({ key: ip ?? 'unknown' });
 
 		if (!success) {
 			return { ok: false, status: 429 };
 		}
+	}
+
+	// After the rules: a token works once, so wrong input shouldn't use it up.
+	if (!(await isHuman(env, text(body, 'cf-turnstile-response'), ip))) {
+		return { ok: false, status: 403 };
 	}
 
 	return (await sendMail(env, fields)) ? { ok: true } : { ok: false, status: 502 };
