@@ -4,12 +4,12 @@ schemaType: SoftwareApplication
 
 ## What it is
 
-TODO: what AtlasGuess is, who it is for and the problem it solves.
+A short geography game with a new country every day. You place it on the map, then find its capital and its flag. Open it, play a round and come back tomorrow for the next one.
 
 ## What I did
 
-TODO: my part in AtlasGuess, and who else worked on it.
+I worked on the game and the code behind it: the daily country, the map, the scoring and the two bonus rounds. Tests look after the moments that matter most to a player, like the change of day at midnight or picking up a guess after a reload.
 
 ## Why I made these choices
 
-TODO: the main choices behind AtlasGuess, what else I considered and why I chose this.
+Your progress stays in your browser, so you can start playing straight away, with no account. The answers stay on the server until you guess, which keeps the surprise. The map is flat and shows the borders, so every country is easy to place.

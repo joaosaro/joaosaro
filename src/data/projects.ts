@@ -55,7 +55,8 @@ export interface Project {
 	picture: ImageMetadata;
 	pictureAlt: string;
 	mark: ImageMetadata;
-	/** label: what the main button names ("Visit kintrae.org"); without it, "Visit the website". */
+	/** label: what the main button names ("Visit kintrae.org"); without it, "Visit the website".
+	 * None for this site: the visitor is already here. */
 	url?: { href: string; label?: string };
 	code?: string;
 	stack: Tool[];
@@ -77,8 +78,8 @@ export const projects: Project[] = [
 		name: 'Kintrae',
 		type: 'Side project',
 		year: '2026',
-		summary: 'A map of civic groups and community spaces in Lisbon, in Portuguese and English.',
-		lead: 'A map of civic groups and community spaces in Lisbon, in Portuguese and English.',
+		summary: "A map of Lisbon's communities and the spaces they share, in Portuguese and English.",
+		lead: "A map of Lisbon's communities and the spaces they share, in Portuguese and English.",
 		picture: shotKintrae,
 		pictureAlt: 'Kintrae: a list of communities beside a map of the Lisbon area',
 		mark: markKintrae,
@@ -205,7 +206,6 @@ export const projects: Project[] = [
 		picture: shotSite,
 		pictureAlt: 'The home page of this site: the unfinished pen portrait and its three lines',
 		mark: markSite,
-		url: { href: 'https://joaosaro.com', label: 'joaosaro.com' },
 		code: 'https://github.com/joaosaro/joaosaro',
 		stack: [
 			{

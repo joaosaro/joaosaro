@@ -156,8 +156,9 @@ iPad landscape and up: the desktop designs.
   Kintrae's first-visit dialog is dismissed in localStorage before the shot; this site is shot from a
   local preview.
 - **Links:** kintrae.org, atlasguess.vercel.app, abunchofdados.vercel.app (the repo's homepage field
-  still says a-bunch-of-dados.vercel.app, which 404s), joaosaro.com; code on github.com/joaosaro/….
-  Without a `label`, the main button reads "Visit the website".
+  still says a-bunch-of-dados.vercel.app, which 404s); code on github.com/joaosaro/….
+  Without a `label`, the main button reads "Visit the website". This site has no visit
+  button (the visitor is already here), so "See the code" is its main one.
 - **Marks and icons:** each project's own favicon is its dialog mark; tools use `simple-icons` in their
   brand colour (a colour under 2:1 on white, TanStack and Vitest, sits on an ink tile), and Playwright,
   missing from simple-icons, uses its official logo (`src/assets/icons/tools/playwright.svg`).

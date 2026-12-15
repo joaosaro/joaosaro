@@ -20,6 +20,7 @@ const shots = {
 	kintrae: {
 		url: 'https://www.kintrae.org/en',
 		storage: { 'kintrae:discovery-intro:v1': 'dismissed', 'kintrae:profile-nudge:v1': 'dismissed' },
+		wait: 15000, // its headline changes word for a while before it settles
 	},
 	atlasguess: { url: 'https://atlasguess.vercel.app/' },
 	'a-bunch-of-dados': { url: 'https://abunchofdados.vercel.app/' },
@@ -88,7 +89,7 @@ await send('Emulation.setDeviceMetricsOverride', {
 });
 
 try {
-	for (const [slug, { url, storage }] of Object.entries(shots)) {
+	for (const [slug, { url, storage, wait = 5000 }] of Object.entries(shots)) {
 		if (wanted.length > 0 && !wanted.includes(slug)) {
 			continue;
 		}
@@ -105,7 +106,7 @@ try {
 			await send('Page.reload');
 		}
 
-		await sleep(5000);
+		await sleep(wait);
 
 		const { result } = await send('Page.captureScreenshot', { format: 'png' });
 		const file = fileURLToPath(new URL(`../../src/assets/projects/${slug}.png`, import.meta.url));
