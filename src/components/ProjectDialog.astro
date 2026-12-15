@@ -2,7 +2,7 @@
 /**
  * The project dialog (boards "Projects — <name> dialog", "Projects — Kintrae sheet (mobile)").
  * A native <dialog>; ProjectsView opens it as a modal and gives it its URL (/projects/<slug>).
- * `open` renders it already open, for /projects/<slug> loaded directly or without JavaScript; the
+ * `open` renders it already open, for the /projects/<slug> of a project without a page of its own; the
  * close button is a link back to /projects so it still works then.
  *
  *   desktop (≥ 1024)   two columns: name, lead, picture, buttons | "How it's built"
@@ -33,7 +33,7 @@ const num = String(number).padStart(2, '0');
 	class="pd"
 	id={id}
 	data-project={project.slug}
-	data-title={`${project.name} — Projects — João Saro`}
+	data-title={hasPage ? `${project.name} — João Saro` : `${project.name} — Projects — João Saro`}
 	aria-labelledby={`${id}-title`}
 	open={open}
 >

@@ -50,7 +50,7 @@ export interface Project {
 	year: string;
 	/** One line on the card. */
 	summary: string;
-	/** The dialog's lead: a little more than the card line. */
+	/** The lead in the dialog and on the project's page, and its description for search engines. */
 	lead: string;
 	picture: ImageMetadata;
 	pictureAlt: string;
@@ -231,9 +231,22 @@ export const projects: Project[] = [
 	},
 ];
 
-/** The projects with a page of their own, and its copy: one file each in src/content/projects. */
+/** The projects with a page of their own, and its copy: one file each in src/content/projects.
+ * A build stops on a file with no project, or with a TODO left in it (the dev server shows the TODOs). */
 export async function projectPages() {
 	const pages = await getCollection('projects');
+
+	for (const { id, body } of pages) {
+		if (!projects.some((project) => project.slug === id)) {
+			throw new Error(
+				`src/content/projects/${id}.md: no project in src/data/projects.ts has this slug`,
+			);
+		}
+
+		if (import.meta.env.PROD && body?.includes('TODO')) {
+			throw new Error(`src/content/projects/${id}.md: write the copy its TODOs stand for`);
+		}
+	}
 
 	return projects.flatMap((project) => {
 		const page = pages.find((p) => p.id === project.slug);

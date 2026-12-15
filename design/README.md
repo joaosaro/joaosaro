@@ -507,9 +507,12 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     each have a page at `/projects/<slug>`, the URL their dialog already had.
     - **The dialog stays** (João's pick over dropping it): a click on `/projects` still opens it, now with "More
       about <name>" under its buttons; the URL opened directly or reloaded is the page. The two can share a
-      history entry, so the page reloads when Back changes its URL (`ProjectPage.astro`).
+      history entry, so the page reloads when Back changes its URL (`ProjectPage.astro`). Forward after that can
+      open the dialog, not the page: accepted, the link to the page is in it.
+    - **The stack comes last**, after the copy: on desktop it sits beside it.
     - **Copy in `src/content/projects/<slug>.md`**, a content collection: long text reads better in Markdown. The
-      rest stays in `src/data/projects.ts` (decision 17). A project gets a page by getting a file there.
+      rest stays in `src/data/projects.ts` (decision 17). A project gets a page by getting a file there;
+      the build stops while a file has a TODO or no project of its name.
     - **The home names the three** in a small line under the lead (João's pick over no links). It hangs out of
       the flow, so the art and the menu didn't move; under 360 px it takes two lines, in the flow.
       The three options' titles are now h2s, looking the same.
@@ -589,7 +592,7 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
    `npx wrangler secret put CONTACT_TO` (the inbox). Confirm the GitHub and LinkedIn handles in `src/data/contact.ts`.
 7. Turnstile go-live (decision 26): create the widget, set `turnstileSiteKey` and the `TURNSTILE_SECRET` secret
    (steps in `DEVELOPMENT.md`). The build stops until the site key is in.
-8. Write the project pages' copy: the TODOs in `src/content/projects/*.md` show on the live pages until then.
+8. Write the project pages' copy: the build stops until the TODOs in `src/content/projects/*.md` are gone.
 
 ## Penpot map (file "New File 3")
 

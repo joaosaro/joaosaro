@@ -57,11 +57,13 @@ const { Content } = await render(page);
 
 <script>
 	/* Reached from its dialog on /projects (More about…, or a reload), this page shares its history entry
-	   with the list's: Back then changes only the URL, so load the page it names. */
+	   with the list's: Back then changes only the URL, so load the page it names, from its top (a reload
+	   would keep this page's scroll position). */
 	const { pathname } = location;
 
 	window.addEventListener('popstate', () => {
 		if (location.pathname !== pathname) {
+			scrollTo({ top: 0, behavior: 'instant' });
 			location.reload();
 		}
 	});
