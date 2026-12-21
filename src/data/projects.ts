@@ -123,7 +123,7 @@ export const projects: Project[] = [
 		summary: 'A daily geography game: one country a day, then its capital and its flag.',
 		lead: 'A daily geography game. Place the country on the map, then find its capital and its flag.',
 		picture: shotAtlasguess,
-		pictureAlt: "AtlasGuess: today's question over a world map, with a pin to place",
+		pictureAlt: "AtlasGuess: today's question beside a world map with a pin placed on it",
 		mark: markAtlasguess,
 		url: { href: 'https://atlasguess.vercel.app' },
 		code: 'https://github.com/joaosaro/atlasguess',

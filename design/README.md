@@ -154,7 +154,8 @@ iPad landscape and up: the desktop designs.
   on screen in ink (CSS `:has()` on the moment's `.is-on`). Next → Experience replaced "See the experience".
 - **Pictures:** real screenshots of the live sites at 1440 × 900 (`tools/project-shots.mjs`).
   Kintrae's first-visit dialog is dismissed in localStorage before the shot; this site is shot from a
-  local preview.
+  local preview. AtlasGuess (redesigned Dec 21) is shot in its light theme with a pin placed: in dark, its
+  default, the map is hard to make out at card size.
 - **Links:** kintrae.org, atlasguess.vercel.app, abunchofdados.vercel.app (the repo's homepage field
   still says a-bunch-of-dados.vercel.app, which 404s); code on github.com/joaosaro/….
   Without a `label`, the main button reads "Visit the website". This site has no visit
