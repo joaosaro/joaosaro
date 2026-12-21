@@ -24,7 +24,6 @@ const shots = {
 	},
 	atlasguess: {
 		url: 'https://atlasguess.vercel.app/',
-		storage: { 'atlasguess:theme': 'light' }, // dark, its default, is hard to read when small
 		click: { x: 745, y: 425 }, // drops a pin on the map
 	},
 	'a-bunch-of-dados': { url: 'https://abunchofdados.vercel.app/' },
