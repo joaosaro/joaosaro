@@ -77,6 +77,17 @@ p {
 	color: var(--color-ink);
 }
 
+/*
+ * The large lemon stroke under a heading (decision 30): drawn like the strikes, not a straight bar.
+ * One stroke per line of text, however it wraps. The file holds the lemon: keep it equal to --color-lemon.
+ */
+.pen-under {
+	background: url('../assets/pen-underline.svg') no-repeat 0 100% / 100% 0.15em;
+	/* stylelint-disable-next-line property-no-vendor-prefix -- Safari only knows the prefixed name */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
 /* ---------- Type roles ---------- */
 .t-display,
 .t-h1 {

@@ -29,9 +29,11 @@ import PenPath from '../assets/icons/pen-path.svg'; // the script below sets its
 		<PenPath class="pen-path" aria-hidden="true" focusable="false" />
 
 		<section class="intro wrap" aria-labelledby="experience-title" data-enter>
-			<p class="t-label">02 — Experience</p>
 			<h1 id="experience-title" class="intro__title t-h1">
-				From business school to software, one product at a time.
+				From business school to software,{' '}
+				<span class="intro__punch">
+					<span class="pen-under">one product at a time.</span>
+				</span>
 			</h1>
 		</section>
 
@@ -230,6 +232,11 @@ import PenPath from '../assets/icons/pen-path.svg'; // the script below sets its
 
 	.intro__title {
 		max-inline-size: 20em; /* two lines at 1440, as on the board (960 px) */
+	}
+
+	/* The underlined half starts its own line. */
+	.intro__punch {
+		display: block;
 	}
 
 	/* ---------- The steps and the column ---------- */

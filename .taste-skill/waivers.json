@@ -23,5 +23,10 @@
 		"check": "container-edges",
 		"target": "a.skip-link",
 		"reason": "The skip link comes from the shared Base layout on main, sits fixed and off-screen until focused, and must be the first thing Tab reaches."
+	},
+	{
+		"check": "container-edges",
+		"target": "h1#intro-title > span.pen-under",
+		"reason": "Not a box: it is the sentence itself, carrying the drawn lemon underline (README decision 30), so it is as wide as its words."
 	}
 ]

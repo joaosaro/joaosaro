@@ -132,7 +132,9 @@ function penLine(seed: number) {
 					))}
 				</ul>
 				<h1 id="intro-title" class="intro__title t-h1">
-					Just a maker with a twist of <em>lemon.</em>
+					<span class="pen-under">
+						Just a maker with a twist of <em>lemon.</em>
+					</span>
 				</h1>
 			</div>
 
@@ -325,33 +327,45 @@ function penLine(seed: number) {
 	/* ---------- Desktop: options column, lines into the face ---------- */
 	@media (orientation: landscape) and (width >= 1024px) and (height >= 700px) {
 		/*
-		 * The 1440 × 900 board: art box at x 439, y 24 of the 1200 content. The board lets the ear run
+		 * The 1440 × 900 board: art box at x 439 of the 1200 content, --art-room (48 px) from the top. The board lets the ear run
 		 * 24 px past the right gutter; here the art ends on the gutter (97 %, 63.4cqw at full width).
 		 *
 		 * The whole hero fits one screen on any laptop or larger: the art takes the smallest of
 		 *   - the width:   63.4cqw
-		 *   - the height:  art (855 units) between 24 px from the top and 24 px from the bottom
+		 *   - the height:  art (855 units) between --art-room and 24 px from the bottom
 		 *   - the lead:    the Contact option (dot at 557.6 units, block ≈ 45 px below it) ends 48 px
-		 *                  above the lead (≈ 122 px tall, 47 px from the bottom): (100svh − 286px) / 557.6
+		 *                  above the lead (≈ 122 px tall, 47 px from the bottom): (100svh − 262px − --art-room) / 557.6
 		 * The lead stays in flow at the bottom of the screen. cqw on the hero itself would resolve
 		 * against the viewport (an element cannot query itself), so its height uses the width.
 		 */
 		.hero {
-			--art-w: min(63.4cqw, (100svh - 48px) * 784.84 / 854.93, (100svh - 286px) * 784.84 / 557.6);
+			/* Room between the hair and the header's Let's talk. The button keeps its size while the art
+			   shrinks with the page, so on a narrower page the hair reaches under it: start lower there. */
+			--art-room: calc(48px + 0.08 * (var(--content-max) - 100cqw));
+
+			/* A screen taller than the full-size hero (its art, plus the room above and the lead's 47 px
+			   below): the height left over is split in two, so the face, the options and the lead sit in
+			   the middle as one group. */
+			--full-height: calc(191px + 0.6106 * min(100vw - 2 * var(--gutter), var(--content-max)));
+			--spare: max(0px, (100svh - var(--full-height)) / 2);
+			--art-top: calc(var(--art-room) + var(--spare));
+			--art-w: min(
+				63.4cqw,
+				(100svh - 24px - var(--art-room)) * 784.84 / 854.93,
+				(100svh - 262px - var(--art-room)) * 784.84 / 557.6
+			);
 
 			display: flex;
 			flex-direction: column;
 			justify-content: flex-end;
-			min-height: max(
-				36rem,
-				min(100svh, 71px + 0.6906 * min(100vw - 2 * var(--gutter), var(--content-max)))
-			);
-			padding-block-end: 47px;
+			min-height: max(36rem, 100svh);
+			padding-block-end: calc(47px + var(--spare));
 		}
 
-		/* Just above 1024 the full-size line would run into the beard: it follows the width there. */
+		/* The full-size line would run into the beard just above 1024 wide, and on a short screen (under
+		   about 770 tall), where the art shrinks towards it: it follows the width and the height there. */
 		.intro__title {
-			font-size: min(var(--text-h1), 3.7vw);
+			font-size: min(var(--text-h1), 3.7vw, 6.2svh);
 		}
 
 		.hero__stage {
@@ -365,7 +379,7 @@ function penLine(seed: number) {
 			 * At full size its right edge lands on the gutter.
 			 */
 			position: absolute;
-			inset-block-start: 24px;
+			inset-block-start: var(--art-top);
 			inset-inline-start: calc(100cqw - 63.4cqw);
 			inline-size: var(--art-w);
 			aspect-ratio: 784.84 / 854.93;
@@ -392,7 +406,7 @@ function penLine(seed: number) {
 			position: absolute;
 			z-index: 2;
 			inset-block-start: calc(
-				24px + var(--dot-y) * var(--art-w) / 784.84 -
+				var(--art-top) + var(--dot-y) * var(--art-w) / 784.84 -
 					(var(--text-label) * var(--leading-label) + var(--space-3xs) + var(--text-option) * 0.6)
 			);
 

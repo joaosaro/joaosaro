@@ -21,18 +21,13 @@ const colours = [
 		hex: '#22343F',
 		note: 'Solid button, pressed',
 	},
-	{ name: 'paper', token: '--color-paper', hex: '#FBFAF5', note: 'Page ground' },
-	{ name: 'surface', token: '--color-surface', hex: '#FFFFFF', note: 'Dialog, mock windows' },
-	{ name: 'lemon', token: '--color-lemon', hex: '#F5D547', note: 'The only accent. Never text.' },
-	{ name: 'lemon soft', token: '--color-lemon-soft', hex: '#FBEFB0', note: 'Card ground' },
-	{ name: 'muted', token: '--color-muted', hex: '#5E6E7A', note: '5.0:1 on paper' },
+	{ name: 'paper', token: '--color-paper', hex: '#FFFFFF', note: 'Page, dialogs, fields' },
+	{ name: 'tint', token: '--color-tint', hex: '#EEF2F4', note: 'Pressed and hovered controls' },
+	{ name: 'lemon', token: '--color-lemon', hex: '#FFDF54', note: 'Large once per page, else dots' },
+	{ name: 'lemon soft', token: '--color-lemon-soft', hex: '#FFF3BF', note: 'Selected text' },
+	{ name: 'muted', token: '--color-muted', hex: '#5E6E7A', note: '5.3:1 on paper' },
 	{ name: 'muted on ink', token: '--color-muted-on-ink', hex: '#9FB0BC', note: '4.7:1 on ink' },
-	{ name: 'line', token: '--color-line', hex: '#E4E1D6', note: 'Rules, borders' },
-	{ name: 'line strong', token: '--color-line-strong', hex: '#D9D4C7', note: 'Outlines on tints' },
-	{ name: 'line field', token: '--color-line-field', hex: '#898475', note: 'Text fields, 3.7:1' },
-	{ name: 'sand', token: '--color-sand', hex: '#EFE9DA', note: 'Card ground' },
-	{ name: 'sage', token: '--color-sage', hex: '#DCE5DF', note: 'Card ground' },
-	{ name: 'rose', token: '--color-rose', hex: '#FDECE8', note: 'Card ground' },
+	{ name: 'line', token: '--color-line', hex: '#D5DBDF', note: 'Rules, borders' },
 ];
 
 const type = [
@@ -414,7 +409,7 @@ const spaceRange: Record<string, string> = {
 
 	.lab-frame {
 		padding-block-end: var(--space-m);
-		border: 1px dashed var(--color-line-strong);
+		border: 1px dashed var(--color-line);
 		border-radius: var(--radius-md);
 	}
 
@@ -535,7 +530,7 @@ const spaceRange: Record<string, string> = {
 		block-size: 6rem;
 		display: grid;
 		place-items: center;
-		background: var(--color-sand);
+		background: var(--color-tint);
 	}
 
 	.shape--pill {
