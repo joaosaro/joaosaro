@@ -10,18 +10,13 @@
 	/* ---------- Colour ---------- */
 	--color-ink: #2c4251; /* text, lines, portrait, solid buttons */
 	--color-ink-pressed: #22343f; /* solid button, pressed */
-	--color-paper: #fbfaf5; /* page background */
-	--color-surface: #fff; /* dialog panels, mock windows */
-	--color-lemon: #f5d547; /* the only accent: dots, arrows, logo period. Never text on paper. */
-	--color-lemon-soft: #fbefb0; /* card ground */
-	--color-muted: #5e6e7a; /* secondary text: 5.0:1 on paper, 4.35:1 on sand (large text only there) */
+	--color-paper: #fff; /* page ground, dialogs, fields */
+	--color-tint: #eef2f4; /* ink at a whisper: pressed and hovered controls only, never a panel */
+	--color-lemon: #ffdf54; /* the only accent. Large once per page (decision 30), else dots. Never text on paper. */
+	--color-lemon-soft: #fff3bf; /* selected text */
+	--color-muted: #5e6e7a; /* secondary text: 5.3:1 on paper. On lemon use ink (muted is 4:1 there) */
 	--color-muted-on-ink: #9fb0bc; /* secondary text on ink: 4.7:1 */
-	--color-line: #e4e1d6; /* rules, borders */
-	--color-line-strong: #d9d4c7; /* outlines on tinted grounds */
-	--color-line-field: #898475; /* text field outlines: 3.7:1 on white, 3.3:1 on rose (WCAG 1.4.11) */
-	--color-sand: #efe9da; /* card ground, outline button pressed */
-	--color-sage: #dce5df; /* card ground */
-	--color-rose: #fdece8; /* card ground (Kintrae) */
+	--color-line: #d5dbdf; /* rules, borders */
 	--color-scrim: rgb(44 66 81 / 55%); /* behind the project dialog */
 
 	/* ---------- Type: families (two only) ---------- */
@@ -135,7 +130,7 @@
 	--bg: var(--color-paper);
 	--ink: var(--color-ink);
 	--muted: var(--color-muted);
-	--surface: var(--color-sand);
+	--surface: var(--color-tint);
 	--font-display: var(--font-serif);
 	--font-text: var(--font-serif);
 	--display-weight: var(--weight-regular);

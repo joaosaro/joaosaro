@@ -13,7 +13,7 @@ import math, random, re, sys, os
 
 src, out = sys.argv[1:3]
 pdir = sys.argv[3] if len(sys.argv) > 3 else None
-INK, LEMON = "#2C4251", "#F5D547"
+INK, LEMON = "#2C4251", "#ffdf54"
 VB = (40, 34, 1019, 1110)
 rnd = random.Random(5)
 

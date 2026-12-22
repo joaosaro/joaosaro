@@ -12,7 +12,7 @@ from fontTools.ttLib import TTFont
 ROOT = sys.argv[1]
 OUT = sys.argv[2]
 FS = f'{ROOT}/node_modules/@fontsource-variable'
-INK, PAPER, LEMON, MUTED, LINE = '#2c4251', '#fbfaf5', '#f5d547', '#5e6e7a', '#e4e1d6'
+INK, PAPER, LEMON, MUTED, LINE = '#2c4251', '#ffffff', '#ffdf54', '#5e6e7a', '#d5dbdf'
 
 LABEL = "Hello, I'm João"
 STRUCK = ['Front-end engineer', 'Full-stack', 'Product engineer']

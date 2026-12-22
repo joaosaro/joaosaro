@@ -539,6 +539,31 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
       Just above 1024 px the h1 follows the width (3.7vw), so "lemon." clears the beard.
     - `public/share.jpg` and the GitHub banner were remade. The Penpot boards and `concepts/home-*.png` still
       show the fact line.
+30. **Back to the 2017 colours (Dec 22, João)**: the cream ground (`#FBFAF5`) with a soft serif and one warm accent
+    read as AI-made. New scheme: white ground, the same ink, lemon `#FFDF54`, cool ink-tinted rules, no beige, sage or
+    rose panels. **Yellow is used large once per page**: the underline under the h1 on Home and Experience, the
+    project list on Projects, the form card on Contact, the big "404" (on a phone, the h1 underline); the dots stay lemon. On a lemon ground, dots and small text
+    are ink (ink 7.95:1, muted only 4:1). Fraunces and the logo stay. The lemon form was checked on the
+    phone board (460 of 844 px) and stays.
+    - **Review the same day**: the lemon underlines are drawn pen strokes, not straight bars, and Experience underlines
+      only "one product at a time."; the numbered labels above the inner pages' h1 ("01 — Projects") go, since the nav
+      shows where you are (01–03 stay on Home, from the 2017 site; "404 — Not found" stays on the phone, which has no
+      big 404); on the lemon list this site's mark is an ink disc with a lemon "j"; the Contact email is clearly
+      smaller than the h1 (36 against 52, phone 24 against 34); the Kintrae stage holds the real screenshot.
+    - Not chosen: A "Clear" (hairlines only, too close to the old Home) and the full 2017 layout (loses the portrait).
+    - **Built (Dec 22)**: tokens in `tokens.css` (sand, sage, rose, surface and the two extra line colours are gone; one
+      `--color-tint` is left for pressed and hovered controls). The stroke is `.pen-under` in `global.css`
+      (`src/assets/pen-underline.svg`, one stroke per line of text). The form's error state is a heavier ink outline
+      (it was the rose ground). The tools are rows split by rules. `/projects/<slug>` keeps "01 — Projects": it is the
+      link back. The seal, favicon, share image, site screenshot and GitHub banner take the new colours.
+31. **Room between the hair and Let's talk (Dec 22, João)**: on the desktop hero they touched from 1024 to 1100 px wide
+    and were 10 px apart at 1280 × 800. The art now starts at `--art-room` (`index.astro`): 48 px down at full width (was
+    24), more on a narrower page, where the art shrinks but the button doesn't. Gap: 41 px at least, 47 at 1440 × 900.
+    On screens under about 770 px tall the h1 also follows the height (6.2svh), so "lemon." clears the beard.
+    `Home — Desktop` in Penpot has it at y 48 too.
+32. **The hero sits in the middle of tall screens (Dec 22, João)**: it stops growing at about 924 px tall (1200 px of
+    content), and the spare height used to stay under it. Now it is split above and below (`--spare`), and the face,
+    the options and the lead move as one group; the header stays at the top. Up to 1440 × 900 nothing changes.
 
 ## Copy (current)
 
@@ -565,7 +590,8 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
 
 ## Visual system
 
-- **Color**: ink `#2C4251`, paper `#FBFAF5`, lemon `#F5D547` (only accent: dots, arrow, the logo's lemon dot). See `src/styles/tokens.css`.
+- **Color**: ink `#2C4251`, paper `#FFFFFF`, lemon `#FFDF54` (only accent: large once per page, else dots, arrows and the
+  logo's lemon dot; decision 30). See `src/styles/tokens.css`.
 - **Type**: two families. **Fraunces** speaks (wordmark, h1, options, descriptions, body); **JetBrains Mono**
   remembers (labels, numbers, struck titles, buttons). On the site: variable Fraunces with `opsz` auto, self-hosted
   (`@fontsource-variable`, opsz + weight file); no `SOFT`/`WONK` (the designs were judged without them, and
@@ -619,6 +645,13 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
 
 Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-8008-e679dcc4d95d&file-id=683138aa-fa3f-805e-8009-1632e1b4e591
 
+- **Site 2017 colours — Desktop** and **Site 2017 colours — Mobile** (Dec 22) → **the current design** (decision 30):
+  Home, Projects, Experience, Contact and 404 at both sizes, plus `Menu — Mobile`. Their content was matched to the live
+  code on Dec 22 (years and all six steps on Experience, project lines, marks and tool icons, the phone header with
+  its nav row, arrows as pen marks). `Menu — Mobile` is a plan: the site has no full-screen menu yet. Not redrawn yet: the project dialogs and sheet,
+  the form states, `States — interactions`, the share image, iPad portrait and phone landscape.
+- The old pages were renamed, nothing deleted: **Home** is now `Home dez26 - archive` and **Delivery** is
+  `Delivery dez26 - archive`. "Home" and "Delivery" below mean those archived pages (cream scheme).
 - **Home** (rows: desktop pages · project dialogs · phone and iPad · states and menu) → `Home — Desktop` (final hero); `Home — Mobile`, `Home — iPad portrait` (hero at other sizes); `Projects — Mobile`, `Experience — Mobile`,
   `Contact — Mobile`, `Projects — Kintrae sheet (mobile)`; `States — interactions`, `Menu — Mobile`; `Projects — Desktop`, `Experience — Desktop`,
   `Contact — Desktop` (inner pages concept; Contact reworked Dec 14 with the form, decision 19), `Contact — form states`
@@ -630,6 +663,7 @@ Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-800
 - **Home** also holds `Projects — Desktop v2 (chapters + the line)` (x 7700) and `Projects — Mobile v2` (x 9240; the line in the
   margin at x 12, into the index panel's rail and back, the Menu pill in the header): the reshaped Projects page with
   one pen line from the home's Projects option, through the index panel and down the chapters, to Next → Experience.
+- **Home dez26 - archive** also keeps the Dec 22 colour trials at y 7000 (A) and y 10000 (B), see decision 30.
 - **Logo** → `Logo — final`: wordmark (paper and ink), monogram, seal at 160/64/32/16.
 - **Sketch concept** → drafts A, B, C, D, D2, D3, E and the source portrait — **kept on purpose**, don't
   delete (D3 is also a component "Hero D3", kept with them).

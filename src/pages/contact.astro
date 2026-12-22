@@ -27,7 +27,6 @@ import { links } from '../data/contact';
 	<main id="main" tabindex="-1" class="contact">
 		<div class="contact__grid wrap">
 			<section class="intro" aria-labelledby="contact-title" data-enter>
-				<p class="t-label">03 — Contact</p>
 				<h1 id="contact-title" class="intro__title t-h1">
 					Building something?
 					<br /> Let's talk.
@@ -108,7 +107,7 @@ import { links } from '../data/contact';
 		path.setAttribute('d', d);
 		circle.setAttribute('cx', String(dx + 2));
 		circle.setAttribute('cy', String(u - 5));
-		circle.setAttribute('r', word.height > 50 ? '6' : '5');
+		circle.setAttribute('r', word.height > 40 ? '6' : '5');
 		address.classList.add('has-line');
 	}
 
@@ -192,12 +191,16 @@ import { links } from '../data/contact';
 		max-inline-size: 14em;
 	}
 
-	/* Sized so the whole address fits the column on one line: about half an em a character. */
+	/* 24 → 36 px, clearly under the h1; smaller only if the address would not fit the column on one line
+	   (about half an em a character). */
 	.address {
 		position: relative;
 		justify-self: stretch;
 		margin-block-start: var(--space-xl);
-		font-size: min(3.75rem, calc((100cqi - 1.5rem) / (var(--chars) * 0.5)));
+		font-size: min(
+			clamp(1.5rem, 1.2214rem + 1.1429vw, 2.25rem),
+			calc((100cqi - 1.5rem) / (var(--chars) * 0.5))
+		);
 		line-height: var(--leading-display);
 		letter-spacing: var(--tracking-heading);
 	}

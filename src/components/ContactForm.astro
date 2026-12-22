@@ -913,13 +913,24 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 </script>
 
 <style>
+	/* This page's one large lemon (decision 30). On it, text, rings and dots are ink; what can be picked
+	   or typed in is paper. */
 	.ask {
 		display: flex;
 		flex-direction: column;
 		padding: clamp(1.25rem, 0.75rem + 2vw, 2.5rem);
-		background: var(--color-surface);
-		border: 1px solid var(--color-line);
 		border-radius: var(--radius-card);
+		background: var(--color-lemon);
+	}
+
+	/* Not the muted grey: it is 4:1 on lemon. */
+	.ask .t-label,
+	.ask .t-muted {
+		color: var(--color-ink);
+	}
+
+	.ask :global(.dot) {
+		background: var(--color-ink);
 	}
 
 	.ask__form {
@@ -933,10 +944,6 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-s);
-	}
-
-	.ask__count {
-		color: var(--color-ink);
 	}
 
 	.ask__dots {
@@ -957,7 +964,7 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		inset-block-start: 50%;
 		inset-inline: calc(var(--control-height-compact) / 2);
 		block-size: var(--pen-line);
-		background: var(--color-line);
+		background: var(--color-ink);
 		translate: 0 -50%;
 	}
 
@@ -990,20 +997,17 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		inline-size: var(--pen-dot);
 		block-size: var(--pen-dot);
 		border-radius: 50%;
-		background: var(--color-surface);
-		box-shadow: inset 0 0 0 var(--pen-dot-stroke) var(--color-line-strong);
+		background: var(--color-paper);
+		box-shadow: inset 0 0 0 var(--pen-dot-stroke) var(--color-ink);
 		transition:
 			background-color var(--duration-fast) var(--ease-out),
 			scale var(--duration-hover) var(--ease-out);
 	}
 
-	.ask__dot[aria-current='step']::after {
-		box-shadow: inset 0 0 0 var(--pen-dot-stroke) var(--color-ink);
-	}
-
+	/* Ink up to the step in hand, paper after it. */
+	.ask__dot[aria-current='step']::after,
 	.ask__dot:global(.is-done)::after {
-		background: var(--color-lemon);
-		box-shadow: inset 0 0 0 var(--pen-dot-stroke) var(--color-ink);
+		background: var(--color-ink);
 	}
 
 	.ask__dot:disabled {
@@ -1036,7 +1040,7 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		padding: 0.375rem 0.875rem;
 		overflow: hidden;
 		border-radius: var(--radius-pill);
-		background: var(--color-sand);
+		background: var(--color-paper);
 		color: var(--color-ink);
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -1098,7 +1102,8 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		min-block-size: clamp(3.5rem, 3rem + 1vw, 4rem);
 		padding-inline: var(--space-m);
 		border-radius: var(--radius-pill);
-		box-shadow: inset 0 0 0 1.5px var(--color-line-strong);
+		background: var(--color-paper);
+		box-shadow: inset 0 0 0 1.5px var(--color-ink);
 		cursor: pointer;
 		transition:
 			box-shadow var(--duration-fast) var(--ease-out),
@@ -1116,12 +1121,12 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 	}
 
 	.choice:has(:checked) {
-		background: var(--color-sand);
-		box-shadow: inset 0 0 0 1.5px var(--color-ink);
+		background: var(--color-ink);
+		color: var(--color-paper);
 	}
 
 	.choice:has(:checked) .choice__dot {
-		background: var(--color-ink);
+		background: var(--color-lemon);
 	}
 
 	.choice:has(:focus-visible) {
@@ -1130,12 +1135,12 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 	}
 
 	.choice:has([aria-invalid='true']) {
-		box-shadow: inset 0 0 0 1.5px var(--color-ink);
+		box-shadow: inset 0 0 0 2.5px var(--color-ink);
 	}
 
 	@media (hover: hover) {
 		.choice:hover {
-			box-shadow: inset 0 0 0 1.5px var(--color-ink);
+			box-shadow: inset 0 0 0 2.5px var(--color-ink);
 			transform: translateY(-1px);
 		}
 	}
@@ -1156,8 +1161,8 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		padding: 0.75rem 1rem;
 		border: 0;
 		border-radius: var(--radius-sm);
-		background: var(--color-surface);
-		box-shadow: inset 0 0 0 1.5px var(--color-line-field);
+		background: var(--color-paper);
+		box-shadow: inset 0 0 0 1.5px var(--color-ink);
 		color: var(--color-ink);
 		transition: box-shadow var(--duration-fast) var(--ease-out);
 	}
@@ -1173,7 +1178,6 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 
 	.field__input:focus {
 		outline: none;
-		box-shadow: inset 0 0 0 1.5px var(--color-ink);
 	}
 
 	.field__input:focus-visible {
@@ -1181,9 +1185,9 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 		outline-offset: 1px;
 	}
 
+	/* The palette has no red: a heavier outline, and the error's words under it. */
 	.field__input[aria-invalid='true'] {
-		background: var(--color-rose);
-		box-shadow: inset 0 0 0 1.5px var(--color-ink);
+		box-shadow: inset 0 0 0 2.5px var(--color-ink);
 	}
 
 	.ask__error {
@@ -1333,7 +1337,7 @@ const steps = ["What's it about?", 'Tell me a bit.', "Who's writing?"];
 	.ask__note {
 		margin-block-start: auto;
 		padding-block-start: var(--space-m);
-		border-block-start: 1px solid var(--color-line);
+		border-block-start: 1px solid var(--color-ink);
 	}
 
 	/* ---------- Motion: a step slides in 12 px and fades ---------- */

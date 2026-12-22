@@ -33,6 +33,7 @@ import markKintrae from '../assets/projects/marks/kintrae.svg';
 import markAtlasguess from '../assets/projects/marks/atlasguess.svg';
 import markDados from '../assets/projects/marks/a-bunch-of-dados.svg';
 import markSite from '../assets/projects/marks/joaosaro.svg';
+import markSiteOnLemon from '../assets/projects/marks/joaosaro-on-lemon.svg';
 
 /** A tool's icon: a simple-icons glyph (one colour, drawn in its brand colour) or a full-colour file. */
 export type ToolIcon = { kind: 'glyph'; icon: SimpleIcon } | { kind: 'file'; src: ImageMetadata };
@@ -56,6 +57,8 @@ export interface Project {
 	picture: ImageMetadata;
 	pictureAlt: string;
 	mark: ImageMetadata;
+	/** The mark for the index's lemon panel, when its own would vanish there (this site's lemon seal). */
+	markOnLemon?: ImageMetadata;
 	/** label: what the main button names ("Visit kintrae.org"); without it, "Visit the website".
 	 * None for this site: the visitor is already here. */
 	url?: { href: string; label?: string };
@@ -213,6 +216,7 @@ export const projects: Project[] = [
 		picture: shotSite,
 		pictureAlt: 'The home page of this site: the unfinished pen portrait and its three lines',
 		mark: markSite,
+		markOnLemon: markSiteOnLemon,
 		code: 'https://github.com/joaosaro/joaosaro',
 		stack: [
 			{
