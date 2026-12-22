@@ -41,7 +41,7 @@ src/
 │   ├── icons/      fixed SVGs (pen mark, chevrons), imported as components
 │   └── option-strokes.json   the hero's pen lines, exported from Penpot
 └── styles/         tokens.css (colour, type, space) · global.css (base and type roles)
-public/             files served as they are: favicon, portrait.svg
+public/             files served as they are: favicon, phone icons, web manifest, portrait.svg
 worker/             index.ts: the Cloudflare Worker behind /api/contact (the contact form, sent with Resend)
 design/             concepts, brand assets and the generators behind them (see its README)
 .github/profile/    the banner of the GitHub profile README

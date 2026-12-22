@@ -61,7 +61,9 @@ const shareImage = Astro.site ? new URL('/share.jpg', Astro.site).href : '/share
 		{noindex && <meta name="robots" content="noindex" />}
 		<meta name="theme-color" content="#FFFFFF" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" sizes="48x48" />
+		<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="manifest" href="/site.webmanifest" />
 		<meta name="generator" content={Astro.generator} />
 		{pageType && <meta name="page-type" content={pageType} />}
 		{pageType && <meta name="site-kind" content="other" />}

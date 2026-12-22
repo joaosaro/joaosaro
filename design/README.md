@@ -564,6 +564,11 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
 32. **The hero sits in the middle of tall screens (Dec 22, João)**: it stops growing at about 924 px tall (1200 px of
     content), and the spare height used to stay under it. Now it is split above and below (`--spare`), and the face,
     the options and the lead move as one group; the header stays at the top. Up to 1440 × 900 nothing changes.
+33. **The seal gets two drawings (Dec 22, João)**: at 16 px the favicon's stroke was 1.45 px and the gap under the dot
+    0.4 px, so the "j" blurred; larger, its even line looked like any "j" in a circle. Now a small drawing on the pixel
+    grid, and a pen drawing whose stroke tapers like the option lines. Dropped: a gentler taper (the pen barely showed)
+    and an ink disc with a lemon dot (it would fade into dark tabs and lose the lemon). Added the Apple touch icon and
+    the web manifest. The Penpot board `Logo — final` still shows the old seal.
 
 ## Copy (current)
 
@@ -681,7 +686,8 @@ Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-800
 | `brand/portrait-ink.svg` | Same sketch in ink `#2C4251`, simplified path (96 strokes) |
 | `brand/portrait-unfinished.svg` | **Final hero art (D3)** |
 | `brand/logo-monogram.svg` | Monogram: pen-drawn "j" with a lemon dot |
-| `brand/logo-seal.svg` | Seal: ink "j" on a lemon disc (avatar, social). `public/favicon.svg` / `.ico` are the same seal with a heavier stroke for 16–32 px |
+| `brand/logo-seal.svg` | Seal, pen drawing: tapered ink "j" on a lemon disc (avatar, social, 48 px and up). Made by `tools/seal.mjs` |
+| `tools/seal.mjs` | Writes every file of the seal, in both drawings: `node design/tools/seal.mjs` → `brand/logo-seal.svg`, `../public/favicon.svg` / `.ico`, `apple-touch-icon.png`, `icons/` (for `site.webmanifest`) and this site's two project marks. Change the shape here, never in the files |
 | `../src/styles/tokens.css` | **The one token source**: colour, fluid type and space, shape, pen, motion (moved from `design/`) |
 | `../src/styles/global.css` | Reset, base elements, type role classes (`.t-h1`, `.t-label` …), `.wrap`, focus, reduced motion |
 | `../src/layouts/Base.astro`, `../src/components/` | Base layout (fonts, head, skip link); Wordmark, Button, Arrow, Dot |
@@ -711,6 +717,7 @@ Link: https://design.penpot.app/?screen=workspace&team-id=2f1be954-9d1b-812a-800
   ink). The period is a **lemon dot**, diameter 0.24 em, sitting on the baseline, gap ≈ 0.02 em after
   the "o". In the header: 26 px. Build it in HTML/CSS (`<span>` dot), not as an image.
 - **Monogram** — pen-drawn "j" (round caps, ink) with a lemon dot as the tittle. `brand/logo-monogram.svg`.
-- **Seal** — ink "j" on a lemon disc, for favicon, avatar and social. Stroke gets heavier as it gets
-  smaller (64: 4.4 · 32: 2.9 · 16: 2 px). `brand/logo-seal.svg`, `public/favicon.svg`, `public/favicon.ico`.
+- **Seal** — ink "j" on a lemon disc, for favicon, avatar and social. Two drawings (decision 33), both from
+  `tools/seal.mjs`: **small** (tabs, and project marks at 32–40 px: even stroke, 2 px at 16 px, on the pixel grid) and **pen** (48 px and
+  up: 6.4 easing to 1.5 in a 64 box). Phone icons are the pen drawing on a full lemon square.
 - Lemon stays the only accent; never put the lemon dot on lemon (on the seal the tittle is ink).
