@@ -17,7 +17,7 @@
 	{
 		"check": "copy-headline",
 		"target": "h1#intro-title",
-		"reason": "The h1 is João's own approved wording (README decision 6); the fact line under it names the work, added in the design-taste review (Dec 12)."
+		"reason": "The h1 is João's own approved wording (README decision 6). The struck titles above it and the Projects option name the work; the fact line under it was dropped (README decision 29)."
 	},
 	{
 		"check": "container-edges",

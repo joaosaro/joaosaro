@@ -263,7 +263,7 @@ would make the lines point at nothing).
 
 1. **Muted text `#6B7C88` → `#5E6E7A`** (4.1:1 → 5.0:1 on paper) in every board, the Penpot library
    colour "muted" and `tokens.css`.
-2. **Hero fact line** under the statement on desktop, iPad and phone: "I help product teams build
+2. **Hero fact line** (removed Dec 22, decision 29) under the statement on desktop, iPad and phone: "I help product teams build
    things people like to use." (Dec 13, João; was "I build interfaces and design systems for product
    teams.", which narrowed him to front-end. "…, from Portugal" was dropped the same day.) Copy rule for
    the whole site: never name a role or narrow João to one (software engineer, strongest in front-end,
@@ -515,9 +515,7 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     - **Copy in `src/content/projects/<slug>.md`**, a content collection: long text reads better in Markdown. The
       rest stays in `src/data/projects.ts` (decision 17). A project gets a page by getting a file there;
       the build stops while a file has a TODO or no project of its name.
-    - **The home names the three** in a small line under the lead (João's pick over no links). It hangs out of
-      the flow, so the art and the menu didn't move; under 360 px it takes two lines, in the flow.
-      The three options' titles are now h2s, looking the same.
+    - **The home named the three** in a small line under the lead: removed Dec 22 (decision 29). The three options' titles are now h2s, looking the same.
     - **schema.org** (`src/data/schema.ts`): the `Person` gains the job title "Software Engineer", in the data
       only (the visible copy still names no role); each project page has its own entry, by that Person.
 28. **How the agents work, on A Bunch of Dados (Dec 15, João)**: the project's editorial workflow (its repo's
@@ -530,6 +528,17 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     - **Words**: agentic workflow, orchestrator, skills, subagents, reviewer agent, in the loop. Not "agent
       team" or "swarm" (the agents don't talk to each other), nor "autonomous" (João decides).
     - Not chosen: text only (the flow is described, not seen). No Penpot board: designed in the browser.
+29. **The hero ends on the punchline (Dec 22, João)**: the fact line ("I help product teams build things people
+    like to use.") and the line naming the three projects are gone; the h1 is the last thing in the statement.
+    - **Why**: introduction, struck titles and "Just a maker…" already are the introduction. The fact line
+      explained the joke after it landed, and anyone could have written it. The struck titles still say the
+      field, and the Projects option leads to the proof.
+    - **The project pages** stay linked from `/projects` and the sitemap, one step further from the home.
+    - **The meta description keeps the sentence**: a search result has no struck titles or portrait to lean on.
+    - **Desktop**: the statement is ≈ 37 px shorter, so on short laptops the art grows into that room.
+      Just above 1024 px the h1 follows the width (3.7vw), so "lemon." clears the beard.
+    - `public/share.jpg` and the GitHub banner were remade. The Penpot boards and `concepts/home-*.png` still
+      show the fact line.
 
 ## Copy (current)
 

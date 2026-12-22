@@ -17,7 +17,6 @@ INK, PAPER, LEMON, MUTED, LINE = '#2c4251', '#fbfaf5', '#f5d547', '#5e6e7a', '#e
 LABEL = "Hello, I'm João"
 STRUCK = ['Front-end engineer', 'Full-stack', 'Product engineer']
 H1 = ['Just a maker with a', 'twist of ', 'lemon', '.']
-FACT = 'I help product teams build things people like to use.'
 
 
 def font(path, text):
@@ -34,7 +33,7 @@ def font(path, text):
     return base64.b64encode(buf.getvalue()).decode()
 
 
-serif = font(f'{FS}/fraunces/files/fraunces-latin-wght-normal.woff2', ''.join(H1) + FACT)
+serif = font(f'{FS}/fraunces/files/fraunces-latin-wght-normal.woff2', ''.join(H1))
 italic = font(f'{FS}/fraunces/files/fraunces-latin-wght-italic.woff2', 'lemon')
 mono = font(f'{FS}/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2', LABEL + ''.join(STRUCK))
 
@@ -53,7 +52,7 @@ X = 80
 
 rows = []
 for i, (label, (w, h, d)) in enumerate(zip(STRUCK, strikes)):
-    base = 239 + i * 44
+    base = 209 + i * 44
     tw = len(label) * MONO * 0.6
     sw, sh = tw + 18, MONO * 0.45
     sy = base - MONO * 0.275 - sh / 2
@@ -64,7 +63,7 @@ for i, (label, (w, h, d)) in enumerate(zip(STRUCK, strikes)):
     )
 
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t">
-<title id="t">Hello, I'm João. Front-end engineer, Full-stack, Product engineer: all crossed out. Just a maker with a twist of lemon. {FACT}</title>
+<title id="t">Hello, I'm João. Front-end engineer, Full-stack, Product engineer: all crossed out. Just a maker with a twist of lemon.</title>
 <style>
 @font-face {{ font-family: S; font-weight: 100 900; src: url(data:font/woff2;base64,{serif}) format('woff2'); }}
 @font-face {{ font-family: S; font-style: italic; font-weight: 100 900; src: url(data:font/woff2;base64,{italic}) format('woff2'); }}
@@ -74,7 +73,6 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{
 .label {{ font-size: 20px; fill: {MUTED}; letter-spacing: 0.015em; }}
 .struck {{ font-size: {MONO}px; fill: {INK}; }}
 .h1 {{ font-size: 64px; fill: {INK}; letter-spacing: -0.03em; }}
-.fact {{ font-size: 24px; fill: {MUTED}; }}
 .pen path {{ fill: {INK}; }}
 .dot {{ fill: {LEMON}; }}
 /* The pen at work: the face drawn right to left, the old titles struck, then the line. Plays once. */
@@ -83,7 +81,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{
 .p0 {{ animation-delay: 1.1s; }} .p1 {{ animation-delay: 1.5s; }} .p2 {{ animation-delay: 1.9s; }}
 .in {{ animation: in .7s ease-out both; }}
 .label.in {{ animation-delay: .2s; }} .s0 {{ animation-delay: .4s; }} .s1 {{ animation-delay: .55s; }} .s2 {{ animation-delay: .7s; }}
-.h1.in {{ animation-delay: 2.5s; }} .fact.in {{ animation-delay: 3s; }}
+.h1.in {{ animation-delay: 2.5s; }}
 .dot {{ transform-box: fill-box; transform-origin: 50% 50%; animation: pop .4s cubic-bezier(.3,1.6,.5,1) 2.9s both; }}
 @keyframes draw {{ from {{ transform: scaleX(0); }} }}
 @keyframes strike {{ to {{ clip-path: inset(0 0 0 0); }} }}
@@ -94,11 +92,10 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{
 <defs><clipPath id="reveal"><rect class="draw" x="{PX}" y="0" width="{PW:.1f}" height="{H}"/></clipPath></defs>
 <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="28" fill="{PAPER}" stroke="{LINE}" stroke-width="2"/>
 <g clip-path="url(#reveal)"><svg x="{PX}" y="{(H - PH) / 2:.1f}" width="{PW:.1f}" height="{PH}" viewBox="154.0415 0 630.8 854.93" fill="{INK}">{p_inner}</svg></g>
-<text class="mono label in" x="{X}" y="165">{LABEL.replace("'", "&apos;")}</text>
+<text class="mono label in" x="{X}" y="135">{LABEL.replace("'", "&apos;")}</text>
 {''.join(rows)}
-<g class="in h1"><text class="serif h1" x="{X - 3}" y="435">{H1[0]}</text>
-<text class="serif h1" x="{X - 3}" y="503">{H1[1]}<tspan font-style="italic">{H1[2]}</tspan><tspan class="dot">{H1[3]}</tspan></text></g>
-<text class="serif fact in" x="{X}" y="561">{FACT}</text>
+<g class="in h1"><text class="serif h1" x="{X - 3}" y="405">{H1[0]}</text>
+<text class="serif h1" x="{X - 3}" y="473">{H1[1]}<tspan font-style="italic">{H1[2]}</tspan><tspan class="dot">{H1[3]}</tspan></text></g>
 </svg>
 '''
 open(OUT, 'w').write(svg)
