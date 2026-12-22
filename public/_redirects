@@ -1,0 +1,4 @@
+# Cloudflare static assets redirects (https://developers.cloudflare.com/workers/static-assets/redirects/).
+
+# The CV moved to Google Drive; links to the old file keep working.
+/joao-saro-cv.pdf https://drive.google.com/file/d/1zTD5HjDixmSuUULYO2vi5Lby9_4yanXB/view 302
