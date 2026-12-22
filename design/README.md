@@ -560,7 +560,7 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
     and were 10 px apart at 1280 × 800. The art now starts at `--art-room` (`index.astro`): 48 px down at full width (was
     24), more on a narrower page, where the art shrinks but the button doesn't. Gap: 41 px at least, 47 at 1440 × 900.
     On screens under about 770 px tall the h1 also follows the height (6.2svh), so "lemon." clears the beard.
-    The Penpot board still has it at y 24.
+    `Home — Desktop` in Penpot has it at y 48 too.
 32. **The hero sits in the middle of tall screens (Dec 22, João)**: it stops growing at about 924 px tall (1200 px of
     content), and the spare height used to stay under it. Now it is split above and below (`--spare`), and the face,
     the options and the lead move as one group; the header stays at the top. Up to 1440 × 900 nothing changes.
