@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/profile/banner.svg" width="100%" alt="Hello, I'm João. Three old titles, Front-end engineer, Full-stack and Product engineer, are struck through by a pen. Below them: Just a maker with a twist of lemon. I help product teams build things people like to use. On the right, a pen portrait of João, left unfinished on its left side.">
+  <img src=".github/profile/banner.svg" width="100%" alt="Hello, I'm João. Three old titles, Front-end engineer, Full-stack and Product engineer, are struck through by a pen. Below them: Just a maker with a twist of lemon. On the right, a pen portrait of João, left unfinished on its left side.">
 </p>
 
 Three titles, crossed out by hand. I've gone by each of them, and none of them was ever the whole job.

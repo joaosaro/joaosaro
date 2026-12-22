@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import strokes from '../assets/option-strokes.json';
-import { projectPages } from '../data/projects';
 import { person } from '../data/schema';
 import { sectionLine } from '../data/site';
 
@@ -107,8 +106,6 @@ function penLine(seed: number) {
 
 	return `M${top.join('L')}L${bottom.join('L')}Z`;
 }
-
-const pages = await projectPages();
 ---
 
 <Base title="João Saro — Just a maker with a twist of lemon">
@@ -137,16 +134,6 @@ const pages = await projectPages();
 				<h1 id="intro-title" class="intro__title t-h1">
 					Just a maker with a twist of <em>lemon.</em>
 				</h1>
-				<p class="intro__fact t-muted">I help product teams build things people like to use.</p>
-				<ul class="intro__projects t-label" aria-label="Projects">
-					{pages.map(({ project }) => (
-						<li>
-							<a href={`/projects/${project.slug}`}>
-								<span class="link-draw">{project.name}</span>
-							</a>
-						</li>
-					))}
-				</ul>
 			</div>
 
 			<div class="hero__stage">
@@ -268,40 +255,6 @@ const pages = await projectPages();
 		display: none;
 	}
 
-	.intro__fact {
-		font-size: var(--text-lead);
-		line-height: var(--leading-heading);
-	}
-
-	/* Hangs in the free space under the lead, out of the flow: the art and the menu keep their places. */
-	.intro__projects {
-		position: absolute;
-		inset-block-start: 100%;
-		display: flex;
-		inline-size: max-content;
-		max-inline-size: calc(100vw - 2 * var(--gutter));
-		flex-wrap: wrap;
-		padding: 0;
-		list-style: none;
-	}
-
-	.intro__projects li + li::before {
-		content: '·';
-		margin-inline: 0.5em;
-	}
-
-	.intro__projects a {
-		display: inline-block;
-		padding-block: var(--space-2xs);
-	}
-
-	/* Two lines here, more than the space under the lead: back in the flow. */
-	@media (width < 360px) {
-		.intro__projects {
-			position: static;
-		}
-	}
-
 	/*
 	 * Hero option hover and focus: the line thickens and the dot fills with ink. Nothing else moves.
 	 * Focus always shows it; hover only where the device really hovers, so a tap doesn't leave it on.
@@ -379,12 +332,12 @@ const pages = await projectPages();
 		 *   - the width:   63.4cqw
 		 *   - the height:  art (855 units) between 24 px from the top and 24 px from the bottom
 		 *   - the lead:    the Contact option (dot at 557.6 units, block ≈ 45 px below it) ends 48 px
-		 *                  above the lead (≈ 160 px tall, 47 px from the bottom): (100svh − 323px) / 557.6
+		 *                  above the lead (≈ 122 px tall, 47 px from the bottom): (100svh − 286px) / 557.6
 		 * The lead stays in flow at the bottom of the screen. cqw on the hero itself would resolve
 		 * against the viewport (an element cannot query itself), so its height uses the width.
 		 */
 		.hero {
-			--art-w: min(63.4cqw, (100svh - 48px) * 784.84 / 854.93, (100svh - 323px) * 784.84 / 557.6);
+			--art-w: min(63.4cqw, (100svh - 48px) * 784.84 / 854.93, (100svh - 286px) * 784.84 / 557.6);
 
 			display: flex;
 			flex-direction: column;
@@ -394,6 +347,11 @@ const pages = await projectPages();
 				min(100svh, 71px + 0.6906 * min(100vw - 2 * var(--gutter), var(--content-max)))
 			);
 			padding-block-end: 47px;
+		}
+
+		/* Just above 1024 the full-size line would run into the beard: it follows the width there. */
+		.intro__title {
+			font-size: min(var(--text-h1), 3.7vw);
 		}
 
 		.hero__stage {
@@ -685,11 +643,6 @@ const pages = await projectPages();
 			max-inline-size: none;
 		}
 
-		.intro__fact {
-			font-size: var(--text-small);
-			line-height: 1.45;
-		}
-
 		:global(.nav .site-header__cta) {
 			display: none;
 		}
@@ -753,11 +706,6 @@ const pages = await projectPages();
 		.intro__title {
 			max-inline-size: 11em;
 			font-size: clamp(1.75rem, 8svh, var(--text-h1));
-		}
-
-		.intro__fact {
-			font-size: var(--text-small);
-			line-height: 1.45;
 		}
 
 		.option__title {
