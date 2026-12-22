@@ -1,6 +1,6 @@
 /**
- * The path on /experience (design/README.md, decision 18 and "Copy"), from the CV in
- * public/joao-saro-cv.pdf. A phase and its years on the left, and each title says what the work was,
+ * The path on /experience (design/README.md, decision 18 and "Copy"), from the CV
+ * (`cv` below). A phase and its years on the left, and each title says what the work was,
  * never a role (no role labels). Short and general: the CV holds the detail.
  */
 
@@ -81,8 +81,11 @@ export const steps: Step[] = [
 	},
 ];
 
-/** The CV, served from public/. */
-export const cv = { href: '/joao-saro-cv.pdf', meta: 'PDF · 2 pages' };
+/** The CV, on Google Drive. public/_redirects sends the old /joao-saro-cv.pdf to the same link. */
+export const cv = {
+	href: 'https://drive.google.com/file/d/1zTD5HjDixmSuUULYO2vi5Lby9_4yanXB/view',
+	meta: 'PDF · 2 pages',
+};
 
 export const facts = [
 	{

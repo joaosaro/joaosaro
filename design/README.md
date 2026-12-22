@@ -111,7 +111,7 @@ Phone (390), drawn:
   **left margin (x 24)** with a lemon dot at the top of every card; cards indent to x 48 (picture
   318 wide, title Fraunces 24, one line, tags). Ends on "Next → Experience".
 - **Experience**: the timeline line at x 32 with a dot per role; phase label, role, company, one line.
-  The right column of desktop (Download the CV, works with, speaks, based in) stacks below; the CV
+  The right column of desktop (View the CV, works with, speaks, based in) stacks below; the CV
   button goes full width.
 - **Contact**: email Fraunces 32 with the line underlining it into a dot; Copy address full width;
   GitHub / LinkedIn / 2017 site as rows split by rules. Fits one screen.
@@ -219,7 +219,7 @@ What the line becomes on each page:
 | Page | Line | Layout |
 |---|---|---|
 | Projects (2 screens) | enters top-left, underlines the heading, runs down the grid gutter with a lemon dot per row | 2 × 2 project cards (UI mock on sand/sage/lemon-soft, title, one line, mono tags) |
-| Experience (2 screens) | turns into the vertical **timeline**; each role is a lemon dot | year · role (Fraunces) · company · one line; right column: Download the CV (PDF), tools, languages, based in |
+| Experience (2 screens) | turns into the vertical **timeline**; each role is a lemon dot | year · role (Fraunces) · company · one line; right column: View the CV (PDF), tools, languages, based in |
 | Contact (1 screen) | becomes the **underline of the email address**, ending in a lemon dot + "Copy address" | big email, then GitHub · LinkedIn · 2017 site |
 
 **Project dialog** (boards `Projects — <name> dialog` for all four cards; previews
@@ -550,8 +550,8 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
 - Projects page: heading "Side projects I've been building lately."; the fact line, index lines, leads and
   tool lines are in `src/data/projects.ts` (drafted, to be edited by João).
 - Experience page (Dec 13): h1 "From business school to software, one product at a time." The steps, the
-  facts and the CV link live in `src/data/experience.ts`, written from João's CV (`public/joao-saro-cv.pdf`,
-  served at `/joao-saro-cv.pdf`) and João's review: Now — a sales CRM at Pipedrive, with four
+  facts and the CV link live in `src/data/experience.ts`, written from João's CV (on Google Drive;
+  `public/_redirects` sends the old `/joao-saro-cv.pdf` there) and João's review: Now — a sales CRM at Pipedrive, with four
   sub-sections (Nova and the desktop app, front-end guidelines, leading projects, core CRM features) ·
   Before — Cobalt at Talkdesk · Earlier — UI on the OutSystems platform (Hi Interactive) · The switch — iClio /
   JiTT.travel · Before tech — freelance, a family company, then F3M in Maputo · Studies — management at
@@ -605,7 +605,7 @@ Rejected variants were deleted from this folder. Their boards are **kept on purp
 3. Draw the iPad-portrait inner pages if the rules above need checking.
 4. Build in Astro (this repo). **Done:** foundations (decision 14: tokens, base styles, layout, Wordmark,
    Button, Arrow, Dot, `/lab`) and the homepage hero. **Done:** `/projects` and the project dialog. **Done:** `/experience`
-   (content from the CV in `public/joao-saro-cv.pdf`). **Done:** `/contact` and its form. Next: the phone Menu and
+   (content from the CV, now on Google Drive). **Done:** `/contact` and its form. Next: the phone Menu and
    the home → page view transition; then run the design-taste gate on the home.
 5. The hero's open item: the drawn-on-load motion (above).
 6. Contact form go-live: verify `joaosaro.com` in Resend (or change
