@@ -88,7 +88,7 @@ export const projects: Project[] = [
 		pictureAlt: 'Kintrae: a list of communities beside a map of the Lisbon area',
 		mark: markKintrae,
 		url: { href: 'https://kintrae.org', label: 'kintrae.org' },
-		code: 'https://github.com/joaosaro/kintra',
+		code: 'https://github.com/joaosaro/kintrae',
 		stack: [
 			{
 				category: 'Framework',
